@@ -2328,7 +2328,7 @@ big_bedroom_lights_off:
         message: 'safety net: a bulb was still on 2 min after the fade - turned off'
 bedroom2_all_lights_full:
   alias: 'Bedroom 2: All Lights 100%'
-  description: Added 2026-11-20 for Tap Dial Button 1 press. Manual override on (AL off, manual_control set) so nothing dims it back until the room has been empty 25 min, then every Bedroom 2 light to 100% - ceilings 4000K, lamp (after dark only - daytime gate 1792300000001 would turn it off anyway), Showtime Light, then the Nanoleafs Ribbon/Fluttershy (outlets powered back on + 10 s boot wait if Bedtime cut them).
+  description: Added 2026-11-20 for Tap Dial Button 1 press. Manual override on (AL off, manual_control set) so nothing dims it back until the room has been empty 25 min, then every Bedroom 2 light to 100% - ceilings 4000K, lamp (after dark only - daytime gate 1792300000001 would turn it off anyway), then the Nanoleafs Ribbon/Fluttershy (outlets powered back on + 10 s boot wait if Bedtime cut them).
   mode: restart
   icon: mdi:lightbulb-on
   sequence:
@@ -2429,14 +2429,6 @@ bedroom2_all_lights_full:
         data:
           brightness_pct: 100
           transition: 2
-  - alias: Showtime Light 100% - last, its Elgato errors can end the run
-    action: light.turn_on
-    continue_on_error: true
-    target:
-      entity_id: light.showtime_light
-    data:
-      brightness_pct: 100
-      transition: 2
 bedroom2_wake_music_play:
   alias: Bedroom 2 wake music - Spotify (joins Big Bedroom's stream)
   description: 'Rewritten 2026-11-24: plays the Spotify Good Morning playlist via script.gm_spotify_start - joins the Big Bedroom stream when that routine is playing, else starts its own; local NAS album if Spotify fails. Replaces the YouTube Music saved-position flow (added 2026-11-21).'
