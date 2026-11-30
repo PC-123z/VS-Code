@@ -11129,6 +11129,17 @@
             entity_id: media_player.bathroom
           data:
             volume_level: 0.05
+      - alias: Mark the regroup as an expected pause during Good Morning (2026-11-30
+          - MA ungroups the lead speaker before regrouping, which idled it for over
+          2 s and made the stop automation end the routine)
+        if:
+        - condition: state
+          entity_id: input_boolean.good_morning_active
+          state: 'on'
+        then:
+        - action: input_boolean.turn_on
+          target:
+            entity_id: input_boolean.good_morning_expected_pause
       - alias: Join bathroom to source group
         action: media_player.join
         target:
@@ -11136,6 +11147,22 @@
         data:
           group_members:
           - media_player.bathroom
+      - alias: Release the expected pause once the lead speaker is playing again
+          (max 30 s)
+        if:
+        - condition: state
+          entity_id: input_boolean.good_morning_active
+          state: 'on'
+        then:
+        - wait_template: '{{ is_state(''media_player.bedroom'', ''playing'') or is_state(''media_player.kitchen'',
+            ''playing'') }}'
+          timeout: 30
+          continue_on_timeout: true
+        - delay:
+            seconds: 3
+        - action: input_boolean.turn_off
+          target:
+            entity_id: input_boolean.good_morning_expected_pause
       - alias: Unmute again after join
         continue_on_error: true
         action: media_player.volume_mute
