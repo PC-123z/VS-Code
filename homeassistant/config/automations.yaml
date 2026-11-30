@@ -14853,7 +14853,7 @@
         target:
           entity_id: '{{ repeat.item }}'
         data:
-          brightness_pct: '{% set cur = ((state_attr(repeat.item, ''brightness'') | int(0)) / 2.55) | round(0) %}{% set tgt = (cur * (1 + direction * step_pct * 1.5 / 100)) | round(0) %}{% set nxt = [tgt, cur + 1] | max if direction > 0 else [tgt, cur - 1] | min %}{{ [[nxt, 1] | max, 100] | min }}'
+          brightness_pct: '{% set cur = ((state_attr(repeat.item, ''brightness'') | int(0)) / 2.55) | round(0) %}{% set tgt = (cur * (1 + direction * ([step_pct * 6 / 100, 0.5] | min))) | round(0) %}{% set nxt = [tgt, cur + 2] | max if direction > 0 else [tgt, cur - 2] | min %}{{ [[nxt, 1] | max, 100] | min }}'
           transition: 0.2
   mode: queued
   max: 20
