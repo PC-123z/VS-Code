@@ -19848,62 +19848,70 @@
   max: 10
 - id: '1794500000001'
   alias: Bedroom 2 - Wake Music Empty-Room Handling
-  description: 'Added 2026-11-30. Applies only while Bedroom 2 (media_player.office_2)
-    is the recorded Good Morning stream leader and is playing. Bedroom 2 empty 20 min
-    while Big Bedroom, Kitchen or Bathroom is occupied = mute Bedroom 2 only (the stream
-    stays alive for the other rooms). Bedroom 2 occupied again = unmute. Bedroom 2 and
-    all three other rooms empty 20 min = stop the music (whole stream group), unmute,
-    clear the leader record. Evaluated every 5 min and on Bedroom 2 presence returning.'
+  description: 'Added 2026-11-30, generalised same day to either bedroom. Applies only
+    while the recorded Good Morning stream leader (input_text.gm_stream_leader - Bedroom
+    2 = media_player.office_2, Big Bedroom = media_player.bedroom_2) is playing. Leader
+    room empty 20 min while any OTHER room (Big Bedroom / Bedroom 2 / Kitchen / Bathroom)
+    is occupied = mute the leader only, so the stream stays alive for the others. Leader
+    room occupied again = unmute. All four rooms empty 20 min = stop the stream (whole
+    group), unmute, clear the leader record. Evaluated every 5 min and when a bedroom
+    sensor group turns on. Big Bedroom radar reads an empty room as occupied while its
+    fan runs, which only ever errs towards keeping the music.'
   triggers:
   - trigger: time_pattern
     minutes: /5
     id: tick
   - trigger: state
-    entity_id: binary_sensor.bedroom_2_sensor_group
+    entity_id:
+    - binary_sensor.bedroom_2_sensor_group
+    - binary_sensor.big_bedroom_sensor_group
     to: 'on'
-    id: b2_back
+    id: room_back
   conditions:
-  - condition: state
-    entity_id: media_player.office_2
-    state: playing
-  - condition: state
-    entity_id: input_text.gm_stream_leader
-    state: media_player.office_2
+  - condition: template
+    value_template: '{{ states(''input_text.gm_stream_leader'') in [''media_player.office_2'',
+      ''media_player.bedroom_2''] }}'
+  - condition: template
+    value_template: '{{ is_state(states(''input_text.gm_stream_leader''), ''playing'') }}'
   actions:
   - variables:
-      muted: '{{ state_attr(''media_player.office_2'', ''is_volume_muted'') == true }}'
-      b2_on: '{{ is_state(''binary_sensor.bedroom_2_sensor_group'', ''on'') }}'
-      b2_empty: '{{ is_state(''binary_sensor.bedroom_2_sensor_group'', ''off'') and
-        (now() - states.binary_sensor.bedroom_2_sensor_group.last_changed).total_seconds()
+      leader: '{{ states(''input_text.gm_stream_leader'') }}'
+      lead_sensor: '{{ ''binary_sensor.big_bedroom_sensor_group'' if leader == ''media_player.bedroom_2''
+        else ''binary_sensor.bedroom_2_sensor_group'' }}'
+      other_sensors: '{{ [''binary_sensor.big_bedroom_sensor_group'', ''binary_sensor.bedroom_2_sensor_group'',
+        ''binary_sensor.kitchen_sensor_group'', ''binary_sensor.bathroom_sensor_group'']
+        | reject(''eq'', lead_sensor) | list }}'
+  - variables:
+      muted: '{{ state_attr(leader, ''is_volume_muted'') == true }}'
+      lead_on: '{{ is_state(lead_sensor, ''on'') }}'
+      lead_empty: '{{ is_state(lead_sensor, ''off'') and (now() - states[lead_sensor].last_changed).total_seconds()
         >= 1200 }}'
-      others_occupied: '{{ [''binary_sensor.big_bedroom_sensor_group'', ''binary_sensor.kitchen_sensor_group'',
-        ''binary_sensor.bathroom_sensor_group''] | select(''is_state'', ''on'') | list
-        | length > 0 }}'
-      others_empty_20: '{{ expand(''binary_sensor.big_bedroom_sensor_group'', ''binary_sensor.kitchen_sensor_group'',
-        ''binary_sensor.bathroom_sensor_group'') | selectattr(''state'', ''eq'', ''off'')
+      others_occupied: '{{ other_sensors | select(''is_state'', ''on'') | list | length
+        > 0 }}'
+      others_empty_20: '{{ expand(other_sensors) | selectattr(''state'', ''eq'', ''off'')
         | selectattr(''last_changed'', ''lt'', now() - timedelta(minutes=20)) | list
         | length == 3 }}'
   - choose:
-    - alias: Bedroom 2 occupied - make sure it is audible
-      conditions: '{{ b2_on and muted }}'
+    - alias: Leader room occupied - make sure it is audible
+      conditions: '{{ lead_on and muted }}'
       sequence:
       - action: media_player.volume_mute
         target:
-          entity_id: media_player.office_2
+          entity_id: '{{ leader }}'
         data:
           is_volume_muted: false
     - alias: Everyone gone 20 min - stop the stream
-      conditions: '{{ b2_empty and others_empty_20 }}'
+      conditions: '{{ lead_empty and others_empty_20 }}'
       sequence:
       - action: media_player.media_stop
         target:
-          entity_id: media_player.office_2
+          entity_id: '{{ leader }}'
       - delay:
           seconds: 2
       - action: media_player.volume_mute
         continue_on_error: true
         target:
-          entity_id: media_player.office_2
+          entity_id: '{{ leader }}'
         data:
           is_volume_muted: false
       - action: input_text.set_value
@@ -19911,12 +19919,12 @@
           entity_id: input_text.gm_stream_leader
         data:
           value: ''
-    - alias: Bedroom 2 empty 20 min but another room is occupied - keep the stream, mute Bedroom 2
-      conditions: '{{ b2_empty and others_occupied and not muted }}'
+    - alias: Leader room empty 20 min but another room is occupied - keep the stream, mute the leader
+      conditions: '{{ lead_empty and others_occupied and not muted }}'
       sequence:
       - action: media_player.volume_mute
         target:
-          entity_id: media_player.office_2
+          entity_id: '{{ leader }}'
         data:
           is_volume_muted: true
   mode: single
