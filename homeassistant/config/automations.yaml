@@ -1328,6 +1328,22 @@
       alias: 'Cleared 3:30: fade the 5 Hue lights (3 color + 2 Datura) off over 2s
         (was 30s; 2026-11-06 relight test)'
       sequence:
+      - alias: 'Lights still on at 3:30 empty = a Pico on/raise/lower override that
+          is about to fade out - release it NOW (2026-11-29: the override used to
+          wait for 10 straight empty minutes, so someone walking back in after the
+          fade found it still on and the motion trigger skipped, lights stayed off).
+          A Pico Off leaves the lights already off, so its 10-minute hold is kept.'
+        if:
+        - condition: template
+          value_template: '{{ [''light.kitchen_1_color'', ''light.kitchen_2_color'', ''light.kitchen_lightstrip'',
+            ''light.hue_datura_top_1'', ''light.hue_datura_bottom_1''] | select(''is_state'',
+            ''on'') | list | count > 0 }}'
+        then:
+        - action: input_boolean.turn_off
+          target:
+            entity_id:
+            - input_boolean.kitchen_manual_override
+            - input_boolean.kitchen_pico_hold
       - alias: Disable color AL so it cannot re-apply during the fade
         action: switch.turn_off
         target:
