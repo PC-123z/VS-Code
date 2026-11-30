@@ -17164,7 +17164,7 @@
 - id: '1792500000001'
   alias: 'Sensor Fleet: Presence Sensor Issue Alert'
   description: Added 2026-10-21. Notifies when a device labelled Presence Sensor newly
-    goes offline (10+ min), drops below 25% battery, or has a firmware update available.
+    goes offline (10+ min), drops below 8% battery, or has a firmware update available.
     Source is sensor.presence_fleet_issues (logic in custom_templates/presence_fleet.jinja).
     Only issues not present before are sent; firmware age stays dashboard-only.
   triggers:
