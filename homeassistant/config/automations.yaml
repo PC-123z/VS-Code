@@ -4537,12 +4537,15 @@
       - condition: trigger
         id: hold
       sequence:
-      - alias: Stop the music FIRST, at the same moment everything else goes off (2026-12-01) - cancel the Funtime 1-hour countdown so it cannot restart sleep audio later
+      - alias: Stop the music FIRST, at the same moment everything else goes off (2026-12-01)
+          - cancel the Funtime 1-hour countdown so it cannot restart sleep audio later
         continue_on_error: true
         action: timer.cancel
         target:
           entity_id: timer.funtime_bedtime_countdown
-      - alias: Stop music right now - the real Sonos players plus the Music Assistant entity (bedroom_2 stays idle even while music plays, so it cannot be used to check)
+      - alias: Stop music right now - the real Sonos players plus the Music Assistant
+          entity (bedroom_2 stays idle even while music plays, so it cannot be used
+          to check)
         continue_on_error: true
         action: media_player.media_stop
         target:
@@ -10190,7 +10193,7 @@
     - fri
     enabled: false
   - trigger: time
-    at: 07:40:00
+    at: 08:00:00
     weekday:
     - mon
     - tue
