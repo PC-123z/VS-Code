@@ -19577,8 +19577,13 @@
         true) | list }}'
       together: '{{ ''media_player.kitchen_beam'' in kg }}'
       k_leader: '{{ kg[0] if kg | length > 0 else ''media_player.kitchen'' }}'
-      beam_tv: '{{ state_attr(''media_player.kitchen_beam'', ''source'') == ''TV''
-        and is_state(''media_player.kitchen_beam'', ''playing'') }}'
+      tv_live: '{{ is_state(''media_player.kitchen_tv'', ''on'') or (as_timestamp(now())
+        - as_timestamp(states.media_player.kitchen_tv.last_changed, 0)) < 180 or (as_timestamp(now())
+        - as_timestamp(states.media_player.kitchen_beam.last_changed, 0)) < 180 or
+        (as_timestamp(now()) - as_timestamp(states.sensor.kitchen_beam_audio_input_format.last_changed,
+        0)) < 180 }}'
+      beam_tv: '{{ tv_live and state_attr(''media_player.kitchen_beam'', ''source'')
+        == ''TV'' and is_state(''media_player.kitchen_beam'', ''playing'') }}'
       ma_grouped: '{{ state_attr(''media_player.kitchen_2'', ''group_members'') |
         default([], true) | reject(''in'', [''media_player.kitchen_beam_2'']) | list
         | length > 1 }}'
