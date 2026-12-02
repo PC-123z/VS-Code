@@ -19559,6 +19559,12 @@
   - trigger: state
     entity_id: media_player.kitchen_beam
     attribute: source
+  - trigger: state
+    entity_id: media_player.kitchen_tv
+    to: 'off'
+    for:
+      minutes: 3
+      seconds: 30
   - trigger: homeassistant
     event: start
   - trigger: time_pattern
@@ -19602,7 +19608,8 @@
       - condition: template
         value_template: '{{ together and k_leader == ''media_player.kitchen_beam''
           and not beam_tv and (as_timestamp(now()) - as_timestamp(states.media_player.kitchen_beam.last_changed,
-          0)) > 60 and not k_music and not ma_grouped }}'
+          0)) > 60 and ((not k_music and not ma_grouped) or (kg | length == 2 and
+          state_attr(''media_player.kitchen_beam'', ''source'') == ''TV'')) }}'
       sequence:
       - action: media_player.unjoin
         continue_on_error: true
