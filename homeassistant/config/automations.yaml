@@ -11619,11 +11619,11 @@
       entity_id: input_boolean.good_morning_active
   mode: single
 - id: '1778649471818'
-  alias: Auto Arm 3302 at 12:15A Daily
+  alias: Auto Arm 3302 at 10:30P Daily
   description: ''
   triggers:
   - trigger: time
-    at: 00:15:00
+    at: '22:30:00'
   conditions:
   - condition: device
     device_id: 8ff1d1903114cafb085278be116a1e9b
