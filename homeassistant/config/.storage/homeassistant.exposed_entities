@@ -57,136 +57,6 @@
           }
         }
       },
-      "sensor.pc_iphone_battery_level": {
-        "assistants": {
-          "cloud.google_assistant": {
-            "should_expose": false
-          },
-          "cloud.alexa": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.pc_iphone_sim_1": {
-        "assistants": {
-          "cloud.google_assistant": {
-            "should_expose": false
-          },
-          "cloud.alexa": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.pc_iphone_sim_2": {
-        "assistants": {
-          "cloud.google_assistant": {
-            "should_expose": false
-          },
-          "cloud.alexa": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.pc_iphone_geocoded_location": {
-        "assistants": {
-          "cloud.google_assistant": {
-            "should_expose": false
-          },
-          "cloud.alexa": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.pc_iphone_app_version": {
-        "assistants": {
-          "cloud.google_assistant": {
-            "should_expose": false
-          },
-          "cloud.alexa": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.pc_iphone_last_update_trigger": {
-        "assistants": {
-          "cloud.google_assistant": {
-            "should_expose": false
-          },
-          "cloud.alexa": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.pc_iphone_location_permission": {
-        "assistants": {
-          "cloud.google_assistant": {
-            "should_expose": false
-          },
-          "cloud.alexa": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.pc_iphone_audio_output": {
-        "assistants": {
-          "cloud.google_assistant": {
-            "should_expose": false
-          },
-          "cloud.alexa": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.pc_iphone_battery_state": {
-        "assistants": {
-          "cloud.google_assistant": {
-            "should_expose": false
-          },
-          "cloud.alexa": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.pc_iphone_storage": {
-        "assistants": {
-          "cloud.google_assistant": {
-            "should_expose": false
-          },
-          "cloud.alexa": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.pc_iphone_connection_type": {
-        "assistants": {
-          "cloud.google_assistant": {
-            "should_expose": false
-          },
-          "cloud.alexa": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.pc_iphone_ssid": {
-        "assistants": {
-          "cloud.google_assistant": {
-            "should_expose": false
-          },
-          "cloud.alexa": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.pc_iphone_bssid": {
-        "assistants": {
-          "cloud.google_assistant": {
-            "should_expose": false
-          },
-          "cloud.alexa": {
-            "should_expose": false
-          }
-        }
-      },
       "automation.living_room_off_after_5_mins": {
         "assistants": {
           "cloud.alexa": {
@@ -228,16 +98,6 @@
         }
       },
       "automation.sonos_portable_battery_recovered": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "notify.pc_iphone": {
         "assistants": {
           "cloud.alexa": {
             "should_expose": false
@@ -607,787 +467,7 @@
           }
         }
       },
-      "binary_sensor.washer_child_lock": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "binary_sensor.washer_remote_control": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "binary_sensor.washer_power": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "number.washer_rinse_cycles": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "select.washer": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "select.washer_spin_level": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "select.washer_soil_level": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "select.washer_water_temperature": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.washer_energy": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.washer_power": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.washer_energy_difference": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.washer_power_energy": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.washer_energy_saved": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.washer_machine_state": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.washer_job_state": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.washer_completion_time": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "binary_sensor.range_child_lock": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "binary_sensor.range_remote_control": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "binary_sensor.range_door": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "binary_sensor.range_second_cavity_status": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "button.range_stop": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "light.range_light": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "select.range_lamp": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.range_operating_state": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.range_second_cavity_oven_mode": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.range_oven_mode": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.range_second_cavity_machine_state": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.range_second_cavity_job_state": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.range_second_cavity_completion_time": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.range_machine_state": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.range_job_state": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.range_completion_time": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.range_second_cavity_setpoint": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.range_setpoint": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.range_second_cavity_temperature": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.range_temperature": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "binary_sensor.dryer_wrinkle_prevent_active": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "binary_sensor.dryer_child_lock": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "binary_sensor.dryer_remote_control": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "binary_sensor.dryer_power": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "select.dryer": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.dryer_machine_state": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.dryer_job_state": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.dryer_completion_time": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.dryer_energy": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.dryer_power": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.dryer_energy_difference": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.dryer_power_energy": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.dryer_energy_saved": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "switch.dryer_wrinkle_prevent": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "binary_sensor.dishwasher_child_lock": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "binary_sensor.dishwasher_remote_control": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "binary_sensor.dishwasher_power": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "button.dishwasher_cancel": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "button.dishwasher_pause": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "button.dishwasher_resume": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "button.dishwasher_start": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "button.dishwasher_cancel_and_drain": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "select.dishwasher": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "select.dishwasher_selected_zone": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "select.dishwasher_zone_booster": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.dishwasher_machine_state": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.dishwasher_job_state": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.dishwasher_completion_time": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.dishwasher_energy": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.dishwasher_power": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.dishwasher_energy_difference": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.dishwasher_power_energy": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.dishwasher_energy_saved": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "switch.dishwasher_speed_booster": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "switch.dishwasher_sanitize": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "switch.dishwasher_high_temp_wash": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
       "media_player.vsx_lx102": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.nzxt_kraken_plus_240_kraken_liquid_temp": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.nzxt_kraken_plus_240_kraken_pump_speed": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.nzxt_kraken_plus_240_kraken_pump_duty": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.nzxt_kraken_plus_240_kraken_fan_speed": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "sensor.nzxt_kraken_plus_240_kraken_fan_duty": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "light.kraken_rgb": {
         "assistants": {
           "cloud.alexa": {
             "should_expose": false
@@ -1458,16 +538,6 @@
         }
       },
       "sensor.living_room_info_2": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "binary_sensor.driveway_motion": {
         "assistants": {
           "cloud.alexa": {
             "should_expose": false
@@ -1834,6 +904,96 @@
           }
         }
       }
+    },
+    "orphaned": {
+      "switch.volvo_climatization_voice": 1796332084,
+      "scene.bedroom_tv_restore": 1796332084,
+      "light.office_fan_light": 1796332084,
+      "automation.living_room_off_after_5_mins": 1796332084,
+      "automation.goodbye_routine": 1796332084,
+      "sensor.front_door_battery_2": 1796332084,
+      "sensor.door_battery": 1796332084,
+      "automation.sonos_portable_battery_recovered": 1796332084,
+      "automation.good_morning_bathroom_speaker_join": 1796332084,
+      "media_player.appletv_2": 1796332084,
+      "media_player.appletv": 1796332084,
+      "media_player.appletv_3": 1796332084,
+      "media_player.appletv_5": 1796332084,
+      "media_player.appletv_6": 1796332084,
+      "media_player.appletv_7": 1796332084,
+      "media_player.appletv_9": 1796332084,
+      "media_player.appletv_11": 1796332084,
+      "media_player.appletv_12": 1796332084,
+      "media_player.appletv_13": 1796332084,
+      "media_player.appletv_8": 1796332084,
+      "automation.tv_paused": 1796332084,
+      "automation.tv_playing": 1796332084,
+      "automation.living_room_occupied_by_day": 1796332084,
+      "automation.living_room_occupied_at_night": 1796332084,
+      "switch.automation_hue_dimmer_switch_1": 1796332084,
+      "automation.dining_room_off_no_motion_for_15": 1796332084,
+      "automation.off_for_night": 1796332084,
+      "automation.night_mode": 1796332084,
+      "automation.dining_evening": 1796332084,
+      "automation.dining_room_early_morning": 1796332084,
+      "automation.dining_room_day_for_motion": 1796332084,
+      "automation.3_normal_dinner_time": 1796332084,
+      "media_player.appletv_10": 1796332084,
+      "automation.tv_on": 1796332084,
+      "automation.bedroom_2_all_off": 1796332084,
+      "automation.bedroom_2_turbo_test": 1796332084,
+      "input_button.good_morning_test": 1796332084,
+      "automation.good_morning_routine_2": 1796332084,
+      "automation.good_morning_2": 1796332084,
+      "automation.bathroom_speaker_join_on_motion": 1796332084,
+      "automation.kitchen_off": 1796332084,
+      "automation.kitchen_on_2": 1796332084,
+      "automation.departure_paul_is_away": 1796332084,
+      "automation.nap_wake_up_routine": 1796332084,
+      "media_player.vsx_lx102": 1796332084,
+      "sensor.living_room_wireless": 1796332084,
+      "number.living_room_volume": 1796332084,
+      "switch.living_room_snooze": 1796332084,
+      "number.living_room_snooze_minutes": 1796332084,
+      "switch.living_room_play_ding_sound": 1796332084,
+      "switch.living_room_play_motion_sound": 1796332084,
+      "sensor.living_room_info_2": 1796332084,
+      "switch.driveway_live_stream": 1796332084,
+      "switch.driveway_event_stream": 1796332084,
+      "select.driveway_event_select": 1796332084,
+      "light.driveway_light": 1796332084,
+      "switch.driveway_siren": 1796332084,
+      "camera.driveway_snapshot": 1796332084,
+      "select.driveway_snapshot_mode": 1796332084,
+      "number.driveway_snapshot_interval": 1796332084,
+      "button.driveway_take_snapshot": 1796332084,
+      "switch.driveway_motion_detection": 1796332084,
+      "switch.driveway_motion_warning": 1796332084,
+      "number.driveway_motion_duration": 1796332084,
+      "sensor.driveway_info": 1796332084,
+      "sensor.driveway_wireless": 1796332084,
+      "select.office_pc_profile": 1796332084,
+      "device_tracker.4_3dd1": 1796332084,
+      "sensor.4_3dd1_signal_strength": 1796332084,
+      "sensor.4_3dd1_power": 1796332084,
+      "sensor.4_3dd1_estimated_distance": 1796332084,
+      "sensor.4_3dd1_vendor": 1796332084,
+      "device_tracker.4_19f0": 1796332084,
+      "sensor.4_19f0_signal_strength": 1796332084,
+      "sensor.4_19f0_power": 1796332084,
+      "sensor.4_19f0_estimated_distance": 1796332084,
+      "sensor.4_19f0_vendor": 1796332084,
+      "device_tracker.4_79d7": 1796332084,
+      "sensor.4_79d7_signal_strength": 1796332084,
+      "sensor.4_79d7_power": 1796332084,
+      "sensor.4_79d7_estimated_distance": 1796332084,
+      "sensor.4_79d7_vendor": 1796332084,
+      "device_tracker.sbaa4ebc445b3c85dc_5eb1": 1796332084,
+      "sensor.sbaa4ebc445b3c85dc_5eb1_signal_strength": 1796332084,
+      "sensor.sbaa4ebc445b3c85dc_5eb1_power": 1796332084,
+      "sensor.sbaa4ebc445b3c85dc_5eb1_estimated_distance": 1796332084,
+      "sensor.sbaa4ebc445b3c85dc_5eb1_vendor": 1796332084,
+      "scene.bedroom2_prefade": 1796332084
     }
   }
 }

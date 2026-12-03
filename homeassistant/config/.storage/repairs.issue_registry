@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "minor_version": 3,
+  "minor_version": 4,
   "key": "repairs.issue_registry",
   "data": {
     "issues": [
@@ -10,7 +10,8 @@
         "dismissed_version": null,
         "domain": "template",
         "is_persistent": false,
-        "issue_id": "deprecate_legacy_templates_switch_volvo_climatization_voice_27b0d25e8b2e5addad9615169bf819f6"
+        "issue_id": "deprecate_legacy_templates_switch_volvo_climatization_voice_27b0d25e8b2e5addad9615169bf819f6",
+        "config_subentry_id": null
       },
       {
         "config_entry_id": null,
@@ -18,7 +19,8 @@
         "dismissed_version": null,
         "domain": "homeassistant",
         "is_persistent": false,
-        "issue_id": "platform_integration_no_support_camera_generic"
+        "issue_id": "platform_integration_no_support_camera_generic",
+        "config_subentry_id": null
       },
       {
         "config_entry_id": null,
@@ -26,7 +28,8 @@
         "dismissed_version": "2026.4.4",
         "domain": "template",
         "is_persistent": false,
-        "issue_id": "deprecate_legacy_templates_light_office_fan_light_951eda8a9ac52b5e60b74c02fbdc60fe"
+        "issue_id": "deprecate_legacy_templates_light_office_fan_light_951eda8a9ac52b5e60b74c02fbdc60fe",
+        "config_subentry_id": null
       },
       {
         "config_entry_id": null,
@@ -34,7 +37,8 @@
         "dismissed_version": "2026.4.4",
         "domain": "template",
         "is_persistent": false,
-        "issue_id": "deprecate_legacy_templates_light_office_fan_light_07d1240f56304028ec45d2fc6ee43bf0"
+        "issue_id": "deprecate_legacy_templates_light_office_fan_light_07d1240f56304028ec45d2fc6ee43bf0",
+        "config_subentry_id": null
       },
       {
         "config_entry_id": null,
@@ -42,7 +46,8 @@
         "dismissed_version": null,
         "domain": "homeassistant",
         "is_persistent": false,
-        "issue_id": "config_entry_reauth_volvo_01KQGX9D8VNNCG3FT0197ZAP9R"
+        "issue_id": "config_entry_reauth_volvo_01KQGX9D8VNNCG3FT0197ZAP9R",
+        "config_subentry_id": null
       },
       {
         "config_entry_id": null,
@@ -50,7 +55,8 @@
         "dismissed_version": null,
         "domain": "homeassistant",
         "is_persistent": false,
-        "issue_id": "config_entry_reauth_vesync_01KJNB5QZM9BN78TEQSRMN3SMZ"
+        "issue_id": "config_entry_reauth_vesync_01KJNB5QZM9BN78TEQSRMN3SMZ",
+        "config_subentry_id": null
       },
       {
         "config_entry_id": null,
@@ -58,7 +64,8 @@
         "dismissed_version": null,
         "domain": "cloud",
         "is_persistent": false,
-        "issue_id": "connection_error_2026-06-01 00:00:00+00:00"
+        "issue_id": "connection_error_2026-06-01 00:00:00+00:00",
+        "config_subentry_id": null
       },
       {
         "config_entry_id": null,
@@ -66,7 +73,8 @@
         "dismissed_version": null,
         "domain": "mqtt",
         "is_persistent": false,
-        "issue_id": "-0x1a02427d04e3cced"
+        "issue_id": "-0x1a02427d04e3cced",
+        "config_subentry_id": null
       },
       {
         "config_entry_id": null,
@@ -74,7 +82,8 @@
         "dismissed_version": null,
         "domain": "homeassistant",
         "is_persistent": false,
-        "issue_id": "config_entry_reauth_alexa_media_01KWB126HVY7XT65ZYWQK9Q43N"
+        "issue_id": "config_entry_reauth_alexa_media_01KWB126HVY7XT65ZYWQK9Q43N",
+        "config_subentry_id": null
       },
       {
         "config_entry_id": "01M136GCDJKM51FQZTX192V5A3",
@@ -82,7 +91,8 @@
         "dismissed_version": null,
         "domain": "homeassistant",
         "is_persistent": false,
-        "issue_id": "config_entry_reauth_volvo_01M136GCDJKM51FQZTX192V5A3"
+        "issue_id": "config_entry_reauth_volvo_01M136GCDJKM51FQZTX192V5A3",
+        "config_subentry_id": null
       }
     ]
   }
