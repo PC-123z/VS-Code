@@ -11966,11 +11966,29 @@
   mode: single
 - id: '1786000000001'
   alias: Ring alarm volume - night quiet down
-  description: Lower Ring base station and keypad volume to 10% at 11PM Eastern.
+  description: Changed 2026-12-03 from an 11PM time trigger. Lowers Ring base station
+    and keypad volume (value 2) whenever Big Bedroom or Bedroom 2 is in sleep mode.
+    Re-applies after an HA start or when the base station comes back online.
   triggers:
-  - trigger: time
-    at: '23:00:00'
-  conditions: []
+  - trigger: state
+    entity_id:
+    - input_boolean.big_bedroom_asleep
+    - input_boolean.bedroom2_asleep
+    to: 'on'
+  - trigger: homeassistant
+    event: start
+  - trigger: state
+    entity_id: number.3302_base_station_volume
+    from: unavailable
+  conditions:
+  - condition: or
+    conditions:
+    - condition: state
+      entity_id: input_boolean.big_bedroom_asleep
+      state: 'on'
+    - condition: state
+      entity_id: input_boolean.bedroom2_asleep
+      state: 'on'
   actions:
   - action: number.set_value
     target:
@@ -11979,30 +11997,31 @@
       - number.keypad_volume
     data:
       value: 2
-  mode: single
+  mode: restart
 - id: '1786000000002'
   alias: Ring alarm volume - morning restore
-  description: Restore Ring base station and keypad volume to 50% at 8AM Eastern,
-    or earlier (2026-11-30) when a Good Morning routine starts (Good Morning Active
-    turns on, or the Bedroom 2 routine triggers) - whichever comes first. The early
-    triggers only act between 5AM and 8AM.
+  description: Changed 2026-12-03 from time and Good Morning triggers. Restores Ring
+    base station and keypad volume to 50 once Big Bedroom and Bedroom 2 are both out
+    of sleep mode. Re-applies after an HA start or when the base station comes back
+    online.
   triggers:
-  - trigger: time
-    at: 08:00:00
   - trigger: state
-    entity_id: input_boolean.good_morning_active
-    to: 'on'
+    entity_id:
+    - input_boolean.big_bedroom_asleep
+    - input_boolean.bedroom2_asleep
+    to: 'off'
+  - trigger: homeassistant
+    event: start
   - trigger: state
-    entity_id: automation.bedroom_2_good_morning_routine
-    attribute: last_triggered
+    entity_id: number.3302_base_station_volume
+    from: unavailable
   conditions:
-  - condition: or
-    conditions:
-    - condition: template
-      value_template: '{{ trigger.platform == ''time'' }}'
-    - condition: time
-      after: 05:00:00
-      before: 08:00:00
+  - condition: state
+    entity_id: input_boolean.big_bedroom_asleep
+    state: 'off'
+  - condition: state
+    entity_id: input_boolean.bedroom2_asleep
+    state: 'off'
   actions:
   - action: number.set_value
     target:
@@ -12011,7 +12030,7 @@
       - number.keypad_volume
     data:
       value: 50
-  mode: single
+  mode: restart
 - id: '1779800000001'
   alias: 'Welcome Home: Auto-Expire After 30 Minutes'
   description: 'Updated 2026-09-24. Soft cap at 30 minutes: ends the session (fade
