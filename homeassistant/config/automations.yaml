@@ -10191,7 +10191,7 @@
     - wed
     - thu
     - fri
-    enabled: false
+    enabled: true
   - trigger: time
     at: 08:00:00
     weekday:
@@ -10200,7 +10200,7 @@
     - wed
     - thu
     - fri
-    enabled: true
+    enabled: false
   - trigger: time
     at: 09:30:00
     weekday:
