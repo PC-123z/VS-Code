@@ -10456,6 +10456,9 @@
           - condition: state
             entity_id: media_player.bedroom_2
             state: 'off'
+        - alias: Real speaker is silent too (2026-12-04 - a stale idle MA entity sent a playing room down the music-failed branch, leaving volume at 0.05)
+          condition: template
+          value_template: '{{ not is_state(''media_player.bedroom'', ''playing'') }}'
         then:
         - alias: TTS good morning announcement (music failed)
           action: tts.speak
