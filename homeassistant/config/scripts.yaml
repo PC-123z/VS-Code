@@ -519,24 +519,15 @@ goodbye_routine_stay_recheck:
   - repeat:
       sequence:
       - alias: Wait until the house has been motion-free for 10 continuous minutes
-        if:
-        - condition: not
-          conditions:
-          - condition: state
-            entity_id: binary_sensor.goodbye_motion_sensors
-            state: 'off'
-            for:
-              minutes: 10
-        then:
-        - wait_for_trigger:
-          - trigger: state
-            entity_id: binary_sensor.goodbye_motion_sensors
-            to: 'off'
-            for:
-              minutes: 10
-          timeout:
-            minutes: 30
-          continue_on_timeout: true
+        # 2026-12-04: was a wait_for_trigger "off for 10 min", which needs a new off
+        # transition - if the sensors were already off it sat out the 30 min timeout.
+        # This counts the quiet time already elapsed (re-evaluated every minute).
+        wait_template: >-
+          {{ is_state('binary_sensor.goodbye_motion_sensors', 'off') and
+             (now() - states.binary_sensor.goodbye_motion_sensors.last_changed).total_seconds() >= 600 }}
+        timeout:
+          minutes: 30
+        continue_on_timeout: true
       - alias: Still away, still on Stay, and the house has been empty 10 min - upgrade
         if:
         - condition: not
