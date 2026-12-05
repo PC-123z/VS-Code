@@ -6690,9 +6690,11 @@
     value_template: '{{ not (is_state(''media_player.kitchen_tv'', ''on'') and state_attr(''media_player.kitchen_beam'',
       ''source'') == ''TV'' and is_state(''media_player.kitchen_beam'', ''playing''))
       }}'
-  - alias: Skip while the Living Room TV is on (2026-12-04) - keep music out of that area
+  - alias: Skip while the Living Room TV is on (2026-12-04) - keep music out of that
+      area
     condition: template
-    value_template: '{{ not is_state(''binary_sensor.living_room_tv_on'', ''on'') }}'
+    value_template: '{{ not is_state(''binary_sensor.living_room_tv_on'', ''on'')
+      }}'
   actions:
   - variables:
       bedroom_leader: '{% set g = state_attr(''media_player.bedroom_2'',''group_members'')
@@ -6729,7 +6731,8 @@
         entity_id: media_player.kitchen
       data:
         is_volume_muted: false
-    - alias: Join kitchen to the Big Bedroom group's leader (2026-12-04 - targeting a follower split it off the stream)
+    - alias: Join kitchen to the Big Bedroom group's leader (2026-12-04 - targeting
+        a follower split it off the stream)
       action: media_player.join
       target:
         entity_id: '{{ bedroom_leader }}'
@@ -6807,9 +6810,8 @@
     - condition: template
       value_template: '{{ ''media_player.kitchen'' in (state_attr(''media_player.bedroom'',
         ''group_members'') | default([], true)) or ''media_player.kitchen_2'' in (state_attr(''media_player.bedroom_2'',
-        ''group_members'') | default([], true)) or ''media_player.kitchen_2'' in
-        (state_attr(''media_player.office_2'', ''group_members'') | default([], true))
-        }}'
+        ''group_members'') | default([], true)) or ''media_player.kitchen_2'' in (state_attr(''media_player.office_2'',
+        ''group_members'') | default([], true)) }}'
     then:
     - alias: Ungroup kitchen speaker
       continue_on_error: true
@@ -10218,7 +10220,7 @@
     - fri
     enabled: false
   - trigger: time
-    at: 09:30:00
+    at: 08:30:00
     weekday:
     - sun
     - sat
@@ -10456,9 +10458,11 @@
           - condition: state
             entity_id: media_player.bedroom_2
             state: 'off'
-        - alias: Real speaker is silent too (2026-12-04 - a stale idle MA entity sent a playing room down the music-failed branch, leaving volume at 0.05)
+        - alias: Real speaker is silent too (2026-12-04 - a stale idle MA entity sent
+            a playing room down the music-failed branch, leaving volume at 0.05)
           condition: template
-          value_template: '{{ not is_state(''media_player.bedroom'', ''playing'') }}'
+          value_template: '{{ not is_state(''media_player.bedroom'', ''playing'')
+            }}'
         then:
         - alias: TTS good morning announcement (music failed)
           action: tts.speak
@@ -10595,9 +10599,11 @@
                     state: 'off'
                     for:
                       seconds: 20
-                - alias: Real speaker is silent too (2026-12-04 - the MA entity can stay idle while following Bedroom 2)
+                - alias: Real speaker is silent too (2026-12-04 - the MA entity can
+                    stay idle while following Bedroom 2)
                   condition: template
-                  value_template: '{{ not is_state(''media_player.bedroom'', ''playing'') }}'
+                  value_template: '{{ not is_state(''media_player.bedroom'', ''playing'')
+                    }}'
                 - condition: state
                   entity_id: input_boolean.good_morning_active
                   state: 'on'
@@ -11142,8 +11148,8 @@
           bathroom_vol_before: '{{ state_attr(''media_player.bathroom'', ''volume_level'')
             | default(0.30) }}'
           target_vol: '{{ [state_attr((''media_player.kitchen_2'' if welcome_home_on
-            else ''media_player.bedroom_2''), ''volume_level'') | default(0.20) | float(0.20),
-            0.30] | min }}'
+            else ''media_player.bedroom_2''), ''volume_level'') | default(0.20) |
+            float(0.20), 0.30] | min }}'
       - alias: Store pre-join volume for later restore
         action: input_number.set_value
         target:
@@ -11245,10 +11251,10 @@
           MA entities (bathroom_2), not the raw Sonos entity
         condition: template
         value_template: "{{ ('media_player.bathroom_2' in\n    (state_attr('media_player.bedroom_2',
-          'group_members') | default([])))\n   or\n   ('media_player.bathroom_2' in\n    (state_attr('media_player.office_2',
           'group_members') | default([])))\n   or\n   ('media_player.bathroom_2' in\n
-          \   (state_attr('media_player.kitchen_2', 'group_members') | default([])))
-          }}"
+          \   (state_attr('media_player.office_2', 'group_members') | default([])))\n
+          \  or\n   ('media_player.bathroom_2' in\n    (state_attr('media_player.kitchen_2',
+          'group_members') | default([]))) }}"
       sequence:
       - alias: Start/restart the 10-minute idle timer
         action: timer.start
@@ -11330,16 +11336,15 @@
       - alias: Bathroom is currently in the stopped source's group - group_members
           lists MA entities (bathroom_2), not the raw Sonos entity
         condition: template
-        value_template: >-
-          {% if trigger.id == 'kitchen_stopped' %}
-            {{ 'media_player.bathroom_2' in (state_attr('media_player.kitchen_2', 'group_members') or []) }}
-          {% else %}
-            {# Big Bedroom stopped. Check its real speaker (the MA entity can sit on idle while following). Bathroom leaves even if Bedroom 2 keeps playing. #}
-            {{ not is_state('media_player.bedroom', 'playing')
-               and ('media_player.bathroom_2' in (state_attr('media_player.bedroom_2', 'group_members') or [])
-                    or (is_state('input_boolean.welcome_home_active', 'off')
-                        and 'media_player.bathroom_2' in (state_attr('media_player.office_2', 'group_members') or []))) }}
-          {% endif %}
+        value_template: "{% if trigger.id == 'kitchen_stopped' %}\n  {{ 'media_player.bathroom_2'
+          in (state_attr('media_player.kitchen_2', 'group_members') or []) }}\n{%
+          else %}\n  {# Big Bedroom stopped. Check its real speaker (the MA entity
+          can sit on idle while following). Bathroom leaves even if Bedroom 2 keeps
+          playing. #}\n  {{ not is_state('media_player.bedroom', 'playing')\n     and
+          ('media_player.bathroom_2' in (state_attr('media_player.bedroom_2', 'group_members')
+          or [])\n          or (is_state('input_boolean.welcome_home_active', 'off')\n
+          \             and 'media_player.bathroom_2' in (state_attr('media_player.office_2',
+          'group_members') or []))) }}\n{% endif %}"
       sequence:
       - alias: Cancel idle timer if running
         action: timer.cancel
@@ -12684,7 +12689,7 @@
         target:
           entity_id: switch.garage_detect
       - alias: Frigate rejects motion off until detection is off
-        wait_template: "{{ is_state('switch.garage_detect', 'off') }}"
+        wait_template: '{{ is_state(''switch.garage_detect'', ''off'') }}'
         timeout: 00:00:10
         continue_on_timeout: true
       - action: switch.turn_off
