@@ -355,8 +355,8 @@ goodbye_routine_motion_tracking:
     always at least 1). Motion only counts if it stays on for 30 s, so a radar blip
     or a sensor flapping for a second cannot decide the outcome (2026-09-25: a Bedroom
     2 radar zone flap ended the settle wait and tripped check 1 in 2 seconds). Returns
-    {someone_home, detected}. 2026-10-12: indoor Frigate person detection (kitchen,
-    living room) and the front/back/garage-to-house doors also count as someone home,
+    {someone_home, detected}. 2026-10-12: indoor Frigate person detection (living
+     room; kitchen removed 2026-12-04, Apollo radar only) and the front/back/garage-to-house doors also count as someone home,
     and cap the quiet-time credit.'
   sequence:
   - alias: Settle - let departure motion clear (must be off 30 s; still-on after 5
@@ -385,12 +385,11 @@ goodbye_routine_motion_tracking:
       live 2-minute check runs. No credit while a camera sees a person.
     variables:
       quiet_credit_s: '{% set g = states.binary_sensor.goodbye_motion_sensors %}{%
-        set people = [''binary_sensor.kitchen_person_occupancy'', ''binary_sensor.living_room_person_occupancy'']
+        set people = [''binary_sensor.living_room_person_occupancy'']
         | select(''is_state'', ''on'') | list %}{% if g is none or g.state != ''off''
         or people | length > 0 %}0{% else %}{% set ns = namespace(q=(now() - g.last_changed).total_seconds())
         %}{% for e in [''cover.garage''] + [''binary_sensor.front_door'', ''binary_sensor.back_door'',
-        ''binary_sensor.garage_door''] + [''binary_sensor.kitchen_person_occupancy'',
-        ''binary_sensor.living_room_person_occupancy''] %}{% set st = states[e] %}{%
+        ''binary_sensor.garage_door''] + [''binary_sensor.living_room_person_occupancy''] %}{% set st = states[e] %}{%
         if st is not none %}{% set ns.q = [ns.q, (now() - st.last_changed).total_seconds()]
         | min %}{% endif %}{% endfor %}{{ [ns.q, 480] | min | int }}{% endif %}'
       checks_needed: '{{ [[((600 - (quiet_credit_s | int)) / 120) | round(0, ''ceil'')
@@ -404,7 +403,7 @@ goodbye_routine_motion_tracking:
         variables:
           already_on: '{{ (is_state(''binary_sensor.goodbye_motion_sensors'', ''on'')
             and (now() - states.binary_sensor.goodbye_motion_sensors.last_changed).total_seconds()
-            >= 30) or ([''binary_sensor.kitchen_person_occupancy'', ''binary_sensor.living_room_person_occupancy'']
+            >= 30) or ([''binary_sensor.living_room_person_occupancy'']
             | select(''is_state'', ''on'') | list | length > 0) }}'
       - if:
         - condition: template
@@ -418,7 +417,6 @@ goodbye_routine_motion_tracking:
               seconds: 30
           - trigger: state
             entity_id:
-            - binary_sensor.kitchen_person_occupancy
             - binary_sensor.living_room_person_occupancy
             to: 'on'
             for:
@@ -442,8 +440,7 @@ goodbye_routine_motion_tracking:
               someone_home: true
               detected: '{% if wait is defined and wait.trigger is not none and wait.trigger.entity_id
                 != ''binary_sensor.goodbye_motion_sensors'' %}{{ wait.trigger.to_state.name
-                }}{% else %}{% set cams = [''binary_sensor.kitchen_person_occupancy'',
-                ''binary_sensor.living_room_person_occupancy''] | select(''is_state'',''on'')
+                }}{% else %}{% set cams = [''binary_sensor.living_room_person_occupancy''] | select(''is_state'',''on'')
                 | map(''state_attr'',''friendly_name'') | list %}{{ (cams + (expand(state_attr(''binary_sensor.goodbye_motion_sensors'',
                 ''entity_id'')) | selectattr(''state'', ''eq'', ''on'') | map(attribute=''name'')
                 | list)) | join('', '') }}{% endif %}'
@@ -582,12 +579,12 @@ goodbye_routine_all_clear_arm_and_power_off:
       data: {}
     - stop: Beacon confirms Paul is home - not arming
   - alias: Added 2026-10-12, sensor-only per user - any goodbye motion sensor group
-      on, or an indoor Frigate camera (kitchen/living room) seeing a person right
+      on, or an indoor Frigate camera (living room) seeing a person right
       now, means Stay, never Away
     variables:
       stay_reasons: '{% set r = expand(state_attr(''binary_sensor.goodbye_motion_sensors'',
         ''entity_id'')) | selectattr(''state'', ''eq'', ''on'') | map(attribute=''name'')
-        | list %}{% set cams = [''binary_sensor.kitchen_person_occupancy'', ''binary_sensor.living_room_person_occupancy'']
+        | list %}{% set cams = [''binary_sensor.living_room_person_occupancy'']
         | select(''is_state'', ''on'') | map(''state_attr'', ''friendly_name'') |
         list %}{{ r + cams }}'
   - if:
@@ -694,7 +691,7 @@ goodbye_routine_all_clear_arm_and_power_off:
       means Stay
     if:
     - condition: template
-      value_template: '{{ [''binary_sensor.kitchen_person_occupancy'', ''binary_sensor.living_room_person_occupancy'']
+      value_template: '{{ [''binary_sensor.living_room_person_occupancy'']
         | select(''is_state'', ''on'') | list | length > 0 }}'
     then:
     - if:
