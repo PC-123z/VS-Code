@@ -18168,6 +18168,7 @@
     - light.kitchen_occupancy_sensor_rgb_light
     - light.apollo_msr_2_big_bedroom_rgb_light
     - light.driveway_status_led
+    - light.christmas_tree
     rooms:
     - name: Big Bedroom
       mode: presence
@@ -20047,4 +20048,27 @@
           entity_id: '{{ leader }}'
         data:
           is_volume_muted: true
+  mode: single
+- id: '1794600000001'
+  alias: 'Christmas Tree: On When Kitchen, Dining or Living Room Occupied'
+  description: Added 2026-12-06. Turns the Govee H6871 Christmas tree lights (Dining
+    Room, light.christmas_tree, Govee lights local) on whenever Kitchen, Dining Room
+    or Living Room presence is confirmed. Turn-on only - Goodbye turns it off when
+    the house empties. It is on the Lights Watchdog ignore list so it is not switched
+    off by the 30-min audit.
+  triggers:
+  - trigger: state
+    entity_id:
+    - binary_sensor.kitchen_presence_confirmed
+    - binary_sensor.dining_room_presence_confirmed
+    - binary_sensor.living_room_presence_confirmed
+    to: 'on'
+  conditions:
+  - condition: state
+    entity_id: light.christmas_tree
+    state: 'off'
+  actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.christmas_tree
   mode: single

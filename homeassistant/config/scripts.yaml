@@ -773,7 +773,7 @@ goodbye_routine_all_clear_arm_and_power_off:
       - light.bathroom_back
       - light.showtime_light
       - light.bedroom
-      - light.bedroom_2
+      - light.christmas_tree
       - light.bedroom_ceiling_1
       - light.bedroom_ceiling_2
       - light.bedroom_lamp_1
@@ -813,7 +813,7 @@ goodbye_routine_all_clear_arm_and_power_off:
         ''light.dining_room_top'', ''light.ribbon'', ''light.nano_sand_dune'', ''light.fluttershy'',
         ''light.office'', ''light.office_1'', ''light.office_2'', ''light.hue_white_lamp_1'',
         ''light.living_room'', ''light.bathroom_main_lights'', ''light.bathroom_shower'',
-        ''light.bathroom_back'', ''light.showtime_light'', ''light.bedroom'', ''light.bedroom_2'',
+        ''light.bathroom_back'', ''light.showtime_light'', ''light.bedroom'', ''light.christmas_tree'',
         ''light.bedroom_ceiling_1'', ''light.bedroom_ceiling_2'', ''light.bedroom_lamp_1'',
         ''light.bedroom_lamp_2''] | select(''is_state'', ''on'') | list }}'
     action: light.turn_off
@@ -849,7 +849,7 @@ goodbye_routine_all_clear_arm_and_power_off:
         - light.bathroom_back
         - light.showtime_light
         - light.bedroom
-        - light.bedroom_2
+        - light.christmas_tree
         - light.bedroom_ceiling_1
         - light.bedroom_ceiling_2
         - light.bedroom_lamp_1
