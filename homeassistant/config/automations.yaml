@@ -20055,6 +20055,8 @@
     Govee lights local). ON whenever Kitchen, Dining Room or Living Room presence
     is confirmed. OFF once no room has reported occupied for 30 min - an offline/unavailable
     sensor counts as empty (user, 2026-12-06); only a sensor reading on turns it on. Goodbye also turns it off.
+    The Brizled star topper (cloud-locked Tuya, not in HA) sits on Kasa HS103 switch.christmas_star
+    (192.168.70.78) and is switched with the tree; whenever the tree goes off the star follows.
     On the Lights Watchdog ignore list since this automation handles its own off.
   triggers:
   - trigger: state
@@ -20077,30 +20079,56 @@
     trigger: time_pattern
     minutes: /10
     id: empty
+  - alias: Tree turned off by anything else (Goodbye, app, manual) - star follows
+    trigger: state
+    entity_id: light.christmas_tree
+    from: 'on'
+    to: 'off'
+    id: tree_off
   actions:
   - choose:
     - conditions:
       - condition: trigger
         id: occupied
       - condition: state
-        entity_id: light.christmas_tree
+        entity_id:
+        - light.christmas_tree
+        - switch.christmas_star
+        match: any
         state: 'off'
       sequence:
-      - action: light.turn_on
+      - action: homeassistant.turn_on
         target:
-          entity_id: light.christmas_tree
+          entity_id:
+          - light.christmas_tree
+          - switch.christmas_star
     - conditions:
       - condition: trigger
         id: empty
       - condition: state
-        entity_id: light.christmas_tree
+        entity_id:
+        - light.christmas_tree
+        - switch.christmas_star
+        match: any
         state: 'on'
       - alias: No room reports occupied for 30+ min (offline/unavailable/missing sensors count as empty)
         condition: template
         value_template: "{% set ids = ['binary_sensor.kitchen_presence_confirmed', 'binary_sensor.dining_room_presence_confirmed', 'binary_sensor.living_room_presence_confirmed'] %} {% set s = ids | map('states') | list %} {% set lc = expand(ids) | map(attribute='last_changed') | list %} {{ 'on' not in s and (lc | count == 0 or lc | max <= now() - timedelta(minutes=29, seconds=50)) }}"
       sequence:
-      - action: light.turn_off
+      - action: homeassistant.turn_off
         target:
-          entity_id: light.christmas_tree
+          entity_id:
+          - light.christmas_tree
+          - switch.christmas_star
+    - conditions:
+      - condition: trigger
+        id: tree_off
+      - condition: state
+        entity_id: switch.christmas_star
+        state: 'on'
+      sequence:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.christmas_star
   mode: queued
   max: 5
