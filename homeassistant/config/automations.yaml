@@ -2988,6 +2988,34 @@
           entity_id: light.dining_room_top
         data:
           transition: 300
+      - alias: Also send the off straight to Dining Top 1 - it often misses the room-group
+          command (2026-12-06)
+        action: light.turn_off
+        continue_on_error: true
+        target:
+          entity_id: light.dining_top_1
+        data:
+          transition: 300
+      - alias: Early re-check at 90 s - the bridge corrects its optimistic off after
+          about 70 s, so a bulb that missed the off is caught here (2026-12-06)
+        action: script.turn_on
+        target:
+          entity_id: script.lights_off_recheck
+        data:
+          variables:
+            lights:
+            - light.dining_1
+            - light.dining_2
+            - light.dining_3
+            - light.dining_4
+            - light.dining_5
+            - light.dining_6
+            - light.dining_top_1
+            - light.dining_top_2
+            - light.dining_top_3
+            wait_seconds: 90
+            room_sensor: binary_sensor.dining_room_sensor_group
+            room: Dining Room
       - alias: Re-check in 360 s - send the off again to any bulb that missed it
         action: script.turn_on
         target:
