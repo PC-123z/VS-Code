@@ -20132,3 +20132,44 @@
           entity_id: switch.christmas_star
   mode: queued
   max: 5
+- id: '1794600000002'
+  alias: 'Christmas Tree: Time-of-Day Effects'
+  description: Added 2026-12-06. While light.christmas_tree (Govee H6871) is on, runs
+    its built-in animated effects by time of day. 06:00-21:00 lively - picks a random
+    effect from twinkle/stars/shiny/star/crossing/rainbow every 15 min (never the same
+    one twice in a row). 21:00-06:00 calm - alternates candlelight/breathe every 15 min. Applied
+    a few seconds after the tree turns on and at each switch-over. A colour set by hand
+    is replaced at the next 15-min tick. On/off is handled by 1794600000001.
+  triggers:
+  - trigger: state
+    entity_id: light.christmas_tree
+    from: 'off'
+    to: 'on'
+    for:
+      seconds: 3
+  - trigger: time_pattern
+    minutes: /15
+  - trigger: time
+    at:
+    - '06:00:00'
+    - '21:00:00'
+  conditions:
+  - condition: state
+    entity_id: light.christmas_tree
+    state: 'on'
+  variables:
+    calm: "{{ now().hour >= 21 or now().hour < 6 }}"
+    pool: "{{ ['candlelight', 'breathe'] if calm else ['twinkle', 'stars', 'shiny', 'star', 'crossing', 'rainbow'] }}"
+    current: "{{ state_attr('light.christmas_tree', 'effect') }}"
+    supported: "{{ state_attr('light.christmas_tree', 'effect_list') or [] }}"
+    choices: "{{ pool | select('in', supported) | reject('eq', current) | list or pool | select('in', supported) | list }}"
+    effect: "{{ choices | random if choices else '' }}"
+  actions:
+  - condition: template
+    value_template: "{{ effect != '' }}"
+  - action: light.turn_on
+    target:
+      entity_id: light.christmas_tree
+    data:
+      effect: '{{ effect }}'
+  mode: single
