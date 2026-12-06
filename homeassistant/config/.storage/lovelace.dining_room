@@ -88,6 +88,44 @@
               "cards": [
                 {
                   "type": "heading",
+                  "heading": "Christmas",
+                  "heading_style": "title",
+                  "icon": "mdi:pine-tree"
+                },
+                {
+                  "type": "tile",
+                  "entity": "light.christmas_tree",
+                  "name": "Tree",
+                  "icon": "mdi:pine-tree",
+                  "grid_options": {
+                    "columns": "full"
+                  },
+                  "features": [
+                    {
+                      "type": "light-brightness"
+                    },
+                    {
+                      "type": "light-color-temp"
+                    }
+                  ],
+                  "features_position": "bottom"
+                },
+                {
+                  "type": "tile",
+                  "entity": "switch.christmas_star",
+                  "name": "Star",
+                  "icon": "mdi:star-four-points",
+                  "grid_options": {
+                    "columns": "full"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "cards": [
+                {
+                  "type": "heading",
                   "heading_style": "title",
                   "heading": "Top"
                 },
