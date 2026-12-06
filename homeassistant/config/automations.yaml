@@ -20051,11 +20051,11 @@
   mode: single
 - id: '1794600000001'
   alias: 'Christmas Tree: On When Kitchen, Dining or Living Room Occupied'
-  description: Added 2026-12-06. Turns the Govee H6871 Christmas tree lights (Dining
-    Room, light.christmas_tree, Govee lights local) on whenever Kitchen, Dining Room
-    or Living Room presence is confirmed. Turn-on only - Goodbye turns it off when
-    the house empties. It is on the Lights Watchdog ignore list so it is not switched
-    off by the 30-min audit.
+  description: Added 2026-12-06. Govee H6871 Christmas tree lights (Dining Room, light.christmas_tree,
+    Govee lights local). ON whenever Kitchen, Dining Room or Living Room presence
+    is confirmed. OFF once all three rooms have been empty (presence_confirmed off)
+    for 30 min - an unavailable sensor blocks the off. Goodbye also turns it off.
+    On the Lights Watchdog ignore list since this automation handles its own off.
   triggers:
   - trigger: state
     entity_id:
@@ -20063,12 +20063,40 @@
     - binary_sensor.dining_room_presence_confirmed
     - binary_sensor.living_room_presence_confirmed
     to: 'on'
-  conditions:
-  - condition: state
-    entity_id: light.christmas_tree
-    state: 'off'
+    id: occupied
+  - trigger: state
+    entity_id:
+    - binary_sensor.kitchen_presence_confirmed
+    - binary_sensor.dining_room_presence_confirmed
+    - binary_sensor.living_room_presence_confirmed
+    to: 'off'
+    for:
+      minutes: 30
+    id: empty
   actions:
-  - action: light.turn_on
-    target:
-      entity_id: light.christmas_tree
-  mode: single
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: occupied
+      - condition: state
+        entity_id: light.christmas_tree
+        state: 'off'
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.christmas_tree
+    - conditions:
+      - condition: trigger
+        id: empty
+      - condition: state
+        entity_id: light.christmas_tree
+        state: 'on'
+      - alias: All three rooms off for 30+ min
+        condition: template
+        value_template: "{% set s = [states.binary_sensor.kitchen_presence_confirmed, states.binary_sensor.dining_room_presence_confirmed, states.binary_sensor.living_room_presence_confirmed] | reject('none') | list %} {{ s | count == 3 and s | selectattr('state', 'eq', 'off') | list | count == 3 and s | map(attribute='last_changed') | max <= now() - timedelta(minutes=29, seconds=50) }}"
+      sequence:
+      - action: light.turn_off
+        target:
+          entity_id: light.christmas_tree
+  mode: queued
+  max: 5
