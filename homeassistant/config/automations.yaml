@@ -20053,8 +20053,8 @@
   alias: 'Christmas Tree: On When Kitchen, Dining or Living Room Occupied'
   description: Added 2026-12-06. Govee H6871 Christmas tree lights (Dining Room, light.christmas_tree,
     Govee lights local). ON whenever Kitchen, Dining Room or Living Room presence
-    is confirmed. OFF once all three rooms have been empty (presence_confirmed off)
-    for 30 min - an unavailable sensor blocks the off. Goodbye also turns it off.
+    is confirmed. OFF once no room has reported occupied for 30 min - an offline/unavailable
+    sensor counts as empty (user, 2026-12-06); only a sensor reading on turns it on. Goodbye also turns it off.
     On the Lights Watchdog ignore list since this automation handles its own off.
   triggers:
   - trigger: state
@@ -20069,9 +20069,13 @@
     - binary_sensor.kitchen_presence_confirmed
     - binary_sensor.dining_room_presence_confirmed
     - binary_sensor.living_room_presence_confirmed
-    to: 'off'
+    not_to: 'on'
     for:
       minutes: 30
+    id: empty
+  - alias: Safety net - re-check every 10 min (catches HA restarts and sensors that were already offline)
+    trigger: time_pattern
+    minutes: /10
     id: empty
   actions:
   - choose:
@@ -20091,9 +20095,9 @@
       - condition: state
         entity_id: light.christmas_tree
         state: 'on'
-      - alias: All three rooms off for 30+ min
+      - alias: No room reports occupied for 30+ min (offline/unavailable/missing sensors count as empty)
         condition: template
-        value_template: "{% set s = [states.binary_sensor.kitchen_presence_confirmed, states.binary_sensor.dining_room_presence_confirmed, states.binary_sensor.living_room_presence_confirmed] | reject('none') | list %} {{ s | count == 3 and s | selectattr('state', 'eq', 'off') | list | count == 3 and s | map(attribute='last_changed') | max <= now() - timedelta(minutes=29, seconds=50) }}"
+        value_template: "{% set ids = ['binary_sensor.kitchen_presence_confirmed', 'binary_sensor.dining_room_presence_confirmed', 'binary_sensor.living_room_presence_confirmed'] %} {% set s = ids | map('states') | list %} {% set lc = expand(ids) | map(attribute='last_changed') | list %} {{ 'on' not in s and (lc | count == 0 or lc | max <= now() - timedelta(minutes=29, seconds=50)) }}"
       sequence:
       - action: light.turn_off
         target:
