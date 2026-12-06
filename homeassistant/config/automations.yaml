@@ -10220,7 +10220,7 @@
     - fri
     enabled: false
   - trigger: time
-    at: 08:30:00
+    at: 09:30:00
     weekday:
     - sun
     - sat
