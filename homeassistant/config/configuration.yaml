@@ -109,6 +109,10 @@ switch:
     host: "192.168.70.203"
 
 input_boolean:
+  portable_joined_bathroom:
+    name: "Roam Joined Bathroom Stream"
+    icon: mdi:speaker-wireless
+    initial: off
   volvo_garage_door_opened_this_cycle:
     name: "Volvo Garage to House Door Opened (this cycle)"
     icon: mdi:garage-open
