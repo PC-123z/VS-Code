@@ -1201,17 +1201,29 @@
             state: below_horizon
           alias: Evening/Night (sun down, before sleep mode)
           sequence:
+          - alias: Read Adaptive Lighting's current white before switching it off (Garage
+              AL has the same curve - fallback if Kitchen AL is momentarily off)
+            variables:
+              k_src: '{{ ''switch.al_kitchen'' if state_attr(''switch.al_kitchen'', ''color_temp_kelvin'')
+                is number else ''switch.al_garage'' }}'
+              k_ct: '{{ state_attr(k_src, ''color_temp_kelvin'') | int(4000) }}'
+              k_bri: '{{ state_attr(k_src, ''brightness_pct'') | float(80) }}'
           - action: switch.turn_off
             target:
               entity_id:
               - switch.al_kitchen
-          - action: light.turn_on
-            target:
+          - alias: Turn on straight into AL's white (2026-12-07). A bare turn_on brought
+              the lamps back in their LAST colour and AL's colour followed 0.5 s later
+              mid-fade - one Kitchen Color lamp missed it and stayed wrong while the
+              bridge reported it correct.
+            action: script.light_soft_color_on
+            data:
               entity_id:
               - light.kitchen_1_color
               - light.kitchen_2_color
               - light.hue_datura_bottom_1
-            data:
+              brightness_pct: '{{ k_bri }}'
+              color_temp_kelvin: '{{ k_ct }}'
               transition: 2
           - alias: 'Kitchen - Up light: set its mode color (complement / dishes indigo
               / sleep Ember)'
@@ -1222,6 +1234,9 @@
           - action: switch.turn_on
             target:
               entity_id: switch.al_kitchen
+          - alias: Let the fade finish, then AL re-asserts (catches a dropped command)
+            delay:
+              seconds: 3
           - action: adaptive_lighting.apply
             continue_on_error: true
             data:
@@ -1241,17 +1256,29 @@
             before: '23:45:00'
           alias: Daytime (sun up, before dishes/sleep window)
           sequence:
+          - alias: Read Adaptive Lighting's current white before switching it off (Garage
+              AL has the same curve - fallback if Kitchen AL is momentarily off)
+            variables:
+              k_src: '{{ ''switch.al_kitchen'' if state_attr(''switch.al_kitchen'', ''color_temp_kelvin'')
+                is number else ''switch.al_garage'' }}'
+              k_ct: '{{ state_attr(k_src, ''color_temp_kelvin'') | int(4000) }}'
+              k_bri: '{{ state_attr(k_src, ''brightness_pct'') | float(80) }}'
           - action: switch.turn_off
             target:
               entity_id:
               - switch.al_kitchen
-          - action: light.turn_on
-            target:
+          - alias: Turn on straight into AL's white (2026-12-07). A bare turn_on brought
+              the lamps back in their LAST colour and AL's colour followed 0.5 s later
+              mid-fade - one Kitchen Color lamp missed it and stayed wrong while the
+              bridge reported it correct.
+            action: script.light_soft_color_on
+            data:
               entity_id:
               - light.kitchen_1_color
               - light.kitchen_2_color
               - light.hue_datura_bottom_1
-            data:
+              brightness_pct: '{{ k_bri }}'
+              color_temp_kelvin: '{{ k_ct }}'
               transition: 2
           - alias: 'Kitchen - Up light: set its mode color (complement / dishes indigo
               / sleep Ember)'
@@ -1262,6 +1289,9 @@
           - action: switch.turn_on
             target:
               entity_id: switch.al_kitchen
+          - alias: Let the fade finish, then AL re-asserts (catches a dropped command)
+            delay:
+              seconds: 3
           - action: adaptive_lighting.apply
             continue_on_error: true
             data:
