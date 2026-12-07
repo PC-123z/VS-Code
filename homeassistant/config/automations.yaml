@@ -20221,7 +20221,7 @@
     (waits up to 3 min for the Bathroom) or when the Bathroom starts playing while
     the Roam is awake, with the Roam volume set to the Bathroom''s BEFORE the join.
     If the Roam gets grouped with the Bathroom some other way (Sonos app / Roam button),
-    matches its volume right away. Joins the group LEADER (joining a follower split
+    matches its volume right away. Roam volume = Bathroom + input_number.portable_volume_offset (default +0.15, max 0.85). Joins the group LEADER (joining a follower split
     the stream 2026-12-04). Sets input_boolean.portable_joined_bathroom for 1794700000002.'
   triggers:
   - trigger: state
@@ -20250,10 +20250,9 @@
   variables:
     bath_vol: '{{ state_attr(''media_player.bathroom'', ''volume_level'') | float(0.2)
       }}'
-    roam_vol: "{% if is_state('input_boolean.bathroom_volume_manual_override', 'on')
-      or bath_vol >= 0.08 %}{{ [bath_vol, 0.30] | min | round(3) }}{% else %}{# bathroom
-      is mid 0.05 ramp - use the level it is ramping to #}{{ [state_attr('media_player.bedroom_2',
-      'volume_level') | float(0.20), 0.30] | min | round(3) }}{% endif %}"
+    roam_vol: "{% set off = states('input_number.portable_volume_offset') | float(0.15) %}{% if is_state('input_boolean.bathroom_volume_manual_override', 'on')
+      or bath_vol >= 0.08 %}{% set base = bath_vol %}{% else %}{# bathroom is mid 0.05 ramp - use the level it is ramping to #}{% set base = [state_attr('media_player.bedroom_2',
+      'volume_level') | float(0.20), 0.30] | min %}{% endif %}{{ [base + off, 0.85] | min | round(2) }}"
   actions:
   - choose:
     - alias: Roam was grouped (by us or by the Sonos app / Roam button) - if it is
@@ -20397,10 +20396,14 @@
       - condition: trigger
         id: bath_fade
       sequence:
-      - repeat:
+      - variables:
+          bath_start: '{{ state_attr(''media_player.bathroom'', ''volume_level'') | float(0) }}'
+          roam_start: '{{ state_attr(''media_player.portable_2'', ''volume_level'') | float(0) }}'
+      - alias: Fade the Roam in proportion to the Bathroom so both reach silence together (Roam keeps its offset above)
+        repeat:
           while:
           - condition: template
-            value_template: '{{ repeat.index <= 10 }}'
+            value_template: '{{ repeat.index <= 10 and bath_start > 0 }}'
           - condition: state
             entity_id: binary_sensor.bathroom_sensor_group
             state: 'off'
@@ -20415,8 +20418,7 @@
             target:
               entity_id: media_player.portable_2
             data:
-              volume_level: '{{ state_attr(''media_player.bathroom'', ''volume_level'')
-                | float(0) }}'
+              volume_level: '{{ (roam_start * (state_attr(''media_player.bathroom'', ''volume_level'') | float(0)) / bath_start) | round(3) }}'
     - alias: Bathroom stopped or is no longer with the Roam - unjoin and stop the
         Roam
       conditions:
