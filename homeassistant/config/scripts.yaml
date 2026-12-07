@@ -2749,16 +2749,31 @@ gm_music_stop:
   - variables:
       other: '{{ room_b if p == room_a else room_a }}'
       rec: '{{ states("input_text.gm_stream_leader") }}'
-      grouped: '{{ p in (state_attr(other, "group_members") or []) and is_state(other, "playing") }}'
-  - alias: Grouped - leave the group first so only this room stops
+      sonos_p: '{{ {"media_player.bedroom_2": "media_player.bedroom", "media_player.office_2": "media_player.office"}[p] }}'
+      ma_grouped: '{{ p in (state_attr(other, "group_members") or []) and is_state(other, "playing") }}'
+      sonos_grouped: '{{ (state_attr(sonos_p, "group_members") or []) | length > 1 }}'
+      grouped: '{{ ma_grouped or sonos_grouped }}'
+  - alias: >-
+      Grouped - leave the group first so only this room stops. 2026-12-07: MA's group_members read []
+      while the Sonos rooms were natively grouped, so the 7:30 Bedroom 2 stop did a plain media_stop and
+      killed Big Bedroom's music too. Now the native Sonos group is checked and unjoined directly.
     if:
     - condition: template
       value_template: '{{ grouped }}'
     then:
-    - continue_on_error: true
-      action: media_player.unjoin
-      target:
-        entity_id: '{{ p }}'
+    - if:
+      - condition: template
+        value_template: '{{ sonos_grouped }}'
+      then:
+      - continue_on_error: true
+        action: media_player.unjoin
+        target:
+          entity_id: '{{ sonos_p }}'
+      else:
+      - continue_on_error: true
+        action: media_player.unjoin
+        target:
+          entity_id: '{{ p }}'
     - delay:
         seconds: 2
   - continue_on_error: true

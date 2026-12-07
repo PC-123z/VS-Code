@@ -6718,15 +6718,14 @@
     value_template: '{{ not (is_state(''media_player.kitchen_tv'', ''on'') and state_attr(''media_player.kitchen_beam'',
       ''source'') == ''TV'' and is_state(''media_player.kitchen_beam'', ''playing''))
       }}'
-  - alias: Skip while the Living Room TV is on (2026-12-04) - keep music out of that
-      area
-    condition: template
-    value_template: '{{ not is_state(''binary_sensor.living_room_tv_on'', ''on'')
-      }}'
   actions:
   - variables:
-      bedroom_leader: '{% set g = state_attr(''media_player.bedroom_2'',''group_members'')
-        or [] %}{{ g[0] if g | length > 1 else ''media_player.bedroom_2'' }}'
+      bedroom_leader: '{% set g = state_attr(''media_player.bedroom'',''group_members'')
+        or [] %}{% set m = {''media_player.bedroom'': ''media_player.bedroom_2'', ''media_player.office'':
+        ''media_player.office_2''} %}{{ m.get(g[0], ''media_player.bedroom_2'') if g
+        | length > 1 else ''media_player.bedroom_2'' }}'
+      kitchen_target: '{{ 0.10 if is_state(''binary_sensor.living_room_tv_on'', ''on'')
+        else 0.15 }}'
       already_joined: "{{ state_attr('media_player.bedroom_2', 'group_members') is
         not none and\n   'media_player.kitchen_2' in\n   state_attr('media_player.bedroom_2',
         'group_members') | default([]) }}"
@@ -6791,7 +6790,8 @@
       - action: input_boolean.turn_off
         target:
           entity_id: input_boolean.good_morning_expected_pause
-    - alias: Ramp kitchen volume up to 0.15
+    - alias: Ramp kitchen volume up to 0.15 (0.10 while the Living Room TV is on -
+        2026-12-07, the TV no longer keeps the music out of the kitchen)
       repeat:
         count: 5
         sequence:
@@ -6801,8 +6801,8 @@
           target:
             entity_id: media_player.kitchen
           data:
-            volume_level: '{{ [0.05 + (repeat.index * 0.022), 0.15] | min | round(3)
-              }}'
+            volume_level: '{{ [0.05 + (repeat.index * 0.022), kitchen_target | float(0.15)]
+              | min | round(3) }}'
   - alias: Wait for routine to end or music stops
     wait_for_trigger:
     - trigger: state
@@ -6821,9 +6821,6 @@
       - paused
       for:
         seconds: 30
-    - trigger: state
-      entity_id: binary_sensor.living_room_tv_on
-      to: 'on'
     - trigger: state
       entity_id: binary_sensor.kitchen_sensor_group
       to: 'off'
