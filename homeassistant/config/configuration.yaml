@@ -70,6 +70,16 @@ timer:
     duration: "00:45:00"
 
 input_number:
+  # Roam volume above the Bathroom when it joins the bathroom stream (2026-12-07, +15 trial
+  # so it can be heard over the shower). Used by automation 1794700000001/2.
+  portable_volume_offset:
+    name: "Roam Volume Offset Over Bathroom"
+    min: 0
+    max: 0.5
+    step: 0.01
+    initial: 0.15
+    mode: box
+    icon: mdi:volume-plus
   # Next unplayed track of the Bedroom 2 Good Morning playlist (2026-11-21). Kept current by
   # automation "Bedroom 2 Good Morning - Track playlist position". Starts at 200 so the room
   # does not begin on the same songs as Big Bedroom's helper.
