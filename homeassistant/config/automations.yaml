@@ -20214,21 +20214,21 @@
   mode: restart
 - id: '1794700000001'
   alias: Roam Auto-Join Bathroom Stream
-  description: 'Keeps the Sonos Roam (media_player.portable) tied to the Bathroom.
-    Joins the Roam to whatever the Bathroom is playing when (a) the Roam wakes from
-    power save (waits up to 3 min for the Bathroom to start), (b) the Bathroom starts
-    playing while the Roam is awake, or (c) the Bathroom moves to a different group.
-    Skips a Roam that is playing something of its own. Joins the group LEADER via
-    the Music Assistant entity (portable_2) - joining a follower split the stream
-    (2026-12-04) and grouping raw Sonos entities under MA made MA kill playback. Sets
-    input_boolean.portable_joined_bathroom so 1794700000002 fades/stops only a Roam
-    this put there. Built 2026-12-06, bathroom-start trigger added 2026-12-07.'
+  description: 'Keeps the Sonos Roam tied to the Bathroom. Uses ONLY the Music Assistant
+    entity media_player.portable_2 - the raw Sonos entity media_player.portable drops
+    to unavailable seconds after the Roam wakes (HA cannot connect to .70.28:1400,
+    seen 2026-12-07), so it is useless as trigger or target. Joins when the Roam wakes
+    (waits up to 3 min for the Bathroom) or when the Bathroom starts playing while
+    the Roam is awake, with the Roam volume set to the Bathroom''s BEFORE the join.
+    If the Roam gets grouped with the Bathroom some other way (Sonos app / Roam button),
+    matches its volume right away. Joins the group LEADER (joining a follower split
+    the stream 2026-12-04). Sets input_boolean.portable_joined_bathroom for 1794700000002.'
   triggers:
   - trigger: state
-    entity_id: media_player.portable
+    entity_id: media_player.portable_2
     from: unavailable
     for:
-      seconds: 5
+      seconds: 3
     id: wake
   - trigger: state
     entity_id: media_player.bathroom
@@ -20237,116 +20237,128 @@
       seconds: 5
     id: bath_play
   - trigger: state
-    entity_id: media_player.bathroom_2
+    entity_id: media_player.portable_2
     attribute: group_members
     for:
-      seconds: 10
-    id: bath_regroup
+      seconds: 2
+    id: roam_grouped
   conditions:
   - alias: Roam is awake
     condition: template
-    value_template: '{{ states(''media_player.portable'') not in [''unavailable'',
+    value_template: '{{ states(''media_player.portable_2'') not in [''unavailable'',
       ''unknown''] }}'
+  variables:
+    bath_vol: '{{ state_attr(''media_player.bathroom'', ''volume_level'') | float(0.2)
+      }}'
+    roam_vol: "{% if is_state('input_boolean.bathroom_volume_manual_override', 'on')
+      or bath_vol >= 0.08 %}{{ [bath_vol, 0.30] | min | round(3) }}{% else %}{# bathroom
+      is mid 0.05 ramp - use the level it is ramping to #}{{ [state_attr('media_player.bedroom_2',
+      'volume_level') | float(0.20), 0.30] | min | round(3) }}{% endif %}"
   actions:
-  - alias: Fresh wake - forget any earlier join
-    if:
-    - condition: trigger
-      id: wake
-    then:
-    - action: input_boolean.turn_off
+  - choose:
+    - alias: Roam was grouped (by us or by the Sonos app / Roam button) - if it is
+        now with the Bathroom, match the Bathroom volume and mark it tied
+      conditions:
+      - condition: trigger
+        id: roam_grouped
+      sequence:
+      - condition: template
+        value_template: '{{ ''media_player.bathroom_2'' in (state_attr(''media_player.portable_2'',
+          ''group_members'') or []) }}'
+      - continue_on_error: true
+        action: media_player.volume_set
+        target:
+          entity_id: media_player.portable_2
+        data:
+          volume_level: '{{ roam_vol }}'
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.portable_joined_bathroom
+    default:
+    - alias: Fresh wake - forget any earlier join
+      if:
+      - condition: trigger
+        id: wake
+      then:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.portable_joined_bathroom
+    - alias: Wait up to 3 min for the Bathroom to be playing
+      wait_template: '{{ is_state(''media_player.bathroom'', ''playing'') }}'
+      timeout:
+        minutes: 3
+      continue_on_timeout: false
+    - alias: Let a fresh bathroom join settle before reading its group
+      delay:
+        seconds: 5
+    - variables:
+        leader: "{% set ns = namespace(g=state_attr('media_player.bathroom_2', 'group_members')
+          or []) %}{% if ns.g | length < 2 %}{% for s in states.media_player if 'media_player.bathroom_2'
+          in (s.attributes.group_members or []) and (s.attributes.group_members | length)
+          > 1 %}{% set ns.g = s.attributes.group_members %}{% endfor %}{% endif %}{{
+          ns.g[0] if ns.g | length > 1 else 'media_player.bathroom_2' }}"
+        roam_group: '{{ state_attr(''media_player.portable_2'', ''group_members'')
+          or [] }}'
+    - alias: Bathroom still playing and Roam not already with it
+      condition: template
+      value_template: '{{ is_state(''media_player.bathroom'', ''playing'') and ''media_player.bathroom_2''
+        not in roam_group }}'
+    - alias: Leave a Roam alone that is playing its own thing (not one this automation
+        joined)
+      condition: template
+      value_template: '{{ not is_state(''media_player.portable_2'', ''playing'') or
+        is_state(''input_boolean.portable_joined_bathroom'', ''on'') }}'
+    - alias: Match bathroom volume BEFORE joining
+      continue_on_error: true
+      action: media_player.volume_mute
       target:
-        entity_id: input_boolean.portable_joined_bathroom
-  - alias: Wait for Music Assistant to see the Roam too (max 60 s)
-    wait_template: '{{ states(''media_player.portable_2'') not in [''unavailable'',
-      ''unknown''] }}'
-    timeout:
-      seconds: 60
-    continue_on_timeout: false
-  - alias: Wait up to 3 min for the Bathroom to be playing
-    wait_template: '{{ is_state(''media_player.bathroom'', ''playing'') }}'
-    timeout:
-      minutes: 3
-    continue_on_timeout: false
-  - alias: Let a fresh bathroom join settle before reading its group
-    delay:
-      seconds: 5
-  - variables:
-      leader: "{% set ns = namespace(g=state_attr('media_player.bathroom_2', 'group_members')
-        or []) %}{% if ns.g | length < 2 %}{% for s in states.media_player if 'media_player.bathroom_2'
-        in (s.attributes.group_members or []) and (s.attributes.group_members | length)
-        > 1 %}{% set ns.g = s.attributes.group_members %}{% endfor %}{% endif %}{{
-        ns.g[0] if ns.g | length > 1 else 'media_player.bathroom_2' }}"
-      roam_group: '{{ state_attr(''media_player.portable_2'', ''group_members'') or
-        [] }}'
-      bath_vol: '{{ state_attr(''media_player.bathroom'', ''volume_level'') | float(0.2)
-        }}'
-      roam_vol: "{% if is_state('input_boolean.bathroom_volume_manual_override', 'on')
-        or bath_vol >= 0.08 %}{{ [bath_vol, 0.30] | min | round(3) }}{% else %}{# bathroom
-        is mid 0.05 ramp - use the level it is ramping to #}{{ [state_attr('media_player.bedroom_2',
-        'volume_level') | float(0.20), 0.30] | min | round(3) }}{% endif %}"
-  - alias: Bathroom still playing
-    condition: state
-    entity_id: media_player.bathroom
-    state: playing
-  - alias: Skip if the Roam is already with the Bathroom
-    condition: template
-    value_template: '{{ ''media_player.bathroom_2'' not in roam_group and ''media_player.portable_2''
-      not in (state_attr(leader, ''group_members'') or []) }}'
-  - alias: Leave a Roam alone that is playing its own thing (not one this automation
-      joined)
-    condition: template
-    value_template: '{{ not is_state(''media_player.portable'', ''playing'') or is_state(''input_boolean.portable_joined_bathroom'',
-      ''on'') }}'
-  - alias: Unmute and match bathroom volume
-    continue_on_error: true
-    action: media_player.volume_mute
-    target:
-      entity_id: media_player.portable
-    data:
-      is_volume_muted: false
-  - continue_on_error: true
-    action: media_player.volume_set
-    target:
-      entity_id: media_player.portable
-    data:
-      volume_level: '{{ roam_vol }}'
-  - alias: Mark the regroup as an expected pause during Good Morning (MA ungroups
-      the lead speaker before regrouping)
-    if:
-    - condition: state
-      entity_id: input_boolean.good_morning_active
-      state: 'on'
-    then:
+        entity_id: media_player.portable_2
+      data:
+        is_volume_muted: false
+    - continue_on_error: true
+      action: media_player.volume_set
+      target:
+        entity_id: media_player.portable_2
+      data:
+        volume_level: '{{ roam_vol }}'
+    - alias: Mark the regroup as an expected pause during Good Morning (MA ungroups
+        the lead speaker before regrouping)
+      if:
+      - condition: state
+        entity_id: input_boolean.good_morning_active
+        state: 'on'
+      then:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.good_morning_expected_pause
+    - alias: Join the Roam to the bathroom's group leader
+      action: media_player.join
+      target:
+        entity_id: '{{ leader }}'
+      data:
+        group_members:
+        - media_player.portable_2
     - action: input_boolean.turn_on
       target:
-        entity_id: input_boolean.good_morning_expected_pause
-  - alias: Join the Roam to the bathroom's group leader
-    action: media_player.join
-    target:
-      entity_id: '{{ leader }}'
-    data:
-      group_members:
-      - media_player.portable_2
-  - action: input_boolean.turn_on
-    target:
-      entity_id: input_boolean.portable_joined_bathroom
-  - alias: Release the Good Morning expected pause once the lead speaker plays again
-    if:
-    - condition: state
-      entity_id: input_boolean.good_morning_active
-      state: 'on'
-    then:
-    - wait_template: '{{ is_state(''media_player.bedroom'', ''playing'') or is_state(''media_player.kitchen'',
-        ''playing'') }}'
-      timeout:
-        seconds: 30
-      continue_on_timeout: true
-    - delay:
-        seconds: 3
-    - action: input_boolean.turn_off
-      target:
-        entity_id: input_boolean.good_morning_expected_pause
-  mode: restart
+        entity_id: input_boolean.portable_joined_bathroom
+    - alias: Release the Good Morning expected pause once the lead speaker plays again
+      if:
+      - condition: state
+        entity_id: input_boolean.good_morning_active
+        state: 'on'
+      then:
+      - wait_template: '{{ is_state(''media_player.bedroom'', ''playing'') or is_state(''media_player.kitchen'',
+          ''playing'') }}'
+        timeout:
+          seconds: 30
+        continue_on_timeout: true
+      - delay:
+          seconds: 3
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.good_morning_expected_pause
+  mode: parallel
+  max: 5
 - id: '1794700000002'
   alias: Roam Follows Bathroom Out of Stream
   description: 'If 1794700000001 joined the Roam to the bathroom stream, the Roam
@@ -20401,7 +20413,7 @@
           - continue_on_error: true
             action: media_player.volume_set
             target:
-              entity_id: media_player.portable
+              entity_id: media_player.portable_2
             data:
               volume_level: '{{ state_attr(''media_player.bathroom'', ''volume_level'')
                 | float(0) }}'
@@ -20427,7 +20439,7 @@
       - continue_on_error: true
         action: media_player.media_stop
         target:
-          entity_id: media_player.portable
+          entity_id: media_player.portable_2
       - action: input_boolean.turn_off
         target:
           entity_id: input_boolean.portable_joined_bathroom
