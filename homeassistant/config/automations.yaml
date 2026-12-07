@@ -2356,12 +2356,20 @@
           value_template: '{{ [''light.bedroom_ceiling_1'',''light.bedroom_ceiling_2'',''light.bedroom_lamp_1'',''light.bedroom_lamp_2'',''light.bedroom_ceiling'',''light.bedroom_lamps'',''light.nano_sand_dune'']
             | select(''is_state'',''on'') | list | count > 0 }}'
         then:
-        - action: script.big_bedroom_lights_off
+        - alias: Start the fade in the background (2026-12-07). Called blocking, the
+            next detection's restart cancelled the script with it, so the lit-check
+            saw the half-faded ceiling as 'on' and skipped lights-on (7:25 AM walk-in
+            during Good Morning stayed dark). Running on its own, the fade is still
+            'on' at re-entry, counts as off, and Lights On cancels it.
+          action: script.turn_on
           continue_on_error: true
+          target:
+            entity_id: script.big_bedroom_lights_off
           data:
-            lamps_fade: 60
-            ceiling_fade: 480
-            stay_off_unless: binary_sensor.big_bedroom_sensor_group
+            variables:
+              lamps_fade: 60
+              ceiling_fade: 480
+              stay_off_unless: binary_sensor.big_bedroom_sensor_group
         else:
         - alias: Already off (e.g. a false trigger) - just make sure AL is ready for
             the next entry
