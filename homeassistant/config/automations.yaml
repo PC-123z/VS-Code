@@ -20173,3 +20173,42 @@
     data:
       effect: '{{ effect }}'
   mode: single
+- id: '1794600000003'
+  alias: 'Christmas Tree: Match Dining Room Brightness'
+  description: Added 2026-12-06. Keeps light.christmas_tree at the same brightness %
+    as the Dining Room (Hue room light.dining_room_dining_room), never below 10%. Dining
+    off or unavailable = 10%. Follows dimmer/AL/fade changes (2 s debounce, restart
+    mode so a fade settles before the tree moves) and applies 5 s after the tree turns
+    on. Brightness only - the effect from 1794600000002 keeps running. The star (plug)
+    is not affected.
+  triggers:
+  - trigger: state
+    entity_id: light.dining_room_dining_room
+  - trigger: state
+    entity_id: light.dining_room_dining_room
+    attribute: brightness
+  - trigger: state
+    entity_id: light.christmas_tree
+    from: 'off'
+    to: 'on'
+    for:
+      seconds: 5
+  conditions:
+  - condition: state
+    entity_id: light.christmas_tree
+    state: 'on'
+  actions:
+  - delay:
+      seconds: 2
+  - variables:
+      dining: "{{ (state_attr('light.dining_room_dining_room', 'brightness') or 0) | int if is_state('light.dining_room_dining_room', 'on') else 0 }}"
+      target: "{{ [10, (dining / 2.55) | round(0) | int] | max }}"
+      current: "{{ ((state_attr('light.christmas_tree', 'brightness') or 0) / 2.55) | round(0) | int }}"
+  - condition: template
+    value_template: "{{ (target - current) | abs >= 2 }}"
+  - action: light.turn_on
+    target:
+      entity_id: light.christmas_tree
+    data:
+      brightness_pct: '{{ target }}'
+  mode: restart
