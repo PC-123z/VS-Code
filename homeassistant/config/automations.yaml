@@ -6867,8 +6867,52 @@
     action: light.turn_off
 - id: '1747180000001'
   alias: Sonos Portable - Battery Monitor
-  description: When Sonos Roam is idle/paused for 5 min, snapshot battery, alert if
-    below 30%, then turn the device off. Avoids polling the battery sensor.
+  description: 'Alerts as soon as the Sonos Roam battery drops below 25% (not on
+    the charger): iPhone notification + slow blue pulse on the Big Bedroom MSR-2
+    RGB light. Does NOT stop the Roam - audio keeps playing (2026-12-07, user). The
+    battery sensor goes unavailable while the Roam sleeps, so a Roam that wakes up
+    already below 25% alerts again on that wake. The pulse is cleared by "Sonos Portable
+    Battery Charging" when the Roam goes on the charger. The old stop-after-idle part
+    now lives in 1794700000003.'
+  triggers:
+  - trigger: numeric_state
+    entity_id: sensor.portable_battery
+    below: 25
+  conditions:
+  - alias: Skip if on the charger
+    condition: state
+    entity_id: binary_sensor.portable_charging
+    state: 'off'
+  actions:
+  - alias: Snapshot battery level into helper
+    action: input_number.set_value
+    target:
+      entity_id: input_number.portable_battery_last_seen
+    data:
+      value: '{{ states(''sensor.portable_battery'') | int(0) }}'
+  - alias: Notify phone
+    action: notify.mobile_app_pc_iphone
+    data:
+      title: Sonos Roam Battery Low
+      message: Sonos Portable battery is at {{ states('sensor.portable_battery') | int(0)
+        }}% — Please Charge.
+  - alias: Pulse bedroom light
+    action: light.turn_on
+    target:
+      entity_id: light.apollo_msr_2_big_bedroom_rgb_light
+    data:
+      rgb_color:
+      - 0
+      - 179
+      - 255
+      brightness_pct: 8
+      effect: Slow Pulse
+  mode: single
+- id: '1794700000003'
+  alias: Sonos Portable - Stop When Idle
+  description: 'Split out of the Battery Monitor 2026-12-07: when the Roam has been
+    idle/paused 5 min (and not charging), snapshot the battery and stop it so it can
+    go to power save. Never interrupts playing audio.'
   triggers:
   - trigger: state
     entity_id: media_player.portable
@@ -6889,34 +6933,11 @@
       entity_id: input_number.portable_battery_last_seen
     data:
       value: '{{ states(''sensor.portable_battery'') | int(0) }}'
-  - alias: Alert if battery below 30%
-    if:
-    - condition: numeric_state
-      entity_id: input_number.portable_battery_last_seen
-      below: 30
-    then:
-    - alias: Notify phone
-      action: notify.mobile_app_pc_iphone
-      data:
-        title: Sonos Roam Battery Low
-        message: Sonos Portable battery is at {{ states('input_number.portable_battery_last_seen')
-          | int }}% — Please Charge.
-    - alias: Pulse bedroom light
-      action: light.turn_on
-      target:
-        entity_id: light.apollo_msr_2_big_bedroom_rgb_light
-      data:
-        rgb_color:
-        - 0
-        - 179
-        - 255
-        brightness_pct: 8
-        effect: Slow Pulse
-  - alias: Turn off the Sonos Roam
+  - alias: Stop the Roam
+    continue_on_error: true
     action: media_player.media_stop
     target:
       entity_id: media_player.portable
-    data: {}
   mode: single
 - id: '1776722406866'
   alias: Garage Door Auto-Close
