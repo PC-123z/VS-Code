@@ -20053,7 +20053,7 @@
   alias: 'Christmas Tree: On When Kitchen, Dining or Living Room Occupied'
   description: Added 2026-12-06. Govee H6871 Christmas tree lights (Dining Room, light.christmas_tree,
     Govee lights local). ON whenever Kitchen, Dining Room or Living Room presence
-    is confirmed. OFF once no room has reported occupied for 30 min - an offline/unavailable
+    is confirmed. OFF once no room has reported occupied for 5 min (was 30, user 2026-12-06) - an offline/unavailable
     sensor counts as empty (user, 2026-12-06); only a sensor reading on turns it on. Goodbye also turns it off.
     The Brizled star topper (cloud-locked Tuya, not in HA) sits on Kasa HS103 switch.christmas_star
     (192.168.70.78) and is switched with the tree; whenever the tree goes off the star follows.
@@ -20073,11 +20073,11 @@
     - binary_sensor.living_room_presence_confirmed
     not_to: 'on'
     for:
-      minutes: 30
+      minutes: 5
     id: empty
-  - alias: Safety net - re-check every 10 min (catches HA restarts and sensors that were already offline)
+  - alias: Safety net - re-check every 5 min (catches HA restarts and sensors that were already offline)
     trigger: time_pattern
-    minutes: /10
+    minutes: /5
     id: empty
   - alias: Tree turned off by anything else (Goodbye, app, manual) - star follows
     trigger: state
@@ -20111,9 +20111,9 @@
         - switch.christmas_star
         match: any
         state: 'on'
-      - alias: No room reports occupied for 30+ min (offline/unavailable/missing sensors count as empty)
+      - alias: No room reports occupied for 5+ min (offline/unavailable/missing sensors count as empty)
         condition: template
-        value_template: "{% set ids = ['binary_sensor.kitchen_presence_confirmed', 'binary_sensor.dining_room_presence_confirmed', 'binary_sensor.living_room_presence_confirmed'] %} {% set s = ids | map('states') | list %} {% set lc = expand(ids) | map(attribute='last_changed') | list %} {{ 'on' not in s and (lc | count == 0 or lc | max <= now() - timedelta(minutes=29, seconds=50)) }}"
+        value_template: "{% set ids = ['binary_sensor.kitchen_presence_confirmed', 'binary_sensor.dining_room_presence_confirmed', 'binary_sensor.living_room_presence_confirmed'] %} {% set s = ids | map('states') | list %} {% set lc = expand(ids) | map(attribute='last_changed') | list %} {{ 'on' not in s and (lc | count == 0 or lc | max <= now() - timedelta(minutes=4, seconds=50)) }}"
       sequence:
       - action: homeassistant.turn_off
         target:
