@@ -7498,6 +7498,14 @@
     from: 'off'
     to: 'on'
     id: tv_on
+  - alias: Sony switched to HDMI 2 = PS5 = full dim (2026-12-08 - inputs - HDMI 1 Apple
+      TV, HDMI 2 PS5, HDMI 3 eARC to the Sonos Arc, HDMI 4 living room feed from the
+      A4A receiver out 2)
+    trigger: state
+    entity_id: media_player.bedroom_big_big_bedroom_tv
+    attribute: source
+    to: HDMI 2
+    id: playing
   - alias: Sony TV (Bravia) powered off
     trigger: state
     entity_id: media_player.bedroom_big_big_bedroom_tv
@@ -7590,9 +7598,12 @@
         - light.bedroom_lamp_2
         match: any
         state: 'on'
-      - alias: Leave the full dim alone if the Apple TV is already playing
+      - alias: Leave the full dim alone if the Apple TV is playing or the PS5 (HDMI 2)
+          is up
         condition: template
-        value_template: '{{ not is_state(''media_player.bedroom_2_2'', ''playing'') }}'
+        value_template: '{{ not is_state(''media_player.bedroom_2_2'', ''playing'')
+          and not is_state_attr(''media_player.bedroom_big_big_bedroom_tv'', ''source'',
+          ''HDMI 2'') }}'
       sequence:
       - alias: TV on, nothing confirmed playing - halfway dim (2026-12-08)
         action: automation.turn_off
