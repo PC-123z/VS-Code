@@ -11942,14 +11942,16 @@
   mode: single
 - id: '1749150000000'
   alias: 'Living Room: Turn off TV when PS5 and Apple TV both off'
-  description: When PS5 turns off and no Apple TV is playing, announce and turn off
+  description: 'When PS5 turns off and no Apple TV is playing, announce and turn off
     the TV after 30 seconds. Fixed 2026-09-23 - despite the name, the "Apple TV" check
-    never looked at Apple TV's own state (media_player.living_room, the native apple_tv
+    never looked at Apple TV''s own state (media_player.living_room, the native apple_tv
     entity) - it only checked whether the Jellyfin app was playing, which is a different
     thing. Switching from PS5 straight to Apple TV (Netflix, YouTube, AirPlay, anything
     not Jellyfin) tripped the "no Apple TV" condition and killed the TV out from under
-    you. Added a real check on media_player.living_room's own state (disabled 2026-09-23
-    to stop that until fixed, re-enabled now with the fix).
+    you. Added a real check on media_player.living_room''s own state (disabled 2026-09-23
+    to stop that until fixed, re-enabled now with the fix). 2026-12-08: also skipped
+    when the receiver has been switched off the PlayStation 5 input (e.g. to Apple
+    TV), checked at the start and again right before turning the TV off.'
   triggers:
   - trigger: state
     entity_id: binary_sensor.ps5_living_room
@@ -11969,6 +11971,13 @@
   - condition: state
     entity_id: media_player.living_room_tv_2
     state: 'on'
+  - alias: Receiver still on the PS5 input - if it was switched to Apple TV or anything
+      else, someone is still watching (2026-12-08; the Apple TV integration is often
+      too slow to report in time)
+    condition: state
+    entity_id: media_player.living_room_av
+    attribute: source
+    state: PlayStation 5
   actions:
   - if:
     - condition: time
@@ -11991,6 +12000,15 @@
       'playing') | list | count == 0)\n   and (states('sensor.jellyfin_tiny_living_room_state')
       != 'playing')\n   and (states('media_player.living_room') in ['off', 'standby'])
       }}"
+  - alias: 'Re-check right before turning off: receiver still on the PS5 input'
+    condition: state
+    entity_id: media_player.living_room_av
+    attribute: source
+    state: PlayStation 5
+  - alias: 'Re-check right before turning off: Apple TV not playing or paused'
+    condition: template
+    value_template: '{{ states(''media_player.living_room'') in [''off'', ''standby'']
+      }}'
   - alias: Turn off via Bravia IP control (2026-12-08 - the TV obeys it; tested off
       in under 5 s)
     continue_on_error: true
