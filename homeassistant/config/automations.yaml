@@ -1201,11 +1201,12 @@
             state: below_horizon
           alias: Evening/Night (sun down, before sleep mode)
           sequence:
-          - alias: Read Adaptive Lighting's current white before switching it off (Garage
-              AL has the same curve - fallback if Kitchen AL is momentarily off)
+          - alias: Read Adaptive Lighting's current white before switching it off
+              (Garage AL has the same curve - fallback if Kitchen AL is momentarily
+              off)
             variables:
-              k_src: '{{ ''switch.al_kitchen'' if state_attr(''switch.al_kitchen'', ''color_temp_kelvin'')
-                is number else ''switch.al_garage'' }}'
+              k_src: '{{ ''switch.al_kitchen'' if state_attr(''switch.al_kitchen'',
+                ''color_temp_kelvin'') is number else ''switch.al_garage'' }}'
               k_ct: '{{ state_attr(k_src, ''color_temp_kelvin'') | int(4000) }}'
               k_bri: '{{ state_attr(k_src, ''brightness_pct'') | float(80) }}'
           - action: switch.turn_off
@@ -1256,11 +1257,12 @@
             before: '23:45:00'
           alias: Daytime (sun up, before dishes/sleep window)
           sequence:
-          - alias: Read Adaptive Lighting's current white before switching it off (Garage
-              AL has the same curve - fallback if Kitchen AL is momentarily off)
+          - alias: Read Adaptive Lighting's current white before switching it off
+              (Garage AL has the same curve - fallback if Kitchen AL is momentarily
+              off)
             variables:
-              k_src: '{{ ''switch.al_kitchen'' if state_attr(''switch.al_kitchen'', ''color_temp_kelvin'')
-                is number else ''switch.al_garage'' }}'
+              k_src: '{{ ''switch.al_kitchen'' if state_attr(''switch.al_kitchen'',
+                ''color_temp_kelvin'') is number else ''switch.al_garage'' }}'
               k_ct: '{{ state_attr(k_src, ''color_temp_kelvin'') | int(4000) }}'
               k_bri: '{{ state_attr(k_src, ''brightness_pct'') | float(80) }}'
           - action: switch.turn_off
@@ -6759,9 +6761,9 @@
   actions:
   - variables:
       bedroom_leader: '{% set g = state_attr(''media_player.bedroom'',''group_members'')
-        or [] %}{% set m = {''media_player.bedroom'': ''media_player.bedroom_2'', ''media_player.office'':
-        ''media_player.office_2''} %}{{ m.get(g[0], ''media_player.bedroom_2'') if g
-        | length > 1 else ''media_player.bedroom_2'' }}'
+        or [] %}{% set m = {''media_player.bedroom'': ''media_player.bedroom_2'',
+        ''media_player.office'': ''media_player.office_2''} %}{{ m.get(g[0], ''media_player.bedroom_2'')
+        if g | length > 1 else ''media_player.bedroom_2'' }}'
       kitchen_target: '{{ 0.10 if is_state(''binary_sensor.living_room_tv_on'', ''on'')
         else 0.15 }}'
       already_joined: "{{ state_attr('media_player.bedroom_2', 'group_members') is
@@ -6902,13 +6904,13 @@
     action: light.turn_off
 - id: '1747180000001'
   alias: Sonos Portable - Battery Monitor
-  description: 'Alerts as soon as the Sonos Roam battery drops below 25% (not on
-    the charger): iPhone notification + slow blue pulse on the Big Bedroom MSR-2
-    RGB light. Does NOT stop the Roam - audio keeps playing (2026-12-07, user). The
-    battery sensor goes unavailable while the Roam sleeps, so a Roam that wakes up
-    already below 25% alerts again on that wake. The pulse is cleared by "Sonos Portable
-    Battery Charging" when the Roam goes on the charger. The old stop-after-idle part
-    now lives in 1794700000003.'
+  description: 'Alerts as soon as the Sonos Roam battery drops below 25% (not on the
+    charger): iPhone notification + slow blue pulse on the Big Bedroom MSR-2 RGB light.
+    Does NOT stop the Roam - audio keeps playing (2026-12-07, user). The battery sensor
+    goes unavailable while the Roam sleeps, so a Roam that wakes up already below
+    25% alerts again on that wake. The pulse is cleared by "Sonos Portable Battery
+    Charging" when the Roam goes on the charger. The old stop-after-idle part now
+    lives in 1794700000003.'
   triggers:
   - trigger: numeric_state
     entity_id: sensor.portable_battery
@@ -6929,8 +6931,8 @@
     action: notify.mobile_app_pc_iphone
     data:
       title: Sonos Roam Battery Low
-      message: Sonos Portable battery is at {{ states('sensor.portable_battery') | int(0)
-        }}% — Please Charge.
+      message: Sonos Portable battery is at {{ states('sensor.portable_battery') |
+        int(0) }}% — Please Charge.
   - alias: Pulse bedroom light
     action: light.turn_on
     target:
@@ -7498,9 +7500,9 @@
     from: 'off'
     to: 'on'
     id: tv_on
-  - alias: Sony switched to HDMI 2 = PS5 = full dim (2026-12-08 - inputs - HDMI 1 Apple
-      TV, HDMI 2 PS5, HDMI 3 eARC to the Sonos Arc, HDMI 4 living room feed from the
-      A4A receiver out 2)
+  - alias: Sony switched to HDMI 2 = PS5 = full dim (2026-12-08 - inputs - HDMI 1
+      Apple TV, HDMI 2 PS5, HDMI 3 eARC to the Sonos Arc, HDMI 4 living room feed
+      from the A4A receiver out 2)
     trigger: state
     entity_id: media_player.bedroom_big_big_bedroom_tv
     attribute: source
@@ -7598,8 +7600,8 @@
         - light.bedroom_lamp_2
         match: any
         state: 'on'
-      - alias: Leave the full dim alone if the Apple TV is playing or the PS5 (HDMI 2)
-          is up
+      - alias: Leave the full dim alone if the Apple TV is playing or the PS5 (HDMI
+          2) is up
         condition: template
         value_template: '{{ not is_state(''media_player.bedroom_2_2'', ''playing'')
           and not is_state_attr(''media_player.bedroom_big_big_bedroom_tv'', ''source'',
@@ -7796,7 +7798,8 @@
     playing_brightness: '{% if sun_elev > 10 %}15 {% elif sun_elev > -6 %}5 {% else
       %}2 {% endif %}'
     paused_nano_brightness: '{{ [paused_brightness | int, 20] | min }}'
-    tv_on_brightness: '{{ [(paused_brightness | int / 2) | round(0) | int, 2] | max }}'
+    tv_on_brightness: '{{ [(paused_brightness | int / 2) | round(0) | int, 2] | max
+      }}'
     playing_nano_brightness: '{{ [playing_brightness | int, 20] | min }}'
   mode: restart
 - id: '1776965023589'
@@ -8557,12 +8560,14 @@
   mode: single
 - id: '1777251099134'
   alias: 'Living Room: TV Mode (Unified)'
-  description: TV state drives living room lighting with time-of-day palette. Playing
+  description: 'TV state drives living room lighting with time-of-day palette. Playing
     = deep dim scaled to daylight. Paused/Off = restore AL and presence. Dining room
     dims during playback if occupied. Kitchen fade moved 2026-10-08 to its own automation
     Kitchen - Fade Off When Empty During Apple TV (1791400000001) - this one runs
     in restart mode, so kitchen triggers were aborting in-flight dimming runs. Galaxy
-    projector off during playback, on when paused/off.
+    projector off during playback, on when paused/off. 2026-12-08: PS5 (receiver input
+    PlayStation 5 + PS5 power sensor) counts as playing; Bravia IP control off and
+    receiver off count as TV off.'
   triggers:
   - alias: Jellyfin (any current/future Living Room client) - playing
     trigger: template
@@ -8683,6 +8688,36 @@
     for:
       seconds: 8
     id: motion_while_stopped
+  - alias: PS5 in use - receiver on PlayStation 5 and the PS5 drawing power (2026-12-08)
+    trigger: template
+    value_template: '{{ (is_state(''binary_sensor.ps5_living_room'', ''on'') and is_state_attr(''media_player.living_room_av'',
+      ''source'', ''PlayStation 5'') and states(''media_player.living_room_av'') not
+      in [''off'', ''unavailable'', ''unknown'']) }}'
+    for:
+      seconds: 10
+    id: playing
+  - alias: PS5 stopped or receiver switched away from it (2026-12-08)
+    trigger: template
+    value_template: '{{ not (is_state(''binary_sensor.ps5_living_room'', ''on'') and
+      is_state_attr(''media_player.living_room_av'', ''source'', ''PlayStation 5'')
+      and states(''media_player.living_room_av'') not in [''off'', ''unavailable'',
+      ''unknown'']) }}'
+    id: paused
+  - alias: Sony TV off via Bravia IP control entity (2026-12-08 - the Cast entity
+      is unreliable)
+    trigger: state
+    entity_id: media_player.living_room_bravia_xbr_65a9g
+    from: 'on'
+    to: 'off'
+    id: tv_off
+  - alias: Receiver turned off (2026-12-08)
+    trigger: state
+    entity_id: media_player.living_room_av
+    to: 'off'
+    not_from:
+    - unavailable
+    - unknown
+    id: tv_off
   conditions: []
   actions:
   - choose:
@@ -8695,7 +8730,10 @@
           map(''states'') | select(''eq'', ''playing'') | list | count > 0 or is_state(''sensor.jellyfin_tiny_living_room_state'',
           ''playing'') or is_state(''media_player.living_room_tv'', ''playing'') or
           is_state(''sensor.living_room_tv_ma_state'', ''playing'') or is_state(''media_player.living_room'',
-          ''playing'') }}'
+          ''playing'') or (is_state(''binary_sensor.ps5_living_room'', ''on'') and
+          is_state_attr(''media_player.living_room_av'', ''source'', ''PlayStation
+          5'') and states(''media_player.living_room_av'') not in [''off'', ''unavailable'',
+          ''unknown'']) }}'
       sequence:
       - alias: Living room fixture dim - only if it's actually on; don't force-light
           a dark room just because media started
@@ -8823,7 +8861,10 @@
           map(''states'') | select(''eq'', ''playing'') | list | count > 0 or is_state(''sensor.jellyfin_tiny_living_room_state'',
           ''playing'') or is_state(''media_player.living_room_tv'', ''playing'') or
           is_state(''sensor.living_room_tv_ma_state'', ''playing'') or is_state(''media_player.living_room'',
-          ''playing'')) and (trigger.id == ''motion_while_stopped'' or (is_state(''binary_sensor.living_room_motion'',
+          ''playing'') or (is_state(''binary_sensor.ps5_living_room'', ''on'') and
+          is_state_attr(''media_player.living_room_av'', ''source'', ''PlayStation
+          5'') and states(''media_player.living_room_av'') not in [''off'', ''unavailable'',
+          ''unknown''])) and (trigger.id == ''motion_while_stopped'' or (is_state(''binary_sensor.living_room_motion'',
           ''on'') or is_state(''binary_sensor.dining_room_apollo_ld2450_moving_target'',
           ''on'') or is_state(''binary_sensor.kitchen_motion'', ''on'') or is_state(''binary_sensor.kitchen_motion_2'',
           ''on'') or is_state(''binary_sensor.kitchen_motion_3'', ''on'') or is_state(''binary_sensor.kitchen_occupancy_sensor_radar_moving_target'',
@@ -9071,7 +9112,10 @@
       | select(''in'', area_entities(''living_room'')) | map(''states'') | select(''eq'',
       ''playing'') | list | count > 0 or is_state(''sensor.jellyfin_tiny_living_room_state'',
       ''playing'') or is_state(''media_player.living_room_tv'', ''playing'') or is_state(''sensor.living_room_tv_ma_state'',
-      ''playing'') or is_state(''media_player.living_room'', ''playing'') }}'
+      ''playing'') or is_state(''media_player.living_room'', ''playing'') or (is_state(''binary_sensor.ps5_living_room'',
+      ''on'') and is_state_attr(''media_player.living_room_av'', ''source'', ''PlayStation
+      5'') and states(''media_player.living_room_av'') not in [''off'', ''unavailable'',
+      ''unknown'']) }}'
     motion_active: '{{ is_state(''binary_sensor.living_room_motion'', ''on'') or is_state(''binary_sensor.dining_room_apollo_ld2450_moving_target'',
       ''on'') or is_state(''binary_sensor.kitchen_motion'', ''on'') or is_state(''binary_sensor.kitchen_motion_2'',
       ''on'') or is_state(''binary_sensor.kitchen_motion_3'', ''on'') or is_state(''binary_sensor.kitchen_occupancy_sensor_radar_moving_target'',
@@ -11947,8 +11991,8 @@
       'playing') | list | count == 0)\n   and (states('sensor.jellyfin_tiny_living_room_state')
       != 'playing')\n   and (states('media_player.living_room') in ['off', 'standby'])
       }}"
-  - alias: Turn off via Bravia IP control (2026-12-08 - the TV obeys it; tested
-      off in under 5 s)
+  - alias: Turn off via Bravia IP control (2026-12-08 - the TV obeys it; tested off
+      in under 5 s)
     continue_on_error: true
     action: media_player.turn_off
     target:
@@ -19765,8 +19809,8 @@
       name: Living Room TV
       message: turning off because the receiver has been off for 60 s
       entity_id: media_player.living_room_tv_2
-  - alias: Turn off via Bravia IP control (2026-12-08 - the TV obeys it; tested
-      off in under 5 s)
+  - alias: Turn off via Bravia IP control (2026-12-08 - the TV obeys it; tested off
+      in under 5 s)
     continue_on_error: true
     action: media_player.turn_off
     target:
@@ -20265,11 +20309,12 @@
   alias: 'Christmas Tree: On When Kitchen, Dining or Living Room Occupied'
   description: Added 2026-12-06. Govee H6871 Christmas tree lights (Dining Room, light.christmas_tree,
     Govee lights local). ON whenever Kitchen, Dining Room or Living Room presence
-    is confirmed. OFF once no room has reported occupied for 5 min (was 30, user 2026-12-06) - an offline/unavailable
-    sensor counts as empty (user, 2026-12-06); only a sensor reading on turns it on. Goodbye also turns it off.
-    The Brizled star topper (cloud-locked Tuya, not in HA) sits on Kasa HS103 switch.christmas_star
-    (192.168.70.78) and is switched with the tree; whenever the tree goes off the star follows.
-    On the Lights Watchdog ignore list since this automation handles its own off.
+    is confirmed. OFF once no room has reported occupied for 5 min (was 30, user 2026-12-06)
+    - an offline/unavailable sensor counts as empty (user, 2026-12-06); only a sensor
+    reading on turns it on. Goodbye also turns it off. The Brizled star topper (cloud-locked
+    Tuya, not in HA) sits on Kasa HS103 switch.christmas_star (192.168.70.78) and
+    is switched with the tree; whenever the tree goes off the star follows. On the
+    Lights Watchdog ignore list since this automation handles its own off.
   triggers:
   - trigger: state
     entity_id:
@@ -20287,7 +20332,8 @@
     for:
       minutes: 5
     id: empty
-  - alias: Safety net - re-check every 5 min (catches HA restarts and sensors that were already offline)
+  - alias: Safety net - re-check every 5 min (catches HA restarts and sensors that
+      were already offline)
     trigger: time_pattern
     minutes: /5
     id: empty
@@ -20323,9 +20369,14 @@
         - switch.christmas_star
         match: any
         state: 'on'
-      - alias: No room reports occupied for 5+ min (offline/unavailable/missing sensors count as empty)
+      - alias: No room reports occupied for 5+ min (offline/unavailable/missing sensors
+          count as empty)
         condition: template
-        value_template: "{% set ids = ['binary_sensor.kitchen_presence_confirmed', 'binary_sensor.dining_room_presence_confirmed', 'binary_sensor.living_room_presence_confirmed'] %} {% set s = ids | map('states') | list %} {% set lc = expand(ids) | map(attribute='last_changed') | list %} {{ 'on' not in s and (lc | count == 0 or lc | max <= now() - timedelta(minutes=4, seconds=50)) }}"
+        value_template: '{% set ids = [''binary_sensor.kitchen_presence_confirmed'',
+          ''binary_sensor.dining_room_presence_confirmed'', ''binary_sensor.living_room_presence_confirmed'']
+          %} {% set s = ids | map(''states'') | list %} {% set lc = expand(ids) |
+          map(attribute=''last_changed'') | list %} {{ ''on'' not in s and (lc | count
+          == 0 or lc | max <= now() - timedelta(minutes=4, seconds=50)) }}'
       sequence:
       - action: homeassistant.turn_off
         target:
@@ -20348,10 +20399,11 @@
   alias: 'Christmas Tree: Time-of-Day Effects'
   description: Added 2026-12-06. While light.christmas_tree (Govee H6871) is on, runs
     its built-in animated effects by time of day. 06:00-21:00 lively - picks a random
-    effect from twinkle/stars/shiny/star/crossing/rainbow every 15 min (never the same
-    one twice in a row). 21:00-06:00 calm - alternates candlelight/breathe every 15 min. Applied
-    a few seconds after the tree turns on and at each switch-over. A colour set by hand
-    is replaced at the next 15-min tick. On/off is handled by 1794600000001.
+    effect from twinkle/stars/shiny/star/crossing/rainbow every 15 min (never the
+    same one twice in a row). 21:00-06:00 calm - alternates candlelight/breathe every
+    15 min. Applied a few seconds after the tree turns on and at each switch-over.
+    A colour set by hand is replaced at the next 15-min tick. On/off is handled by
+    1794600000001.
   triggers:
   - trigger: state
     entity_id: light.christmas_tree
@@ -20363,22 +20415,24 @@
     minutes: /15
   - trigger: time
     at:
-    - '06:00:00'
+    - 06:00:00
     - '21:00:00'
   conditions:
   - condition: state
     entity_id: light.christmas_tree
     state: 'on'
   variables:
-    calm: "{{ now().hour >= 21 or now().hour < 6 }}"
-    pool: "{{ ['candlelight', 'breathe'] if calm else ['twinkle', 'stars', 'shiny', 'star', 'crossing', 'rainbow'] }}"
-    current: "{{ state_attr('light.christmas_tree', 'effect') }}"
-    supported: "{{ state_attr('light.christmas_tree', 'effect_list') or [] }}"
-    choices: "{{ pool | select('in', supported) | reject('eq', current) | list or pool | select('in', supported) | list }}"
-    effect: "{{ choices | random if choices else '' }}"
+    calm: '{{ now().hour >= 21 or now().hour < 6 }}'
+    pool: '{{ [''candlelight'', ''breathe''] if calm else [''twinkle'', ''stars'',
+      ''shiny'', ''star'', ''crossing'', ''rainbow''] }}'
+    current: '{{ state_attr(''light.christmas_tree'', ''effect'') }}'
+    supported: '{{ state_attr(''light.christmas_tree'', ''effect_list'') or [] }}'
+    choices: '{{ pool | select(''in'', supported) | reject(''eq'', current) | list
+      or pool | select(''in'', supported) | list }}'
+    effect: '{{ choices | random if choices else '''' }}'
   actions:
   - condition: template
-    value_template: "{{ effect != '' }}"
+    value_template: '{{ effect != '''' }}'
   - action: light.turn_on
     target:
       entity_id: light.christmas_tree
@@ -20387,12 +20441,12 @@
   mode: single
 - id: '1794600000003'
   alias: 'Christmas Tree: Match Dining Room Brightness'
-  description: Added 2026-12-06. Keeps light.christmas_tree at the same brightness %
-    as the Dining Room (Hue room light.dining_room_dining_room), never below 10%. Dining
-    off or unavailable = 10%. Follows dimmer/AL/fade changes (2 s debounce, restart
-    mode so a fade settles before the tree moves) and applies 5 s after the tree turns
-    on. Brightness only - the effect from 1794600000002 keeps running. The star (plug)
-    is not affected.
+  description: Added 2026-12-06. Keeps light.christmas_tree at the same brightness
+    % as the Dining Room (Hue room light.dining_room_dining_room), never below 10%.
+    Dining off or unavailable = 10%. Follows dimmer/AL/fade changes (2 s debounce,
+    restart mode so a fade settles before the tree moves) and applies 5 s after the
+    tree turns on. Brightness only - the effect from 1794600000002 keeps running.
+    The star (plug) is not affected.
   triggers:
   - trigger: state
     entity_id: light.dining_room_dining_room
@@ -20413,11 +20467,13 @@
   - delay:
       seconds: 2
   - variables:
-      dining: "{{ (state_attr('light.dining_room_dining_room', 'brightness') or 0) | int if is_state('light.dining_room_dining_room', 'on') else 0 }}"
-      target: "{{ [10, (dining / 2.55) | round(0) | int] | max }}"
-      current: "{{ ((state_attr('light.christmas_tree', 'brightness') or 0) / 2.55) | round(0) | int }}"
+      dining: '{{ (state_attr(''light.dining_room_dining_room'', ''brightness'') or
+        0) | int if is_state(''light.dining_room_dining_room'', ''on'') else 0 }}'
+      target: '{{ [10, (dining / 2.55) | round(0) | int] | max }}'
+      current: '{{ ((state_attr(''light.christmas_tree'', ''brightness'') or 0) /
+        2.55) | round(0) | int }}'
   - condition: template
-    value_template: "{{ (target - current) | abs >= 2 }}"
+    value_template: '{{ (target - current) | abs >= 2 }}'
   - action: light.turn_on
     target:
       entity_id: light.christmas_tree
@@ -20426,15 +20482,16 @@
   mode: restart
 - id: '1794700000001'
   alias: Roam Auto-Join Bathroom Stream
-  description: 'Keeps the Sonos Roam tied to the Bathroom. Uses ONLY the Music Assistant
+  description: Keeps the Sonos Roam tied to the Bathroom. Uses ONLY the Music Assistant
     entity media_player.portable_2 - the raw Sonos entity media_player.portable drops
     to unavailable seconds after the Roam wakes (HA cannot connect to .70.28:1400,
     seen 2026-12-07), so it is useless as trigger or target. Joins when the Roam wakes
     (waits up to 3 min for the Bathroom) or when the Bathroom starts playing while
-    the Roam is awake, with the Roam volume set to the Bathroom''s BEFORE the join.
+    the Roam is awake, with the Roam volume set to the Bathroom's BEFORE the join.
     If the Roam gets grouped with the Bathroom some other way (Sonos app / Roam button),
-    matches its volume right away. Roam volume = Bathroom + input_number.portable_volume_offset (default +0.15, max 0.85). Joins the group LEADER (joining a follower split
-    the stream 2026-12-04). Sets input_boolean.portable_joined_bathroom for 1794700000002.'
+    matches its volume right away. Roam volume = Bathroom + input_number.portable_volume_offset
+    (default +0.15, max 0.85). Joins the group LEADER (joining a follower split the
+    stream 2026-12-04). Sets input_boolean.portable_joined_bathroom for 1794700000002.
   triggers:
   - trigger: state
     entity_id: media_player.portable_2
@@ -20462,9 +20519,12 @@
   variables:
     bath_vol: '{{ state_attr(''media_player.bathroom'', ''volume_level'') | float(0.2)
       }}'
-    roam_vol: "{% set off = states('input_number.portable_volume_offset') | float(0.15) %}{% if is_state('input_boolean.bathroom_volume_manual_override', 'on')
-      or bath_vol >= 0.08 %}{% set base = bath_vol %}{% else %}{# bathroom is mid 0.05 ramp - use the level it is ramping to #}{% set base = [state_attr('media_player.bedroom_2',
-      'volume_level') | float(0.20), 0.30] | min %}{% endif %}{{ [base + off, 0.85] | min | round(2) }}"
+    roam_vol: '{% set off = states(''input_number.portable_volume_offset'') | float(0.15)
+      %}{% if is_state(''input_boolean.bathroom_volume_manual_override'', ''on'')
+      or bath_vol >= 0.08 %}{% set base = bath_vol %}{% else %}{# bathroom is mid
+      0.05 ramp - use the level it is ramping to #}{% set base = [state_attr(''media_player.bedroom_2'',
+      ''volume_level'') | float(0.20), 0.30] | min %}{% endif %}{{ [base + off, 0.85]
+      | min | round(2) }}'
   actions:
   - choose:
     - alias: Roam was grouped (by us or by the Sonos app / Roam button) - if it is
@@ -20503,11 +20563,12 @@
       delay:
         seconds: 5
     - variables:
-        leader: "{% set ns = namespace(g=state_attr('media_player.bathroom_2', 'group_members')
-          or []) %}{% if ns.g | length < 2 %}{% for s in states.media_player if 'media_player.bathroom_2'
-          in (s.attributes.group_members or []) and (s.attributes.group_members | length)
-          > 1 %}{% set ns.g = s.attributes.group_members %}{% endfor %}{% endif %}{{
-          ns.g[0] if ns.g | length > 1 else 'media_player.bathroom_2' }}"
+        leader: '{% set ns = namespace(g=state_attr(''media_player.bathroom_2'', ''group_members'')
+          or []) %}{% if ns.g | length < 2 %}{% for s in states.media_player if ''media_player.bathroom_2''
+          in (s.attributes.group_members or []) and (s.attributes.group_members |
+          length) > 1 %}{% set ns.g = s.attributes.group_members %}{% endfor %}{%
+          endif %}{{ ns.g[0] if ns.g | length > 1 else ''media_player.bathroom_2''
+          }}'
         roam_group: '{{ state_attr(''media_player.portable_2'', ''group_members'')
           or [] }}'
     - alias: Bathroom still playing and Roam not already with it
@@ -20609,9 +20670,12 @@
         id: bath_fade
       sequence:
       - variables:
-          bath_start: '{{ state_attr(''media_player.bathroom'', ''volume_level'') | float(0) }}'
-          roam_start: '{{ state_attr(''media_player.portable_2'', ''volume_level'') | float(0) }}'
-      - alias: Fade the Roam in proportion to the Bathroom so both reach silence together (Roam keeps its offset above)
+          bath_start: '{{ state_attr(''media_player.bathroom'', ''volume_level'')
+            | float(0) }}'
+          roam_start: '{{ state_attr(''media_player.portable_2'', ''volume_level'')
+            | float(0) }}'
+      - alias: Fade the Roam in proportion to the Bathroom so both reach silence together
+          (Roam keeps its offset above)
         repeat:
           while:
           - condition: template
@@ -20630,7 +20694,8 @@
             target:
               entity_id: media_player.portable_2
             data:
-              volume_level: '{{ (roam_start * (state_attr(''media_player.bathroom'', ''volume_level'') | float(0)) / bath_start) | round(3) }}'
+              volume_level: '{{ (roam_start * (state_attr(''media_player.bathroom'',
+                ''volume_level'') | float(0)) / bath_start) | round(3) }}'
     - alias: Bathroom stopped or is no longer with the Roam - unjoin and stop the
         Roam
       conditions:
