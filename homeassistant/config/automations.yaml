@@ -11947,10 +11947,24 @@
       'playing') | list | count == 0)\n   and (states('sensor.jellyfin_tiny_living_room_state')
       != 'playing')\n   and (states('media_player.living_room') in ['off', 'standby'])
       }}"
-  - action: media_player.turn_off
+  - alias: Turn off via Bravia IP control (2026-12-08 - the TV obeys it; tested
+      off in under 5 s)
+    continue_on_error: true
+    action: media_player.turn_off
     target:
+      entity_id: media_player.living_room_bravia_xbr_65a9g
+  - delay:
+      seconds: 20
+  - alias: Fallback - still on, try the Android TV Remote
+    if:
+    - condition: state
       entity_id: media_player.living_room_tv_2
-    data: {}
+      state: 'on'
+    then:
+    - continue_on_error: true
+      action: media_player.turn_off
+      target:
+        entity_id: media_player.living_room_tv_2
   mode: single
 - id: washer_announcement
   alias: Washer Announcement
@@ -19751,9 +19765,12 @@
       name: Living Room TV
       message: turning off because the receiver has been off for 60 s
       entity_id: media_player.living_room_tv_2
-  - action: media_player.turn_off
+  - alias: Turn off via Bravia IP control (2026-12-08 - the TV obeys it; tested
+      off in under 5 s)
+    continue_on_error: true
+    action: media_player.turn_off
     target:
-      entity_id: media_player.living_room_tv_2
+      entity_id: media_player.living_room_bravia_xbr_65a9g
   - delay:
       seconds: 20
   - if:
@@ -19764,7 +19781,9 @@
       entity_id: media_player.living_room_av
       state: 'off'
     then:
-    - action: media_player.turn_off
+    - alias: Fallback - still on, try the Android TV Remote
+      continue_on_error: true
+      action: media_player.turn_off
       target:
         entity_id: media_player.living_room_tv_2
   mode: single
