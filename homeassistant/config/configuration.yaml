@@ -19,6 +19,8 @@ logger:
     homeassistant.components.homekit_controller: critical
     asyncio: critical
     custom_components.localtuya: error
+    # Alexa Devices: "Failed to refresh communications settings" every 5 min (upstream, harmless)
+    aioamazondevices: error
 
 # go2rtc: HA uses its bundled go2rtc (Frigate 0.17.2 ships 1.9.10, below HA minimum 1.9.13).
 # HomeKit camera bridge pulls RTSP from Frigate directly and does not depend on this.

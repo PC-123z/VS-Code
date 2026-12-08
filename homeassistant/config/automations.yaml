@@ -13381,8 +13381,8 @@
   actions:
   - alias: Reload Aladdin Connect
     action: homeassistant.reload_config_entry
-    target:
-      entity_id: cover.garage
+    data:
+      entry_id: '{{ config_entry_id(''cover.garage'') }}'
     continue_on_error: true
   - alias: Give it a minute to poll
     delay:
@@ -15718,8 +15718,8 @@
   - alias: Reload the Aladdin integration (fixed the stuck state on 2026-10-07)
     continue_on_error: true
     action: homeassistant.reload_config_entry
-    target:
-      entity_id: cover.garage
+    data:
+      entry_id: '{{ config_entry_id(''cover.garage'') }}'
 - id: '1791200000001'
   alias: 'Watchdog: automations/scripts that failed to load'
   description: Added 2026-10-08. HA 2026.10.0 silently disabled both Good Morning
@@ -15982,8 +15982,8 @@
       stale: '{{ states(''media_player.living_room'') }}'
   - action: homeassistant.reload_config_entry
     continue_on_error: true
-    target:
-      entity_id: media_player.living_room
+    data:
+      entry_id: '{{ config_entry_id(''media_player.living_room'') }}'
   - action: logbook.log
     data:
       name: Apple TV watchdog

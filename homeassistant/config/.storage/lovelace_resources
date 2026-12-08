@@ -25,11 +25,6 @@
         "type": "module"
       },
       {
-        "id": "344c2d2a3a2a41648ba3810609f73cdf",
-        "url": "/local/community/lovelace-mushroom-better-sliders/mushroom.js?v=586363416302",
-        "type": "module"
-      },
-      {
         "id": "c654798559954f0a9ced7ff4a2de8277",
         "url": "/local/community/streamline-card/streamline-card.js?v=839495072022",
         "type": "module"

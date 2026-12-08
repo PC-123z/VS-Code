@@ -1516,8 +1516,8 @@ presence_sensor_reset:
       sequence:
       - continue_on_error: true
         action: homeassistant.reload_config_entry
-        target:
-          entity_id: '{{ u.signals[0] }}'
+        data:
+          entry_id: '{{ config_entry_id(u.signals[0]) }}'
     - conditions:
       - condition: template
         value_template: '{{ u.reset.type == ''button'' }}'
