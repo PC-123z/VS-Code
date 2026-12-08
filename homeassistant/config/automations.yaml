@@ -7488,6 +7488,13 @@
     - paused
     - idle
     id: paused
+  - alias: Sony TV (Bravia) powered on = watching (2026-12-08 - the Apple TV integration
+      often misses its own wake-up and stays 'off', so the Sony is the reliable signal)
+    trigger: state
+    entity_id: media_player.bedroom_big_big_bedroom_tv
+    from: 'off'
+    to: 'on'
+    id: playing
   - alias: Sony TV (Bravia) powered off
     trigger: state
     entity_id: media_player.bedroom_big_big_bedroom_tv
