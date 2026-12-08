@@ -7570,6 +7570,7 @@
             entity_id: fan.big_bedroom_fan
           data:
             percentage: 25
+          enabled: false
     - conditions:
       - condition: trigger
         id: paused
