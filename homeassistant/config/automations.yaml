@@ -7491,13 +7491,6 @@
     entity_id: media_player.bedroom_2_2
     to: idle
     id: tv_on
-  - alias: PS5 in use - its smart plug draws ~5 W in standby, 100-220 W gaming (2026-12-08)
-    trigger: numeric_state
-    entity_id: sensor.ps5_current_consumption
-    above: 40
-    for:
-      seconds: 15
-    id: playing
   - alias: Sony TV (Bravia) powered on = watching (2026-12-08 - the Apple TV integration
       often misses its own wake-up and stays 'off', so the Sony is the reliable signal)
     trigger: state
@@ -7597,10 +7590,9 @@
         - light.bedroom_lamp_2
         match: any
         state: 'on'
-      - alias: Leave the full dim alone if the Apple TV or PS5 is already playing
+      - alias: Leave the full dim alone if the Apple TV is already playing
         condition: template
-        value_template: '{{ not is_state(''media_player.bedroom_2_2'', ''playing'')
-          and (states(''sensor.ps5_current_consumption'') | float(0)) <= 40 }}'
+        value_template: '{{ not is_state(''media_player.bedroom_2_2'', ''playing'') }}'
       sequence:
       - alias: TV on, nothing confirmed playing - halfway dim (2026-12-08)
         action: automation.turn_off
