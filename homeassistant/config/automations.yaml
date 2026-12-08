@@ -7481,20 +7481,30 @@
     entity_id: media_player.bedroom_2_2
     to: playing
     id: playing
-  - alias: Apple TV paused or on its home screen
+  - alias: Apple TV paused
     trigger: state
     entity_id: media_player.bedroom_2_2
-    to:
-    - paused
-    - idle
+    to: paused
     id: paused
+  - alias: Apple TV on its home screen = TV on, halfway dim (2026-12-08)
+    trigger: state
+    entity_id: media_player.bedroom_2_2
+    to: idle
+    id: tv_on
+  - alias: PS5 in use - its smart plug draws ~5 W in standby, 100-220 W gaming (2026-12-08)
+    trigger: numeric_state
+    entity_id: sensor.ps5_current_consumption
+    above: 40
+    for:
+      seconds: 15
+    id: playing
   - alias: Sony TV (Bravia) powered on = watching (2026-12-08 - the Apple TV integration
       often misses its own wake-up and stays 'off', so the Sony is the reliable signal)
     trigger: state
     entity_id: media_player.bedroom_big_big_bedroom_tv
     from: 'off'
     to: 'on'
-    id: playing
+    id: tv_on
   - alias: Sony TV (Bravia) powered off
     trigger: state
     entity_id: media_player.bedroom_big_big_bedroom_tv
@@ -7571,6 +7581,61 @@
           data:
             percentage: 25
           enabled: false
+    - conditions:
+      - condition: trigger
+        id: tv_on
+      - alias: Not while asleep
+        condition: state
+        entity_id: input_boolean.big_bedroom_asleep
+        state: 'off'
+      - alias: Never light a dark room - something must already be on
+        condition: state
+        entity_id:
+        - light.bedroom_ceiling_1
+        - light.bedroom_ceiling_2
+        - light.bedroom_lamp_1
+        - light.bedroom_lamp_2
+        match: any
+        state: 'on'
+      - alias: Leave the full dim alone if the Apple TV or PS5 is already playing
+        condition: template
+        value_template: '{{ not is_state(''media_player.bedroom_2_2'', ''playing'')
+          and (states(''sensor.ps5_current_consumption'') | float(0)) <= 40 }}'
+      sequence:
+      - alias: TV on, nothing confirmed playing - halfway dim (2026-12-08)
+        action: automation.turn_off
+        target:
+          entity_id: automation.big_bedroom_smart_motion_presence
+      - action: switch.turn_off
+        target:
+          entity_id:
+          - switch.al_big_bedroom
+          - switch.adaptive_lighting_big_bedroom_al_adaptive_lighting_adapt_color_big_bedroom_al
+          - switch.adaptive_lighting_big_bedroom_al_adaptive_lighting_adapt_brightness_big_bedroom_al
+      - action: adaptive_lighting.set_manual_control
+        data:
+          entity_id: switch.al_big_bedroom
+          lights:
+          - light.bedroom_ceiling
+          - light.bedroom_lamps
+          manual_control: true
+      - parallel:
+        - action: light.turn_on
+          target:
+            entity_id:
+            - light.bedroom_ceiling
+            - light.bedroom_lamps
+          data:
+            brightness_pct: '{{ tv_on_brightness | int }}'
+            color_temp_kelvin: '{{ tv_kelvin | int }}'
+            transition: 3
+        - action: light.turn_on
+          target:
+            entity_id: light.nano_sand_dune
+          data:
+            brightness_pct: '{{ [tv_on_brightness | int, 20] | min }}'
+            color_temp_kelvin: '{{ tv_kelvin | int }}'
+            transition: 3
     - conditions:
       - condition: trigger
         id: paused
@@ -7728,6 +7793,7 @@
     playing_brightness: '{% if sun_elev > 10 %}15 {% elif sun_elev > -6 %}5 {% else
       %}2 {% endif %}'
     paused_nano_brightness: '{{ [paused_brightness | int, 20] | min }}'
+    tv_on_brightness: '{{ [(paused_brightness | int / 2) | round(0) | int, 2] | max }}'
     playing_nano_brightness: '{{ [playing_brightness | int, 20] | min }}'
   mode: restart
 - id: '1776965023589'
