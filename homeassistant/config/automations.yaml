@@ -7541,29 +7541,22 @@
           - light.bedroom_ceiling
           - light.bedroom_lamps
           manual_control: true
-      - alias: Pre-stage Nanoleaf at 1% to avoid flash-to-white
-        action: light.turn_on
-        target:
-          entity_id: light.nano_sand_dune
-        data:
-          brightness_pct: 1
-          color_temp_kelvin: '{{ tv_kelvin | int }}'
       - parallel:
-        - action: light.turn_on
+        - alias: Lamps to 2% (2026-12-08 - only the two lamps stay on while watching)
+          action: light.turn_on
+          target:
+            entity_id: light.bedroom_lamps
+          data:
+            brightness_pct: 2
+            color_temp_kelvin: '{{ tv_kelvin | int }}'
+            transition: 3
+        - alias: Ceiling and Nanoleaf fully off (2026-12-08)
+          action: light.turn_off
           target:
             entity_id:
             - light.bedroom_ceiling
-            - light.bedroom_lamps
+            - light.nano_sand_dune
           data:
-            brightness_pct: '{{ playing_brightness | int }}'
-            color_temp_kelvin: '{{ tv_kelvin | int }}'
-            transition: 3
-        - action: light.turn_on
-          target:
-            entity_id: light.nano_sand_dune
-          data:
-            brightness_pct: '{{ playing_nano_brightness | int }}'
-            color_temp_kelvin: '{{ tv_kelvin | int }}'
             transition: 3
         - action: fan.turn_on
           target:
@@ -7604,30 +7597,44 @@
             seconds: 2
         - condition: template
           value_template: '{{ is_state(trigger.entity_id, ''idle'') }}'
-      - alias: Pre-stage Nanoleaf at 1% to avoid flash-to-white
+      - alias: Lamps first (2026-12-08)
         action: light.turn_on
         target:
-          entity_id: light.nano_sand_dune
+          entity_id: light.bedroom_lamps
         data:
-          brightness_pct: 1
+          brightness_pct: '{{ paused_brightness | int }}'
           color_temp_kelvin: '{{ tv_kelvin | int }}'
-      - parallel:
+          transition: 3
+      - delay:
+          seconds: 3
+      - alias: Pre-stage Nanoleaf at 1% if it is off, to avoid a flash to white
+        if:
+        - condition: state
+          entity_id: light.nano_sand_dune
+          state: 'off'
+        then:
         - action: light.turn_on
           target:
-            entity_id:
-            - light.bedroom_ceiling
-            - light.bedroom_lamps
+            entity_id: light.nano_sand_dune
+          data:
+            brightness_pct: 1
+            color_temp_kelvin: '{{ tv_kelvin | int }}'
+      - alias: Then ceiling and Nanoleaf ramp up over 30 seconds
+        parallel:
+        - action: light.turn_on
+          target:
+            entity_id: light.bedroom_ceiling
           data:
             brightness_pct: '{{ paused_brightness | int }}'
             color_temp_kelvin: '{{ tv_kelvin | int }}'
-            transition: 3
+            transition: 30
         - action: light.turn_on
           target:
             entity_id: light.nano_sand_dune
           data:
             brightness_pct: '{{ paused_nano_brightness | int }}'
             color_temp_kelvin: '{{ tv_kelvin | int }}'
-            transition: 3
+            transition: 30
     - conditions:
       - condition: trigger
         id: tv_off
@@ -7659,22 +7666,52 @@
       - action: automation.turn_on
         target:
           entity_id: automation.big_bedroom_smart_motion_presence
-      - action: adaptive_lighting.apply
+      - alias: Lamps first (2026-12-08)
+        action: adaptive_lighting.apply
         continue_on_error: true
         data:
           entity_id: switch.al_big_bedroom
           lights:
-          - light.bedroom_ceiling
           - light.bedroom_lamps
           transition: 3
           adapt_color: true
           adapt_brightness: true
           prefer_rgb_color: true
-      - action: light.turn_off
-        target:
+          turn_on_lights: true
+      - delay:
+          seconds: 3
+      - alias: Pre-stage Nanoleaf at 1% if it is off, to avoid a flash to white
+        if:
+        - condition: state
           entity_id: light.nano_sand_dune
-        data:
-          transition: 3
+          state: 'off'
+        then:
+        - action: light.turn_on
+          target:
+            entity_id: light.nano_sand_dune
+          data:
+            brightness_pct: 1
+            color_temp_kelvin: '{{ tv_kelvin | int }}'
+      - alias: Then ceiling (Adaptive Lighting) and Nanoleaf ramp up over 30 seconds
+        parallel:
+        - action: adaptive_lighting.apply
+          continue_on_error: true
+          data:
+            entity_id: switch.al_big_bedroom
+            lights:
+            - light.bedroom_ceiling
+            transition: 30
+            adapt_color: true
+            adapt_brightness: true
+            prefer_rgb_color: true
+            turn_on_lights: true
+        - action: light.turn_on
+          target:
+            entity_id: light.nano_sand_dune
+          data:
+            brightness_pct: '{{ paused_nano_brightness | int }}'
+            color_temp_kelvin: '{{ tv_kelvin | int }}'
+            transition: 30
   variables:
     sun_elev: '{{ state_attr(''sun.sun'', ''elevation'') | float(0) }}'
     tv_kelvin: '{% if sun_elev > 10 %}4000 {% elif sun_elev > -6 %}2700 {% else %}2200
