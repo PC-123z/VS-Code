@@ -84,6 +84,24 @@
         "domain": "homeassistant",
         "is_persistent": false,
         "issue_id": "config_entry_reauth_alexa_media_01KWB126HVY7XT65ZYWQK9Q43N"
+      },
+      {
+        "config_entry_id": null,
+        "config_subentry_id": null,
+        "created": "2026-12-08T03:30:20.242468+00:00",
+        "dismissed_version": null,
+        "domain": "marketplace",
+        "is_persistent": false,
+        "issue_id": "restart_required_290261325_tags/v1.34.1"
+      },
+      {
+        "config_entry_id": null,
+        "config_subentry_id": null,
+        "created": "2026-12-08T03:30:30.230835+00:00",
+        "dismissed_version": null,
+        "domain": "marketplace",
+        "is_persistent": false,
+        "issue_id": "restart_required_656992550_tags/v1.12.0"
       }
     ]
   }
