@@ -9854,31 +9854,6 @@
     target:
       entity_id: media_player.kitchen
   mode: single
-- id: '1748800000002'
-  alias: 'Welcome Home: Unjoin Bedroom When Unoccupied 10 Min'
-  description: DISABLED 2026-10-10 at the user's request - during Welcome Home a room
-    that got music keeps it until the session is stopped or expires; kept for reference.
-    Re-enabled 2026-09-10 - back to join/broadcast mode. While welcome home is active,
-    unjoin the bedroom speaker when the room has been empty for 10 minutes. The auto-join
-    automation handles re-joining if someone returns.
-  triggers:
-  - trigger: state
-    entity_id: binary_sensor.big_bedroom_sensor_group
-    to: 'off'
-    for:
-      minutes: 10
-  conditions:
-  - condition: state
-    entity_id: input_boolean.welcome_home_active
-    state: 'on'
-  actions:
-  - alias: Unjoin bedroom from kitchen group
-    continue_on_error: true
-    action: media_player.unjoin
-    target:
-      entity_id: media_player.bedroom_2
-    data: {}
-  mode: single
 - id: '1748800000003'
   alias: 'Welcome Home: Unjoin Office When Unoccupied 10 Min'
   description: DISABLED 2026-10-10 at the user's request - during Welcome Home a room
