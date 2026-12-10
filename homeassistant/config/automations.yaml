@@ -72,9 +72,9 @@
     grace. 60-minute hard cap from routine start.'
   triggers:
   - trigger: time
-    at: '17:08:00'
+    at: '19:30:00'
     weekday:
-    - tue
+    - thu
     enabled: true
   - trigger: time
     at: '18:05:00'
@@ -11411,7 +11411,8 @@
       - variables:
           bathroom_vol_before: '{{ state_attr(''media_player.bathroom'', ''volume_level'')
             | default(0.30) }}'
-          target_vol: '{{ state_attr((''media_player.kitchen'' if welcome_home_on else ''media_player.bedroom''), ''volume_level'') | float(0.20) }}'
+          target_vol: '{{ state_attr((''media_player.kitchen'' if welcome_home_on
+            else ''media_player.bedroom''), ''volume_level'') | float(0.20) }}'
           start_vol: '{{ [0.05, target_vol | float(0.20)] | min }}'
       - alias: Store pre-join volume for later restore
         action: input_number.set_value
@@ -11497,7 +11498,8 @@
               target:
                 entity_id: media_player.bathroom
               data:
-                volume_level: "{{ [start_vol + (repeat.index * ((target_vol - start_vol) / 5)), target_vol] | min | round(3) }}"
+                volume_level: '{{ [start_vol + (repeat.index * ((target_vol - start_vol)
+                  / 5)), target_vol] | min | round(3) }}'
     - alias: Motion cleared - start idle timer (only if grouped)
       conditions:
       - condition: trigger
@@ -20845,7 +20847,7 @@
         message: rejoined the Roam to the Bathroom stream
         entity_id: media_player.portable
   mode: single
-- id: "1778300000003"
+- id: '1778300000003'
   alias: Bathroom Volume Manual Override - Clear when empty 30 min
   description: Clears input_boolean.bathroom_volume_manual_override once the bathroom
     sensor group has read empty for 30 minutes (also checked at startup), even if
@@ -20854,7 +20856,7 @@
   triggers:
   - trigger: state
     entity_id: binary_sensor.bathroom_sensor_group
-    to: "off"
+    to: 'off'
     for:
       minutes: 30
   - trigger: homeassistant
@@ -20862,10 +20864,10 @@
   conditions:
   - condition: state
     entity_id: input_boolean.bathroom_volume_manual_override
-    state: "on"
+    state: 'on'
   - condition: state
     entity_id: binary_sensor.bathroom_sensor_group
-    state: "off"
+    state: 'off'
     for:
       minutes: 30
   actions:
