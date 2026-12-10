@@ -7525,7 +7525,9 @@
     trigger: state
     entity_id: media_player.bedroom_big_big_bedroom_tv
     attribute: source
-    to: HDMI 2
+    to:
+    - HDMI 2
+    - PlayStation 5
     id: playing
   - alias: Sony TV (Bravia) powered off
     trigger: state
@@ -7623,8 +7625,7 @@
           2) is up
         condition: template
         value_template: '{{ not is_state(''media_player.bedroom_2_2'', ''playing'')
-          and not is_state_attr(''media_player.bedroom_big_big_bedroom_tv'', ''source'',
-          ''HDMI 2'') }}'
+          and state_attr(''media_player.bedroom_big_big_bedroom_tv'', ''source'') not in [''HDMI 2'', ''PlayStation 5''] }}'
       sequence:
       - alias: TV on, nothing confirmed playing - halfway dim (2026-12-08)
         action: automation.turn_off
