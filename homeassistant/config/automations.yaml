@@ -708,7 +708,8 @@
     for:
       minutes: 30
   conditions:
-  - alias: Leave the room alone while the Sony TV is on (2026-12-10 - a still viewer reads as empty; this re-enabled Smart Motion mid-show and the lights flapped)
+  - alias: Leave the room alone while the Sony TV is on (2026-12-10 - a still viewer
+      reads as empty; this re-enabled Smart Motion mid-show and the lights flapped)
     condition: not
     conditions:
     - condition: state
@@ -2211,7 +2212,9 @@
     to: 'on'
     id: sleep_on
   conditions:
-  - alias: Stay out of the way while the Sony TV is on - TV Mode (1776830103632) owns the lights until the TV is off (2026-12-10 - after the room read empty, Reset Override re-enabled this mid-show and the lights flapped on/off)
+  - alias: Stay out of the way while the Sony TV is on - TV Mode (1776830103632) owns
+      the lights until the TV is off (2026-12-10 - after the room read empty, Reset
+      Override re-enabled this mid-show and the lights flapped on/off)
     condition: not
     conditions:
     - condition: state
@@ -7625,7 +7628,8 @@
           2) is up
         condition: template
         value_template: '{{ not is_state(''media_player.bedroom_2_2'', ''playing'')
-          and state_attr(''media_player.bedroom_big_big_bedroom_tv'', ''source'') not in [''HDMI 2'', ''PlayStation 5''] }}'
+          and state_attr(''media_player.bedroom_big_big_bedroom_tv'', ''source'')
+          not in [''HDMI 2'', ''PlayStation 5''] }}'
       sequence:
       - alias: TV on, nothing confirmed playing - halfway dim (2026-12-08)
         action: automation.turn_off
@@ -10471,7 +10475,7 @@
     - fri
     enabled: false
   - trigger: time
-    at: 09:05:00
+    at: 08:10:00
     weekday:
     - mon
     - tue
@@ -20736,17 +20740,19 @@
         target:
           entity_id: input_boolean.portable_joined_bathroom
   mode: queued
-
 - id: '1794700000004'
   alias: 'Watchdog: Roam Rejoins Bathroom Stream'
-  description: >-
-    Reliability backstop for 'Roam Auto-Join Bathroom Stream' (1794700000001), added 2026-12-10. That automation only watches the Music Assistant
-    entity media_player.portable_2, which can stay unavailable after the Roam wakes (seen 2026-12-10, 26 h) so it never ran. This one uses the
-    Sonos-integration entities instead (media_player.portable / media_player.bathroom), which came back first. Fires when the Roam wakes and every
-    minute: if the Bathroom has been playing 30 s, the Roam is awake, not already in the Bathroom's group and not playing its own audio, it sets
-    the Roam volume to Bathroom + input_number.portable_volume_offset (max 0.85), joins it to the group leader, and sets
-    input_boolean.portable_joined_bathroom so 'Roam Follows Bathroom Out of Stream' (1794700000002) can fade/unjoin it. Skips while 1794700000001
-    is mid-run. To stop it rejoining, turn this automation off.
+  description: 'Reliability backstop for ''Roam Auto-Join Bathroom Stream'' (1794700000001),
+    added 2026-12-10. That automation only watches the Music Assistant entity media_player.portable_2,
+    which can stay unavailable after the Roam wakes (seen 2026-12-10, 26 h) so it
+    never ran. This one uses the Sonos-integration entities instead (media_player.portable
+    / media_player.bathroom), which came back first. Fires when the Roam wakes and
+    every minute: if the Bathroom has been playing 30 s, the Roam is awake, not already
+    in the Bathroom''s group and not playing its own audio, it sets the Roam volume
+    to Bathroom + input_number.portable_volume_offset (max 0.85), joins it to the
+    group leader, and sets input_boolean.portable_joined_bathroom so ''Roam Follows
+    Bathroom Out of Stream'' (1794700000002) can fade/unjoin it. Skips while 1794700000001
+    is mid-run. To stop it rejoining, turn this automation off.'
   triggers:
   - trigger: time_pattern
     minutes: /1
@@ -20772,23 +20778,32 @@
       seconds: 30
   - alias: Roam is awake (Sonos entity)
     condition: template
-    value_template: '{{ states(''media_player.portable'') not in [''unavailable'', ''unknown''] }}'
+    value_template: '{{ states(''media_player.portable'') not in [''unavailable'',
+      ''unknown''] }}'
   - alias: Roam is not already in the Bathroom group
     condition: template
-    value_template: '{{ ''media_player.portable'' not in (state_attr(''media_player.bathroom'', ''group_members'') or []) }}'
-  - alias: Leave a Roam alone that is playing its own audio (unless this automation joined it earlier)
+    value_template: '{{ ''media_player.portable'' not in (state_attr(''media_player.bathroom'',
+      ''group_members'') or []) }}'
+  - alias: Leave a Roam alone that is playing its own audio (unless this automation
+      joined it earlier)
     condition: template
-    value_template: '{{ not is_state(''media_player.portable'', ''playing'') or is_state(''input_boolean.portable_joined_bathroom'', ''on'') }}'
+    value_template: '{{ not is_state(''media_player.portable'', ''playing'') or is_state(''input_boolean.portable_joined_bathroom'',
+      ''on'') }}'
   - alias: Main join automation is not mid-run
     condition: template
-    value_template: '{{ state_attr(''automation.roam_auto_join_bathroom_stream_on_wake'', ''current'') | int(0) == 0 }}'
+    value_template: '{{ state_attr(''automation.roam_auto_join_bathroom_stream_on_wake'',
+      ''current'') | int(0) == 0 }}'
   actions:
   - variables:
-      leader: >-
-        {% set g = state_attr('media_player.bathroom', 'group_members') or [] %}{{ g[0] if g | length > 1 else 'media_player.bathroom' }}
-      bath_vol: '{{ state_attr(''media_player.bathroom'', ''volume_level'') | float(0.2) }}'
-      roam_vol: >-
-        {% set off = states('input_number.portable_volume_offset') | float(0.15) %}{% if is_state('input_boolean.bathroom_volume_manual_override', 'on') or bath_vol >= 0.08 %}{% set base = bath_vol %}{% else %}{% set base = [state_attr('media_player.bedroom', 'volume_level') | float(0.20), 0.30] | min %}{% endif %}{{ [base + off, 0.85] | min | round(2) }}
+      leader: '{% set g = state_attr(''media_player.bathroom'', ''group_members'')
+        or [] %}{{ g[0] if g | length > 1 else ''media_player.bathroom'' }}'
+      bath_vol: '{{ state_attr(''media_player.bathroom'', ''volume_level'') | float(0.2)
+        }}'
+      roam_vol: '{% set off = states(''input_number.portable_volume_offset'') | float(0.15)
+        %}{% if is_state(''input_boolean.bathroom_volume_manual_override'', ''on'')
+        or bath_vol >= 0.08 %}{% set base = bath_vol %}{% else %}{% set base = [state_attr(''media_player.bedroom'',
+        ''volume_level'') | float(0.20), 0.30] | min %}{% endif %}{{ [base + off,
+        0.85] | min | round(2) }}'
   - alias: Unmute and match Bathroom volume BEFORE joining
     continue_on_error: true
     action: media_player.volume_mute
@@ -20811,14 +20826,17 @@
       group_members:
       - media_player.portable
   - alias: Wait up to 10 s for the Roam to appear in the group
-    wait_template: '{{ ''media_player.portable'' in (state_attr(''media_player.bathroom'', ''group_members'') or []) }}'
+    wait_template: '{{ ''media_player.portable'' in (state_attr(''media_player.bathroom'',
+      ''group_members'') or []) }}'
     timeout:
       seconds: 10
     continue_on_timeout: true
-  - alias: If it joined, mark it tied so the follow-out automation manages it; otherwise the next minute retries
+  - alias: If it joined, mark it tied so the follow-out automation manages it; otherwise
+      the next minute retries
     if:
     - condition: template
-      value_template: '{{ ''media_player.portable'' in (state_attr(''media_player.bathroom'', ''group_members'') or []) }}'
+      value_template: '{{ ''media_player.portable'' in (state_attr(''media_player.bathroom'',
+        ''group_members'') or []) }}'
     then:
     - action: input_boolean.turn_on
       target:
