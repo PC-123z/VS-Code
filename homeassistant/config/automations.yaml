@@ -20845,3 +20845,31 @@
         message: rejoined the Roam to the Bathroom stream
         entity_id: media_player.portable
   mode: single
+- id: "1778300000003"
+  alias: Bathroom Volume Manual Override - Clear when empty 30 min
+  description: Clears input_boolean.bathroom_volume_manual_override once the bathroom
+    sensor group has read empty for 30 minutes (also checked at startup), even if
+    the speaker is still playing, so the next walk-in gets the normal fade-in. Companion
+    to the "Clear on stop" automation.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.bathroom_sensor_group
+    to: "off"
+    for:
+      minutes: 30
+  - trigger: homeassistant
+    event: start
+  conditions:
+  - condition: state
+    entity_id: input_boolean.bathroom_volume_manual_override
+    state: "on"
+  - condition: state
+    entity_id: binary_sensor.bathroom_sensor_group
+    state: "off"
+    for:
+      minutes: 30
+  actions:
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.bathroom_volume_manual_override
+  mode: single
