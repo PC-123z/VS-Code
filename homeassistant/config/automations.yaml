@@ -667,6 +667,12 @@
     state: 'off'
     for:
       minutes: 30
+  - alias: Not while the Sony TV is on - a still viewer reads as empty (2026-12-10)
+    condition: not
+    conditions:
+    - condition: state
+      entity_id: media_player.bedroom_big_big_bedroom_tv
+      state: 'on'
   - condition: time
     after: 09:00:00
     before: '18:00:00'
@@ -702,6 +708,12 @@
     for:
       minutes: 30
   conditions:
+  - alias: Leave the room alone while the Sony TV is on (2026-12-10 - a still viewer reads as empty; this re-enabled Smart Motion mid-show and the lights flapped)
+    condition: not
+    conditions:
+    - condition: state
+      entity_id: media_player.bedroom_big_big_bedroom_tv
+      state: 'on'
   - alias: Skip if asleep - goodnight/bedtime pressed, lights stay off until Good
       Morning
     condition: state
@@ -2198,6 +2210,13 @@
     - switch.al_sleep_mode_big_bedroom
     to: 'on'
     id: sleep_on
+  conditions:
+  - alias: Stay out of the way while the Sony TV is on - TV Mode (1776830103632) owns the lights until the TV is off (2026-12-10 - after the room read empty, Reset Override re-enabled this mid-show and the lights flapped on/off)
+    condition: not
+    conditions:
+    - condition: state
+      entity_id: media_player.bedroom_big_big_bedroom_tv
+      state: 'on'
   actions:
   - choose:
     - conditions:
