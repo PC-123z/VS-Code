@@ -11411,9 +11411,8 @@
       - variables:
           bathroom_vol_before: '{{ state_attr(''media_player.bathroom'', ''volume_level'')
             | default(0.30) }}'
-          target_vol: '{{ [state_attr((''media_player.kitchen_2'' if welcome_home_on
-            else ''media_player.bedroom_2''), ''volume_level'') | default(0.20) |
-            float(0.20), 0.30] | min }}'
+          target_vol: '{{ state_attr((''media_player.kitchen'' if welcome_home_on else ''media_player.bedroom''), ''volume_level'') | float(0.20) }}'
+          start_vol: '{{ [0.05, target_vol | float(0.20)] | min }}'
       - alias: Store pre-join volume for later restore
         action: input_number.set_value
         target:
@@ -11440,7 +11439,7 @@
           target:
             entity_id: media_player.bathroom
           data:
-            volume_level: 0.05
+            volume_level: '{{ start_vol }}'
       - alias: Mark the regroup as an expected pause during Good Morning (2026-11-30
           - MA ungroups the lead speaker before regrouping, which idled it for over
           2 s and made the stop automation end the routine)
@@ -11498,8 +11497,7 @@
               target:
                 entity_id: media_player.bathroom
               data:
-                volume_level: "{{ [0.05 + (repeat.index * ((target_vol - 0.05) / 5)),\n
-                  \   target_vol] | min | round(3) }}"
+                volume_level: "{{ [start_vol + (repeat.index * ((target_vol - start_vol) / 5)), target_vol] | min | round(3) }}"
     - alias: Motion cleared - start idle timer (only if grouped)
       conditions:
       - condition: trigger
