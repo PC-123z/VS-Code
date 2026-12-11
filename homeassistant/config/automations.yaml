@@ -219,6 +219,13 @@
           entity_id: media_player.bedroom_2
         data:
           volume_level: 0.1
+      - alias: Unmute Bedroom - the speaker is left muted by the previous fade-out, and an announcement restores that muted state afterwards (music silent after the TTS, 2026-12-10)
+        continue_on_error: true
+        action: media_player.volume_mute
+        target:
+          entity_id: media_player.bedroom_2
+        data:
+          is_volume_muted: false
       - alias: Play Dance Pop Hits playlist via Music Assistant. enqueue is stated
           explicitly rather than left to Music Assistant's own default_enqueue_option_playlist
           setting - that setting currently defaults to replace, which is what this
