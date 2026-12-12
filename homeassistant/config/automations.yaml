@@ -77,8 +77,8 @@
     - thu
     enabled: true
   - trigger: time
-    at: '18:05:00'
-    enabled: false
+    at: '19:05:00'
+    enabled: true
     weekday:
     - sat
   conditions: []
@@ -219,7 +219,9 @@
           entity_id: media_player.bedroom_2
         data:
           volume_level: 0.1
-      - alias: Unmute Bedroom - the speaker is left muted by the previous fade-out, and an announcement restores that muted state afterwards (music silent after the TTS, 2026-12-10)
+      - alias: Unmute Bedroom - the speaker is left muted by the previous fade-out,
+          and an announcement restores that muted state afterwards (music silent after
+          the TTS, 2026-12-10)
         continue_on_error: true
         action: media_player.volume_mute
         target:
@@ -13222,8 +13224,8 @@
     AL resets skip the living room while input_boolean.living_room_manual_override
     is on. Ends on: living room empty 15 min (full shutoff: TV, AV receiver, fan,
     lights), a short press of On (handled in Smart Motion), or a short press of Off
-    (lights only, bridge turns them off natively). Holding Off for about 2 s also shuts
-    off TV, AV receiver and fan.'
+    (lights only, bridge turns them off natively). Holding Off for about 2 s also
+    shuts off TV, AV receiver and fan.'
   triggers:
   - device_id: 046bda673f9c3613042de9612024694e
     domain: hue
@@ -13321,7 +13323,7 @@
       - alias: Released early - lights only, stop here
         if:
         - condition: template
-          value_template: "{{ wait.trigger is not none }}"
+          value_template: '{{ wait.trigger is not none }}'
         then:
         - stop: Off button released before 2 s - not a real hold
       - action: input_boolean.turn_off
@@ -20355,15 +20357,16 @@
     Govee lights local). ON whenever Kitchen, Dining Room or Living Room presence
     is confirmed. OFF once no room has reported occupied for 5 min (was 30, user 2026-12-06)
     - an offline/unavailable sensor counts as empty (user, 2026-12-06); only a sensor
-    reading on turns it on. Goodbye also turns it off. The Twinkly star topper
-    (light.twinkly_star, 192.168.70.206, Twinkly integration; replaced the Brizled
-    star on the Kasa plug 2026-12-12) is switched with the tree; whenever the tree goes off the star follows. 2026-12-12 - neither turns on
-    between 23:50 and 06:00 or while Big Bedroom / Bedroom 2 is in sleep mode (turned
-    off by 1794600000006); they come back at 06:00 or when sleep mode ends if someone
-    is in. The star animation (matching the tree's effect) is driven by the twinkly-sync
-    container on the NUC, not by an automation. The star is turned on with an explicit colour because the Twinkly integration
-    ignores a plain turn_on while the star has no stored effects (2026-12-12). On the
-    Lights Watchdog ignore list since this automation handles its own off.
+    reading on turns it on. Goodbye also turns it off. The Twinkly star topper (light.twinkly_star,
+    192.168.70.206, Twinkly integration; replaced the Brizled star on the Kasa plug
+    2026-12-12) is switched with the tree; whenever the tree goes off the star follows.
+    2026-12-12 - neither turns on between 23:50 and 06:00 or while Big Bedroom / Bedroom
+    2 is in sleep mode (turned off by 1794600000006); they come back at 06:00 or when
+    sleep mode ends if someone is in. The star animation (matching the tree's effect)
+    is driven by the twinkly-sync container on the NUC, not by an automation. The
+    star is turned on with an explicit colour because the Twinkly integration ignores
+    a plain turn_on while the star has no stored effects (2026-12-12). On the Lights
+    Watchdog ignore list since this automation handles its own off.
   triggers:
   - trigger: state
     entity_id:
@@ -20417,13 +20420,11 @@
       - alias: Someone is in, it is outside the 23:50-06:00 night window, and neither
           bedroom is in sleep mode
         condition: template
-        value_template: >-
-          {% set ids = ['binary_sensor.kitchen_presence_confirmed', 'binary_sensor.dining_room_presence_confirmed',
-          'binary_sensor.living_room_presence_confirmed'] %}
-          {{ 'on' in (ids | map('states') | list)
-             and not (now().hour == 23 and now().minute >= 50 or now().hour < 6)
-             and is_state('input_boolean.big_bedroom_asleep', 'off')
-             and is_state('input_boolean.bedroom2_asleep', 'off') }}
+        value_template: "{% set ids = ['binary_sensor.kitchen_presence_confirmed',
+          'binary_sensor.dining_room_presence_confirmed', 'binary_sensor.living_room_presence_confirmed']
+          %} {{ 'on' in (ids | map('states') | list)\n   and not (now().hour == 23
+          and now().minute >= 50 or now().hour < 6)\n   and is_state('input_boolean.big_bedroom_asleep',
+          'off')\n   and is_state('input_boolean.bedroom2_asleep', 'off') }}"
       sequence:
       - action: light.turn_on
         target:
@@ -20432,8 +20433,10 @@
         target:
           entity_id: light.twinkly_star
         data:
-          brightness_pct: '{{ 7 if is_state(''binary_sensor.living_room_tv_on'', ''on'') else 35 }}'
-          rgb_color: '{{ [255, 140, 40] if (now().hour >= 21 or now().hour < 6) else [255, 220, 160] }}'
+          brightness_pct: '{{ 7 if is_state(''binary_sensor.living_room_tv_on'', ''on'')
+            else 35 }}'
+          rgb_color: '{{ [255, 140, 40] if (now().hour >= 21 or now().hour < 6) else
+            [255, 220, 160] }}'
     - conditions:
       - condition: trigger
         id: empty
@@ -20520,9 +20523,9 @@
     Dining off or unavailable = 10%. Follows dimmer/AL/fade changes (2 s debounce,
     restart mode so a fade settles before the tree moves) and applies 5 s after the
     tree turns on. Brightness only - the effect from 1794600000002 keeps running.
-    2026-12-12 - while binary_sensor.living_room_tv_on is on the tree is held at
-    7% so it is less distracting (1794600000005 does the same for the star), and it
-    returns to the dining-room match when the TV goes off.
+    2026-12-12 - while binary_sensor.living_room_tv_on is on the tree is held at 7%
+    so it is less distracting (1794600000005 does the same for the star), and it returns
+    to the dining-room match when the TV goes off.
   triggers:
   - trigger: state
     entity_id: light.dining_room_dining_room
@@ -20942,8 +20945,9 @@
 - id: '1794600000005'
   alias: 'Christmas Star: Dim While Living Room TV On'
   description: Added 2026-12-12. Holds light.twinkly_star at 7% while binary_sensor.living_room_tv_on
-    is on (less distracting), 35% otherwise (user 2026-12-12 - calmer and dimmer, it was lighting up the room). Applied 3 s after the TV state changes
-    and 5 s after the star turns on. The tree does the same inside 1794600000003.
+    is on (less distracting), 35% otherwise (user 2026-12-12 - calmer and dimmer,
+    it was lighting up the room). Applied 3 s after the TV state changes and 5 s after
+    the star turns on. The tree does the same inside 1794600000003.
   triggers:
   - trigger: state
     entity_id: binary_sensor.living_room_tv_on
@@ -20964,7 +20968,8 @@
     target:
       entity_id: light.twinkly_star
     data:
-      brightness_pct: '{{ 7 if is_state(''binary_sensor.living_room_tv_on'', ''on'') else 35 }}'
+      brightness_pct: '{{ 7 if is_state(''binary_sensor.living_room_tv_on'', ''on'')
+        else 35 }}'
   mode: restart
 - id: '1794600000006'
   alias: 'Christmas Tree & Star: Off For The Night'
@@ -20974,7 +20979,7 @@
     until 06:00 and until both bedrooms are out of sleep mode.
   triggers:
   - trigger: time
-    at: "23:50:00"
+    at: '23:50:00'
   - trigger: state
     entity_id:
     - input_boolean.big_bedroom_asleep
