@@ -13222,8 +13222,8 @@
     AL resets skip the living room while input_boolean.living_room_manual_override
     is on. Ends on: living room empty 15 min (full shutoff: TV, AV receiver, fan,
     lights), a short press of On (handled in Smart Motion), or a short press of Off
-    (lights only, bridge turns them off natively). Holding Off also shuts off TV,
-    AV receiver and fan.'
+    (lights only, bridge turns them off natively). Holding Off for about 2 s also shuts
+    off TV, AV receiver and fan.'
   triggers:
   - device_id: 046bda673f9c3613042de9612024694e
     domain: hue
@@ -13305,6 +13305,25 @@
       - condition: trigger
         id: hold_off
       sequence:
+      - alias: Require ~2 s total hold (Hue reports a hold at ~1 s) - if the button
+          is released within 1 more second, treat it as a short press and leave the
+          TV alone (2026-12-12)
+        wait_for_trigger:
+        - trigger: device
+          device_id: 046bda673f9c3613042de9612024694e
+          domain: hue
+          type: long_release
+          subtype: 4
+          unique_id: main_room_button_4
+        timeout:
+          seconds: 1
+        continue_on_timeout: true
+      - alias: Released early - lights only, stop here
+        if:
+        - condition: template
+          value_template: "{{ wait.trigger is not none }}"
+        then:
+        - stop: Off button released before 2 s - not a real hold
       - action: input_boolean.turn_off
         target:
           entity_id: input_boolean.living_room_manual_override
