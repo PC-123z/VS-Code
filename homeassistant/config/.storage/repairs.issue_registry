@@ -84,6 +84,15 @@
         "domain": "homeassistant",
         "is_persistent": false,
         "issue_id": "config_entry_reauth_alexa_media_01KWB126HVY7XT65ZYWQK9Q43N"
+      },
+      {
+        "config_entry_id": "01M136GCDJKM51FQZTX192V5A3",
+        "config_subentry_id": null,
+        "created": "2026-12-12T14:01:14.608787+00:00",
+        "dismissed_version": null,
+        "domain": "homeassistant",
+        "is_persistent": false,
+        "issue_id": "config_entry_reauth_volvo_01M136GCDJKM51FQZTX192V5A3"
       }
     ]
   }
