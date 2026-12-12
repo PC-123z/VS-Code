@@ -20360,7 +20360,8 @@
     star on the Kasa plug 2026-12-12) is switched with the tree; whenever the tree goes off the star follows. 2026-12-12 - neither turns on
     between 23:50 and 06:00 or while Big Bedroom / Bedroom 2 is in sleep mode (turned
     off by 1794600000006); they come back at 06:00 or when sleep mode ends if someone
-    is in. On the
+    is in. The star is turned on with an explicit colour because the Twinkly integration
+    ignores a plain turn_on while the star has no stored effects (2026-12-12). On the
     Lights Watchdog ignore list since this automation handles its own off.
   triggers:
   - trigger: state
@@ -20423,11 +20424,15 @@
              and is_state('input_boolean.big_bedroom_asleep', 'off')
              and is_state('input_boolean.bedroom2_asleep', 'off') }}
       sequence:
-      - action: homeassistant.turn_on
+      - action: light.turn_on
         target:
-          entity_id:
-          - light.christmas_tree
-          - light.twinkly_star
+          entity_id: light.christmas_tree
+      - action: light.turn_on
+        target:
+          entity_id: light.twinkly_star
+        data:
+          brightness_pct: '{{ 10 if is_state(''binary_sensor.living_room_tv_on'', ''on'') else 100 }}'
+          rgb_color: '{{ [255, 140, 40] if (now().hour >= 21 or now().hour < 6) else [255, 220, 160] }}'
     - conditions:
       - condition: trigger
         id: empty
