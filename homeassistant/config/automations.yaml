@@ -20357,7 +20357,7 @@
     - an offline/unavailable sensor counts as empty (user, 2026-12-06); only a sensor
     reading on turns it on. Goodbye also turns it off. The Twinkly star topper
     (light.twinkly_star, 192.168.70.206, Twinkly integration; replaced the Brizled
-    star on the Kasa plug 2026-12-12) is switched with the tree; whenever the tree goes off the star follows. 2026-12-12: neither turns on
+    star on the Kasa plug 2026-12-12) is switched with the tree; whenever the tree goes off the star follows. 2026-12-12 - neither turns on
     between 23:50 and 06:00 or while Big Bedroom / Bedroom 2 is in sleep mode (turned
     off by 1794600000006); they come back at 06:00 or when sleep mode ends if someone
     is in. On the
@@ -20514,7 +20514,7 @@
     Dining off or unavailable = 10%. Follows dimmer/AL/fade changes (2 s debounce,
     restart mode so a fade settles before the tree moves) and applies 5 s after the
     tree turns on. Brightness only - the effect from 1794600000002 keeps running.
-    2026-12-12: while binary_sensor.living_room_tv_on is on the tree is held at
+    2026-12-12 - while binary_sensor.living_room_tv_on is on the tree is held at
     10% so it is less distracting (1794600000005 does the same for the star), and it
     returns to the dining-room match when the TV goes off.
   triggers:
@@ -21017,7 +21017,7 @@
     until 06:00 and until both bedrooms are out of sleep mode.
   triggers:
   - trigger: time
-    at: 23:50:00
+    at: "23:50:00"
   - trigger: state
     entity_id:
     - input_boolean.big_bedroom_asleep
