@@ -88,11 +88,11 @@
       {
         "config_entry_id": "01M136GCDJKM51FQZTX192V5A3",
         "config_subentry_id": null,
-        "created": "2026-12-12T14:01:14.608787+00:00",
+        "created": "2026-12-12T15:07:23.505148+00:00",
         "dismissed_version": null,
-        "domain": "homeassistant",
+        "domain": "volvo",
         "is_persistent": false,
-        "issue_id": "config_entry_reauth_volvo_01M136GCDJKM51FQZTX192V5A3"
+        "issue_id": "volvoid_migration_01M136GCDJKM51FQZTX192V5A3"
       }
     ]
   }
