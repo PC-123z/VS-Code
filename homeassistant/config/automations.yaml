@@ -20357,7 +20357,10 @@
     - an offline/unavailable sensor counts as empty (user, 2026-12-06); only a sensor
     reading on turns it on. Goodbye also turns it off. The Twinkly star topper
     (light.twinkly_star, 192.168.70.206, Twinkly integration; replaced the Brizled
-    star on the Kasa plug 2026-12-12) is switched with the tree; whenever the tree goes off the star follows. On the
+    star on the Kasa plug 2026-12-12) is switched with the tree; whenever the tree goes off the star follows. 2026-12-12: neither turns on
+    between 23:50 and 06:00 or while Big Bedroom / Bedroom 2 is in sleep mode (turned
+    off by 1794600000006); they come back at 06:00 or when sleep mode ends if someone
+    is in. On the
     Lights Watchdog ignore list since this automation handles its own off.
   triggers:
   - trigger: state
@@ -20387,6 +20390,17 @@
     from: 'on'
     to: 'off'
     id: tree_off
+  - alias: 06:00 - night window over, bring them back if someone is in
+    trigger: time
+    at: 06:00:00
+    id: occupied
+  - alias: A bedroom left sleep mode - bring them back if someone is in
+    trigger: state
+    entity_id:
+    - input_boolean.big_bedroom_asleep
+    - input_boolean.bedroom2_asleep
+    to: 'off'
+    id: occupied
   actions:
   - choose:
     - conditions:
@@ -20398,6 +20412,16 @@
         - light.twinkly_star
         match: any
         state: 'off'
+      - alias: Someone is in, it is outside the 23:50-06:00 night window, and neither
+          bedroom is in sleep mode
+        condition: template
+        value_template: >-
+          {% set ids = ['binary_sensor.kitchen_presence_confirmed', 'binary_sensor.dining_room_presence_confirmed',
+          'binary_sensor.living_room_presence_confirmed'] %}
+          {{ 'on' in (ids | map('states') | list)
+             and not (now().hour == 23 and now().minute >= 50 or now().hour < 6)
+             and is_state('input_boolean.big_bedroom_asleep', 'off')
+             and is_state('input_boolean.bedroom2_asleep', 'off') }}
       sequence:
       - action: homeassistant.turn_on
         target:
@@ -20490,7 +20514,9 @@
     Dining off or unavailable = 10%. Follows dimmer/AL/fade changes (2 s debounce,
     restart mode so a fade settles before the tree moves) and applies 5 s after the
     tree turns on. Brightness only - the effect from 1794600000002 keeps running.
-    The star (plug) is not affected.
+    2026-12-12: while binary_sensor.living_room_tv_on is on the tree is held at
+    10% so it is less distracting (1794600000005 does the same for the star), and it
+    returns to the dining-room match when the TV goes off.
   triggers:
   - trigger: state
     entity_id: light.dining_room_dining_room
@@ -20503,6 +20529,10 @@
     to: 'on'
     for:
       seconds: 5
+  - trigger: state
+    entity_id: binary_sensor.living_room_tv_on
+    for:
+      seconds: 3
   conditions:
   - condition: state
     entity_id: light.christmas_tree
@@ -20513,7 +20543,8 @@
   - variables:
       dining: '{{ (state_attr(''light.dining_room_dining_room'', ''brightness'') or
         0) | int if is_state(''light.dining_room_dining_room'', ''on'') else 0 }}'
-      target: '{{ [10, (dining / 2.55) | round(0) | int] | max }}'
+      tv: '{{ is_state(''binary_sensor.living_room_tv_on'', ''on'') }}'
+      target: '{{ 10 if tv else [10, (dining / 2.55) | round(0) | int] | max }}'
       current: '{{ ((state_attr(''light.christmas_tree'', ''brightness'') or 0) /
         2.55) | round(0) | int }}'
   - condition: template
@@ -20901,4 +20932,101 @@
   - action: input_boolean.turn_off
     target:
       entity_id: input_boolean.bathroom_volume_manual_override
+  mode: single
+- id: '1794600000004'
+  alias: 'Christmas Star: Match Tree Time-of-Day Effects'
+  description: Added 2026-12-12. Companion to 1794600000002 (the tree). While light.twinkly_star
+    is on, every 15 min, at 06:00 and 21:00, and 3 s after it turns on, plays a random
+    effect stored on the star (never the same one twice in a row). The star only exposes
+    effects saved on the device in the Twinkly app (its effect list was empty 2026-12-12,
+    only 'off'); once some are saved they show up here automatically. Until then it
+    falls back to a colour - warm amber 21:00-06:00, warm white by day.
+  triggers:
+  - trigger: state
+    entity_id: light.twinkly_star
+    from: 'off'
+    to: 'on'
+    for:
+      seconds: 3
+  - trigger: time_pattern
+    minutes: /15
+  - trigger: time
+    at:
+    - 06:00:00
+    - '21:00:00'
+  conditions:
+  - condition: state
+    entity_id: light.twinkly_star
+    state: 'on'
+  variables:
+    calm: '{{ now().hour >= 21 or now().hour < 6 }}'
+    current: '{{ state_attr(''light.twinkly_star'', ''effect'') }}'
+    pool: '{{ (state_attr(''light.twinkly_star'', ''effect_list'') or []) | reject(''eq'',
+      ''off'') | list }}'
+    choices: '{{ pool | reject(''eq'', current) | list or pool }}'
+  actions:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ choices | count > 0 }}'
+      sequence:
+      - action: light.turn_on
+        target:
+          entity_id: light.twinkly_star
+        data:
+          effect: '{{ choices | random }}'
+    default:
+    - action: light.turn_on
+      target:
+        entity_id: light.twinkly_star
+      data:
+        rgb_color: '{{ [255, 140, 40] if calm else [255, 220, 160] }}'
+  mode: single
+- id: '1794600000005'
+  alias: 'Christmas Star: Dim While Living Room TV On'
+  description: Added 2026-12-12. Holds light.twinkly_star at 10% while binary_sensor.living_room_tv_on
+    is on (less distracting), 100% otherwise. Applied 3 s after the TV state changes
+    and 5 s after the star turns on. The tree does the same inside 1794600000003.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.living_room_tv_on
+    for:
+      seconds: 3
+  - trigger: state
+    entity_id: light.twinkly_star
+    from: 'off'
+    to: 'on'
+    for:
+      seconds: 5
+  conditions:
+  - condition: state
+    entity_id: light.twinkly_star
+    state: 'on'
+  actions:
+  - action: light.turn_on
+    target:
+      entity_id: light.twinkly_star
+    data:
+      brightness_pct: '{{ 10 if is_state(''binary_sensor.living_room_tv_on'', ''on'') else 100 }}'
+  mode: restart
+- id: '1794600000006'
+  alias: 'Christmas Tree & Star: Off For The Night'
+  description: Added 2026-12-12. Turns light.christmas_tree and light.twinkly_star
+    off at 23:50, or as soon as Big Bedroom or Bedroom 2 goes into sleep mode (input_boolean.big_bedroom_asleep
+    / bedroom2_asleep, user 2026-12-12 - either one). 1794600000001 keeps them off
+    until 06:00 and until both bedrooms are out of sleep mode.
+  triggers:
+  - trigger: time
+    at: 23:50:00
+  - trigger: state
+    entity_id:
+    - input_boolean.big_bedroom_asleep
+    - input_boolean.bedroom2_asleep
+    to: 'on'
+  actions:
+  - action: light.turn_off
+    target:
+      entity_id:
+      - light.christmas_tree
+      - light.twinkly_star
   mode: single
