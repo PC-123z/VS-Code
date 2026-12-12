@@ -20360,7 +20360,8 @@
     star on the Kasa plug 2026-12-12) is switched with the tree; whenever the tree goes off the star follows. 2026-12-12 - neither turns on
     between 23:50 and 06:00 or while Big Bedroom / Bedroom 2 is in sleep mode (turned
     off by 1794600000006); they come back at 06:00 or when sleep mode ends if someone
-    is in. The star is turned on with an explicit colour because the Twinkly integration
+    is in. The star animation (matching the tree's effect) is driven by the twinkly-sync
+    container on the NUC, not by an automation. The star is turned on with an explicit colour because the Twinkly integration
     ignores a plain turn_on while the star has no stored effects (2026-12-12). On the
     Lights Watchdog ignore list since this automation handles its own off.
   triggers:
@@ -20938,79 +20939,6 @@
     target:
       entity_id: input_boolean.bathroom_volume_manual_override
   mode: single
-- id: '1794600000004'
-  alias: 'Christmas Star: Match Tree Colours Through the Day'
-  description: Added 2026-12-12, rewritten same day. The Twinkly star has no stored effects
-    to play, and the Govee tree does not report the colour it is actually showing, so
-    the star is coloured from the tree's current effect (light.christmas_tree effect)
-    with a palette per effect - candlelight amber, breathe purple/blue, twinkle gold,
-    stars icy blue, shiny/star gold, crossing red/green, sunset orange/pink, romantic
-    pink, energetic multi, rainbow walks the colour wheel. A new colour is picked from
-    the palette every 5 min, whenever the tree changes effect, when either light turns
-    on, and at 06:00 and 21:00, so it keeps changing day and night. No tree effect
-    (or white_light/none) = warm amber 21:00-06:00, warm white by day. Brightness is
-    left alone (1794600000005 handles the TV dimming).
-  triggers:
-  - trigger: state
-    entity_id: light.twinkly_star
-    from: 'off'
-    to: 'on'
-    for:
-      seconds: 3
-  - trigger: state
-    entity_id: light.christmas_tree
-    attribute: effect
-    for:
-      seconds: 3
-  - trigger: state
-    entity_id: light.christmas_tree
-    from: 'off'
-    to: 'on'
-    for:
-      seconds: 8
-  - trigger: time_pattern
-    minutes: /5
-  - trigger: time
-    at:
-    - 06:00:00
-    - '21:00:00'
-  conditions:
-  - condition: state
-    entity_id: light.twinkly_star
-    state: 'on'
-  variables:
-    night: '{{ now().hour >= 21 or now().hour < 6 }}'
-    eff: >-
-      {{ state_attr('light.christmas_tree', 'effect') if is_state('light.christmas_tree', 'on') else 'none' }}
-    wheel: >-
-      {{ [[255,0,0],[255,128,0],[255,220,0],[0,200,0],[0,200,255],[0,80,255],[160,0,255]] }}
-    palettes: >-
-      {{ {
-      'candlelight': [[255,147,41],[255,110,20],[255,170,60]],
-      'breathe': [[120,80,255],[60,120,255],[200,80,255]],
-      'twinkle': [[255,200,100],[255,230,170],[255,170,60]],
-      'stars': [[150,190,255],[200,220,255],[255,255,255]],
-      'shiny': [[255,190,40],[255,215,90]],
-      'shiny_b': [[255,190,40],[255,215,90]],
-      'star': [[255,200,60],[255,160,30]],
-      'crossing': [[255,30,30],[30,200,60]],
-      'sunset': [[255,80,20],[255,40,80],[255,140,40]],
-      'romantic': [[255,60,120],[255,100,160]],
-      'energetic': [[255,0,100],[0,200,255],[255,200,0]],
-      'movie': [[60,60,255],[140,40,255]]
-      } }}
-    rgb: >-
-      {% if eff == 'rainbow' %}{{ wheel[(now().hour * 12 + now().minute // 5) % 7] }}
-      {% elif eff in palettes %}{{ palettes[eff] | random }}
-      {% elif night %}{{ [255, 140, 40] }}
-      {% else %}{{ [255, 220, 160] }}{% endif %}
-  actions:
-  - action: light.turn_on
-    target:
-      entity_id: light.twinkly_star
-    data:
-      rgb_color: '{{ rgb }}'
-  mode: restart
 - id: '1794600000005'
   alias: 'Christmas Star: Dim While Living Room TV On'
   description: Added 2026-12-12. Holds light.twinkly_star at 10% while binary_sensor.living_room_tv_on
