@@ -20942,7 +20942,7 @@
 - id: '1794600000005'
   alias: 'Christmas Star: Dim While Living Room TV On'
   description: Added 2026-12-12. Holds light.twinkly_star at 7% while binary_sensor.living_room_tv_on
-    is on (less distracting), 35% otherwise (user 2026-12-12: calmer and dimmer, it was lighting up the room). Applied 3 s after the TV state changes
+    is on (less distracting), 35% otherwise (user 2026-12-12 - calmer and dimmer, it was lighting up the room). Applied 3 s after the TV state changes
     and 5 s after the star turns on. The tree does the same inside 1794600000003.
   triggers:
   - trigger: state
