@@ -20992,3 +20992,54 @@
       - light.christmas_tree
       - light.twinkly_star
   mode: single
+- id: '1794800000001'
+  alias: 'Office: Never Join a TV Stream'
+  description: Added 2026-12-13 at the user's request - the Office speaker must never
+    be in a group carrying TV sound (Living Room receiver, Kitchen Beam, Big Bedroom
+    Arc). Whenever the Office's Sonos or Music Assistant group changes, or a TV source
+    starts, and the Office is grouped with a speaker on the TV input (or inside the
+    Living Room receiver's group), it is unjoined straight away. Music-only groups
+    (Welcome Home, Good Morning) are untouched.
+  triggers:
+  - trigger: state
+    entity_id:
+    - media_player.office
+    - media_player.office_2
+    attribute: group_members
+  - trigger: state
+    entity_id:
+    - media_player.bedroom
+    - media_player.kitchen_beam
+    attribute: source
+  - trigger: state
+    entity_id:
+    - media_player.bedroom
+    - media_player.kitchen_beam
+    to: playing
+  - trigger: time_pattern
+    minutes: /2
+  conditions: []
+  actions:
+  - variables:
+      rx: '{{ states(''sensor.living_room_receiver_ma_player'') if states(''sensor.living_room_receiver_ma_player'').startswith(''media_player.'')
+        else ''media_player.living_room_av_receiver'' }}'
+      og: '{{ state_attr(''media_player.office'', ''group_members'') | default([],
+        true) | list }}'
+      tv_sonos: '{{ og | select(''in'', [''media_player.bedroom'', ''media_player.kitchen_beam'',
+        ''media_player.kitchen'']) | map(''string'') | select(''is_state_attr'', ''source'',
+        ''TV'') | list | length > 0 }}'
+      in_rx: '{{ ''media_player.office_2'' in (state_attr(rx, ''group_members'') |
+        default([], true)) }}'
+      kitchen_tv: '{{ ''media_player.kitchen_beam'' in og and state_attr(''media_player.kitchen_beam'',
+        ''source'') == ''TV'' }}'
+  - condition: template
+    value_template: '{{ in_rx or tv_sonos or kitchen_tv }}'
+  - alias: Unjoin the Music Assistant player and the native Sonos player
+    continue_on_error: true
+    action: media_player.unjoin
+    target:
+      entity_id:
+      - media_player.office_2
+      - media_player.office
+    data: {}
+  mode: single
