@@ -10484,7 +10484,7 @@
     - fri
     enabled: false
   - trigger: time
-    at: 08:10:00
+    at: 06:55:00
     weekday:
     - mon
     - tue
@@ -21043,14 +21043,16 @@
         else ''media_player.living_room_av_receiver'' }}'
       og: '{{ state_attr(''media_player.office'', ''group_members'') | default([],
         true) | list }}'
-      og_tv: '{{ og | select(''in'', [''media_player.bedroom'', ''media_player.kitchen_beam'']) | map(''string'')
-        | select(''is_state_attr'', ''source'', ''TV'') | list | length > 0 }}'
+      og_tv: '{{ og | select(''in'', [''media_player.bedroom'', ''media_player.kitchen_beam''])
+        | map(''string'') | select(''is_state_attr'', ''source'', ''TV'') | list |
+        length > 0 }}'
       in_rx: '{{ ''media_player.office_2'' in (state_attr(rx, ''group_members'') |
         default([], true)) }}'
       grouped: '{{ og | length > 1 or in_rx }}'
       automated: '{{ trigger.id == ''tv_start'' or (trigger.to_state is not none and
         trigger.to_state.context.parent_id is not none) }}'
-  - alias: Office is not in any group (or a person added it by hand) - nothing to do
+  - alias: Office is not in any group (or a person added it by hand) - nothing to
+      do
     condition: template
     value_template: '{{ grouped and automated and (trigger.id == ''tv_start'' or og_tv
       or in_rx) }}'
@@ -21088,8 +21090,8 @@
       is_state(''input_boolean.good_morning_active'', ''off'') }}'
   - alias: Office still grouped
     condition: template
-    value_template: '{{ (state_attr(''media_player.office'', ''group_members'') | default([],
-      true) | length > 1) or (state_attr(''media_player.office_2'', ''group_members'')
+    value_template: '{{ (state_attr(''media_player.office'', ''group_members'') |
+      default([], true) | length > 1) or (state_attr(''media_player.office_2'', ''group_members'')
       | default([], true) | length > 1) }}'
   - continue_on_error: true
     action: media_player.unjoin
