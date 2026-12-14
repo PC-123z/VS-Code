@@ -2814,7 +2814,7 @@ ma_play_or_join:
   sequence:
   - variables:
       p: '{{ player }}'
-      target: '{{ (others | default([], true) | reject("eq", player) | select("is_state", "playing") | list | first) if (others | default([], true) | reject("eq", player) | select("is_state", "playing") | list) else "" }}'
+      target: '{{ (others | default([], true) | reject("eq", player) | reject("is_state_attr", "source", "TV") | select("is_state", "playing") | list | first) if (others | default([], true) | reject("eq", player) | reject("is_state_attr", "source", "TV") | select("is_state", "playing") | list) else "" }}'
   - alias: Another room is playing - join it
     if:
     - condition: template

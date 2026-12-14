@@ -20994,30 +20994,48 @@
   mode: single
 - id: '1794800000001'
   alias: 'Office: Never Join a TV Stream'
-  description: Added 2026-12-13 at the user's request - the Office speaker must never
-    be in a group carrying TV sound (Living Room receiver, Kitchen Beam, Big Bedroom
-    Arc). Whenever the Office's Sonos or Music Assistant group changes, or a TV source
-    starts, and the Office is grouped with a speaker on the TV input (or inside the
-    Living Room receiver's group), it is unjoined straight away. Music-only groups
-    (Welcome Home, Good Morning) are untouched.
+  description: 'Rewritten 2026-12-13 at the user''s request - the Office speaker must
+    not carry TV sound (Living Room receiver, Kitchen Beam, Big Bedroom Arc) unless
+    someone adds it by hand. (1) Just before TV audio starts (Arc/Beam goes to the
+    TV input or starts playing it, living room receiver starts, a Sony TV turns on)
+    the Office is unjoined. (2) If an automation or script (a state change with a
+    parent context) joins the Office into a TV group, it is unjoined straight away.
+    A join made by hand (Sonos app, HA UI) has no parent context and is left alone.
+    Root cause 2026-12-13 21:21: the Bedroom 2 bedtime routine called script.ma_play_or_join
+    which joined the Office to the Big Bedroom Arc while it was playing TV; script
+    now skips TV-source rooms too.'
   triggers:
   - trigger: state
     entity_id:
     - media_player.office
     - media_player.office_2
     attribute: group_members
+    id: joined
   - trigger: state
     entity_id:
     - media_player.bedroom
     - media_player.kitchen_beam
     attribute: source
+    to: TV
+    id: tv_start
   - trigger: state
     entity_id:
     - media_player.bedroom
     - media_player.kitchen_beam
     to: playing
-  - trigger: time_pattern
-    minutes: /2
+    id: tv_start
+  - trigger: state
+    entity_id:
+    - media_player.living_room_av_receiver
+    - media_player.living_room_bravia_xbr_65a9g
+    - media_player.kitchen_tv
+    to:
+    - playing
+    - 'on'
+    id: tv_start
+  - trigger: state
+    entity_id: sensor.living_room_receiver_ma_player
+    id: tv_start
   conditions: []
   actions:
   - variables:
@@ -21025,15 +21043,17 @@
         else ''media_player.living_room_av_receiver'' }}'
       og: '{{ state_attr(''media_player.office'', ''group_members'') | default([],
         true) | list }}'
-      tv_sonos: '{{ og | select(''in'', [''media_player.bedroom'', ''media_player.kitchen_beam'',
-        ''media_player.kitchen'']) | map(''string'') | select(''is_state_attr'', ''source'',
-        ''TV'') | list | length > 0 }}'
+      og_tv: '{{ og | select(''in'', [''media_player.bedroom'', ''media_player.kitchen_beam'']) | map(''string'')
+        | select(''is_state_attr'', ''source'', ''TV'') | list | length > 0 }}'
       in_rx: '{{ ''media_player.office_2'' in (state_attr(rx, ''group_members'') |
         default([], true)) }}'
-      kitchen_tv: '{{ ''media_player.kitchen_beam'' in og and state_attr(''media_player.kitchen_beam'',
-        ''source'') == ''TV'' }}'
-  - condition: template
-    value_template: '{{ in_rx or tv_sonos or kitchen_tv }}'
+      grouped: '{{ og | length > 1 or in_rx }}'
+      automated: '{{ trigger.id == ''tv_start'' or (trigger.to_state is not none and
+        trigger.to_state.context.parent_id is not none) }}'
+  - alias: Office is not in any group (or a person added it by hand) - nothing to do
+    condition: template
+    value_template: '{{ grouped and automated and (trigger.id == ''tv_start'' or og_tv
+      or in_rx) }}'
   - alias: Unjoin the Music Assistant player and the native Sonos player
     continue_on_error: true
     action: media_player.unjoin
@@ -21042,4 +21062,40 @@
       - media_player.office_2
       - media_player.office
     data: {}
-  mode: single
+  mode: queued
+  max: 5
+- id: '1794800000002'
+  alias: 'Office: Unjoin When Welcome Home or Good Morning Ends'
+  description: Added 2026-12-13 at the user's request - when a Welcome Home or Good
+    Morning session finishes, the Office speaker is unjoined from whatever group it
+    is still in, so it cannot be left behind in a group that later turns into a TV
+    stream.
+  triggers:
+  - trigger: state
+    entity_id:
+    - input_boolean.welcome_home_active
+    - input_boolean.good_morning_active
+    from: 'on'
+    to: 'off'
+  conditions: []
+  actions:
+  - alias: Let the session's own stop/unjoin run first
+    delay:
+      seconds: 20
+  - alias: Only if a live Welcome Home or Good Morning session is not still running
+    condition: template
+    value_template: '{{ is_state(''input_boolean.welcome_home_active'', ''off'') and
+      is_state(''input_boolean.good_morning_active'', ''off'') }}'
+  - alias: Office still grouped
+    condition: template
+    value_template: '{{ (state_attr(''media_player.office'', ''group_members'') | default([],
+      true) | length > 1) or (state_attr(''media_player.office_2'', ''group_members'')
+      | default([], true) | length > 1) }}'
+  - continue_on_error: true
+    action: media_player.unjoin
+    target:
+      entity_id:
+      - media_player.office_2
+      - media_player.office
+    data: {}
+  mode: restart
