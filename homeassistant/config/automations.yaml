@@ -10484,7 +10484,7 @@
     - fri
     enabled: false
   - trigger: time
-    at: 08:10:00
+    at: 08:08:00
     weekday:
     - mon
     - tue
