@@ -2868,7 +2868,7 @@ ma_play_or_join:
       repeat: all
 wake_up_escalation:
   alias: Wake Up - Staged Escalation Until Someone Is Up
-  description: Added 2026-12-18 for the Big Bedroom wake-up routines (Good Morning and Nap Wake Up). Started in the background at routine start. After first_delay_min minutes with nobody confirmed up (input_boolean.wake_up_confirmed, set by automation 1794800000001) it raises the music volume in 0.05 steps every 4 minutes (0.25 up to 0.45), speaks an insistent announcement each time, and from the second stage sends a time-sensitive iPhone push. It also keeps the bedroom lights on. It exits the moment someone is confirmed up or the routine ends, and puts the volume back to its starting level.
+  description: Added 2026-12-18 for the Big Bedroom wake-up routines (Good Morning and Nap Wake Up). Started in the background at routine start. After first_delay_min minutes with nobody confirmed up (input_boolean.wake_up_confirmed, set by automation 1794900000001) it raises the music volume in 0.05 steps every 4 minutes (0.25 up to 0.45), speaks an insistent announcement each time, and from the second stage sends a time-sensitive iPhone push. It also keeps the bedroom lights on. It exits the moment someone is confirmed up or the routine ends, and puts the volume back to its starting level.
   mode: single
   fields:
     first_delay_min:

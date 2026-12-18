@@ -135,7 +135,7 @@ input_boolean:
     name: "Wake Up Confirmed (someone is up)"
     icon: mdi:account-check
     initial: off
-portable_joined_bathroom:
+  portable_joined_bathroom:
     name: "Roam Joined Bathroom Stream"
     icon: mdi:speaker-wireless
     initial: off
