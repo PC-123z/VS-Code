@@ -2866,3 +2866,137 @@ ma_play_or_join:
       entity_id: '{{ p }}'
     data:
       repeat: all
+wake_up_escalation:
+  alias: Wake Up - Staged Escalation Until Someone Is Up
+  description: Added 2026-12-18 for the Big Bedroom wake-up routines (Good Morning and Nap Wake Up). Started in the background at routine start. After first_delay_min minutes with nobody confirmed up (input_boolean.wake_up_confirmed, set by automation 1794800000001) it raises the music volume in 0.05 steps every 4 minutes (0.25 up to 0.45), speaks an insistent announcement each time, and from the second stage sends a time-sensitive iPhone push. It also keeps the bedroom lights on. It exits the moment someone is confirmed up or the routine ends, and puts the volume back to its starting level.
+  mode: single
+  fields:
+    first_delay_min:
+      description: Minutes to wait before the first escalation stage
+      default: 8
+  sequence:
+  - variables:
+      base_vol: '{{ states(''input_number.wake_up_volume'') | float(0.15) }}'
+      first_wait: '{{ first_delay_min | default(8) | int(8) }}'
+  - parallel:
+    - sequence:
+      - alias: Hold the bedroom lights on while nobody is confirmed up - the presence automations turn them off when the radar loses a sleeper
+        delay:
+          minutes: 4
+      - repeat:
+          while:
+          - condition: state
+            entity_id: input_boolean.good_morning_active
+            state: 'on'
+          - condition: state
+            entity_id: input_boolean.wake_up_confirmed
+            state: 'off'
+          sequence:
+          - if:
+            - condition: state
+              entity_id: light.bedroom_ceiling
+              state: 'off'
+            then:
+            - continue_on_error: true
+              action: light.turn_on
+              target:
+                entity_id: light.bedroom_ceiling
+              data:
+                brightness_pct: 70
+                color_temp_kelvin: 2700
+                transition: 5
+          - if:
+            - condition: state
+              entity_id: light.bedroom_lamps
+              state: 'off'
+            then:
+            - continue_on_error: true
+              action: light.turn_on
+              target:
+                entity_id: light.bedroom_lamps
+              data:
+                brightness_pct: 94
+                color_temp_kelvin: 2700
+                transition: 5
+          - delay:
+              seconds: 30
+    - sequence:
+      - alias: Grace period - give the normal routine a chance to get someone up
+        wait_template: '{{ is_state(''input_boolean.wake_up_confirmed'', ''on'') or is_state(''input_boolean.good_morning_active'', ''off'') }}'
+        timeout:
+          minutes: '{{ first_wait }}'
+        continue_on_timeout: true
+      - alias: Six stages, 4 minutes apart
+        repeat:
+          count: 6
+          sequence:
+          - if:
+            - condition: state
+              entity_id: input_boolean.good_morning_active
+              state: 'on'
+            - condition: state
+              entity_id: input_boolean.wake_up_confirmed
+              state: 'off'
+            then:
+            - alias: Raise the held volume (0.25, 0.30 ... capped at 0.45)
+              action: input_number.set_value
+              target:
+                entity_id: input_number.wake_up_volume
+              data:
+                value: '{{ [0.20 + repeat.index * 0.05, 0.45] | min | round(2) }}'
+            - continue_on_error: true
+              action: media_player.volume_set
+              target:
+                entity_id: media_player.bedroom
+              data:
+                volume_level: '{{ [0.20 + repeat.index * 0.05, 0.45] | min | round(2) }}'
+            - alias: Never talk over the routine's own greeting
+              wait_template: '{{ is_state(''input_boolean.good_morning_announcement_pending'', ''off'') }}'
+              timeout:
+                seconds: 60
+              continue_on_timeout: true
+            - continue_on_error: true
+              action: tts.speak
+              target:
+                entity_id: tts.piper
+              data:
+                cache: false
+                media_player_entity_id: media_player.bedroom_2
+                message: "{% if repeat.index == 1 %}Good morning. It is {{ now().strftime('%-I:%M %p') }}. It is time to get up.{% else %}It is now {{ now().strftime('%-I:%M %p') }}. You still have not gotten up. Please get up now.{% endif %}"
+            - if:
+              - condition: template
+                value_template: '{{ repeat.index >= 2 }}'
+              then:
+              - continue_on_error: true
+                action: notify.mobile_app_pc_iphone
+                data:
+                  title: Time to get up
+                  message: It is {{ now().strftime('%-I:%M %p') }} and nobody has been seen up since the wake-up routine started.
+                  data:
+                    push:
+                      interruption-level: time-sensitive
+            - alias: Next stage in 4 minutes unless someone is confirmed up
+              wait_template: '{{ is_state(''input_boolean.wake_up_confirmed'', ''on'') or is_state(''input_boolean.good_morning_active'', ''off'') }}'
+              timeout:
+                minutes: 4
+              continue_on_timeout: true
+      - alias: Someone is up - put the wake-up volume back to where the routine holds it
+        if:
+        - condition: state
+          entity_id: input_boolean.wake_up_confirmed
+          state: 'on'
+        - condition: state
+          entity_id: input_boolean.good_morning_active
+          state: 'on'
+        then:
+        - action: input_number.set_value
+          target:
+            entity_id: input_number.wake_up_volume
+          data:
+            value: '{{ base_vol }}'
+        - continue_on_error: true
+          action: media_player.volume_set
+          target:
+            entity_id: media_player.bedroom
+          data:
+            volume_level: '{{ base_vol }}'
