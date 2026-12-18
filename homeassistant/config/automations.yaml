@@ -72,9 +72,9 @@
     grace. 60-minute hard cap from routine start.'
   triggers:
   - trigger: time
-    at: '19:30:00'
+    at: '19:45:00'
     weekday:
-    - thu
+    - fri
     enabled: true
   - trigger: time
     at: '19:05:00'
@@ -108,7 +108,10 @@
     action: input_boolean.turn_off
     target:
       entity_id: input_boolean.big_bedroom_asleep
-  - alias: Reset wake-up confirmation and escalation volume (2026-12-18). script.wake_up_escalation raises the volume in stages until someone is confirmed up (bathroom / hallway / kitchen motion or a Hue dimmer press - never the bedroom radar, which still reads a sleeper as empty)
+  - alias: Reset wake-up confirmation and escalation volume (2026-12-18). script.wake_up_escalation
+      raises the volume in stages until someone is confirmed up (bathroom / hallway
+      / kitchen motion or a Hue dimmer press - never the bedroom radar, which still
+      reads a sleeper as empty)
     action: input_boolean.turn_off
     target:
       entity_id: input_boolean.wake_up_confirmed
@@ -296,8 +299,10 @@
               data:
                 volume_level: '{{ [0.1 + (repeat.index * 0.025), 0.20] | min | round(3)
                   }}'
-        - alias: Wait for someone to be confirmed up (bathroom / hallway / kitchen motion or a Hue dimmer press - the bedroom radar no longer counts) (2026-12-18)
-          wait_template: '{{ is_state(''input_boolean.wake_up_confirmed'', ''on'') }}'
+        - alias: Wait for someone to be confirmed up (bathroom / hallway / kitchen
+            motion or a Hue dimmer press - the bedroom radar no longer counts) (2026-12-18)
+          wait_template: '{{ is_state(''input_boolean.wake_up_confirmed'', ''on'')
+            }}'
           timeout:
             minutes: 2
           continue_on_timeout: true
@@ -306,8 +311,11 @@
             condition: template
             value_template: '{{ wait.completed == false }}'
           then:
-          - alias: Escalation (staged volume, insistent announcements, iPhone push, lights held) is run by script.wake_up_escalation, started at routine start (2026-12-18). Wait here for someone to be confirmed up.
-            wait_template: '{{ is_state(''input_boolean.wake_up_confirmed'', ''on'') }}'
+          - alias: Escalation (staged volume, insistent announcements, iPhone push,
+              lights held) is run by script.wake_up_escalation, started at routine
+              start (2026-12-18). Wait here for someone to be confirmed up.
+            wait_template: '{{ is_state(''input_boolean.wake_up_confirmed'', ''on'')
+              }}'
             timeout:
               minutes: 30
             continue_on_timeout: true
@@ -320,7 +328,8 @@
               action: notify.mobile_app_pc_iphone
               data:
                 title: Nap wake-up - nobody confirmed up
-                message: The nap wake-up ran its full escalation and nobody was seen up. The music has been stopped.
+                message: The nap wake-up ran its full escalation and nobody was seen
+                  up. The music has been stopped.
             - continue_on_error: true
               action: media_player.media_stop
               target:
@@ -357,7 +366,9 @@
               state: 'on'
             sequence:
             - if:
-              - alias: Room occupied OR nobody confirmed up yet (2026-12-18) - an unconfirmed sleeper must never count as 'room clear', the radar cannot see someone lying still
+              - alias: Room occupied OR nobody confirmed up yet (2026-12-18) - an
+                  unconfirmed sleeper must never count as 'room clear', the radar
+                  cannot see someone lying still
                 condition: or
                 conditions:
                 - condition: state
@@ -371,7 +382,8 @@
                 target:
                   entity_id: media_player.bedroom_2
                 data:
-                  volume_level: '{{ states(''input_number.wake_up_volume'') | float(0.15) }}'
+                  volume_level: '{{ states(''input_number.wake_up_volume'') | float(0.15)
+                    }}'
               - delay:
                   seconds: 30
               else:
@@ -391,7 +403,8 @@
                   target:
                     entity_id: media_player.bedroom_2
                   data:
-                    volume_level: '{{ states(''input_number.wake_up_volume'') | float(0.15) }}'
+                    volume_level: '{{ states(''input_number.wake_up_volume'') | float(0.15)
+                      }}'
                 else:
                 - alias: Ramp volume down over 2 minutes
                   repeat:
@@ -417,7 +430,8 @@
                     entity_id: input_boolean.good_morning_active
                 - stop: Room cleared for 30 minutes - routine complete
     - sequence:
-      - alias: Start the wake-up escalation (2026-12-18) - runs in the background and exits by itself once someone is confirmed up or the routine ends
+      - alias: Start the wake-up escalation (2026-12-18) - runs in the background
+          and exits by itself once someone is confirmed up or the routine ends
         action: script.turn_on
         target:
           entity_id: script.wake_up_escalation
@@ -10521,7 +10535,10 @@
     action: input_boolean.turn_off
     target:
       entity_id: input_boolean.big_bedroom_asleep
-  - alias: Reset wake-up confirmation and escalation volume (2026-12-18). script.wake_up_escalation raises the volume in stages until someone is confirmed up (bathroom / hallway / kitchen motion or a Hue dimmer press - never the bedroom radar, which still reads a sleeper as empty)
+  - alias: Reset wake-up confirmation and escalation volume (2026-12-18). script.wake_up_escalation
+      raises the volume in stages until someone is confirmed up (bathroom / hallway
+      / kitchen motion or a Hue dimmer press - never the bedroom radar, which still
+      reads a sleeper as empty)
     action: input_boolean.turn_off
     target:
       entity_id: input_boolean.wake_up_confirmed
@@ -10847,7 +10864,9 @@
               state: 'on'
             sequence:
             - if:
-              - alias: Room occupied OR nobody confirmed up yet (2026-12-18) - an unconfirmed sleeper must never count as 'room clear', the radar cannot see someone lying still
+              - alias: Room occupied OR nobody confirmed up yet (2026-12-18) - an
+                  unconfirmed sleeper must never count as 'room clear', the radar
+                  cannot see someone lying still
                 condition: or
                 conditions:
                 - condition: state
@@ -10904,7 +10923,8 @@
                 target:
                   entity_id: media_player.bedroom
                 data:
-                  volume_level: '{{ states(''input_number.wake_up_volume'') | float(0.15) }}'
+                  volume_level: '{{ states(''input_number.wake_up_volume'') | float(0.15)
+                    }}'
               - delay:
                   seconds: 30
               else:
@@ -10929,7 +10949,8 @@
                   target:
                     entity_id: media_player.bedroom
                   data:
-                    volume_level: '{{ states(''input_number.wake_up_volume'') | float(0.15) }}'
+                    volume_level: '{{ states(''input_number.wake_up_volume'') | float(0.15)
+                      }}'
                 else:
                 - alias: Ramp volume down over 2 minutes
                   repeat:
@@ -11164,7 +11185,8 @@
             brightness_pct: 80
             transition: 5
     - sequence:
-      - alias: Start the wake-up escalation (2026-12-18) - runs in the background and exits by itself once someone is confirmed up or the routine ends
+      - alias: Start the wake-up escalation (2026-12-18) - runs in the background
+          and exits by itself once someone is confirmed up or the routine ends
         action: script.turn_on
         target:
           entity_id: script.wake_up_escalation
@@ -21110,7 +21132,12 @@
   mode: restart
 - id: '1794900000001'
   alias: 'Wake Up: Confirm Someone Is Up'
-  description: Added 2026-12-18. While a Big Bedroom wake-up routine (Good Morning or Nap Wake Up) is running, bathroom / hallway / kitchen motion or a Big Bedroom Hue dimmer press confirms someone is actually up and sets input_boolean.wake_up_confirmed. The bedroom radar is deliberately NOT a source - it reads a sleeper as an empty room. Until confirmed, script.wake_up_escalation raises the volume in stages and the routines refuse to end on 'room clear'.
+  description: Added 2026-12-18. While a Big Bedroom wake-up routine (Good Morning
+    or Nap Wake Up) is running, bathroom / hallway / kitchen motion or a Big Bedroom
+    Hue dimmer press confirms someone is actually up and sets input_boolean.wake_up_confirmed.
+    The bedroom radar is deliberately NOT a source - it reads a sleeper as an empty
+    room. Until confirmed, script.wake_up_escalation raises the volume in stages and
+    the routines refuse to end on 'room clear'.
   triggers:
   - trigger: state
     entity_id:
