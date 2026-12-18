@@ -72,6 +72,16 @@ timer:
     duration: "00:45:00"
 
 input_number:
+  # Big Bedroom wake-up routines (Good Morning + Nap Wake Up): the volume their music loop holds.
+  # script.wake_up_escalation raises it in stages while nobody is confirmed up (2026-12-18).
+  wake_up_volume:
+    name: "Wake Up Music Volume"
+    min: 0.05
+    max: 0.6
+    step: 0.01
+    initial: 0.15
+    mode: box
+    icon: mdi:volume-high
   # Roam volume above the Bathroom when it joins the bathroom stream (2026-12-07, +15 trial
   # so it can be heard over the shower). Used by automation 1794700000001/2.
   portable_volume_offset:
@@ -121,7 +131,11 @@ switch:
     host: "192.168.70.203"
 
 input_boolean:
-  portable_joined_bathroom:
+  wake_up_confirmed:
+    name: "Wake Up Confirmed (someone is up)"
+    icon: mdi:account-check
+    initial: off
+portable_joined_bathroom:
     name: "Roam Joined Bathroom Stream"
     icon: mdi:speaker-wireless
     initial: off
