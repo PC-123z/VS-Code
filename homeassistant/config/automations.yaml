@@ -77,10 +77,10 @@
     weekday:
     - thu
   - trigger: time
-    at: '20:09:00'
+    at: '18:30:00'
     enabled: false
     weekday:
-    - fri
+    - sat
   conditions: []
   actions:
   - alias: Mark routine as active
@@ -4187,17 +4187,20 @@
             entity_id: fan.bedroom_purifier
           data:
             percentage: 50
-      - alias: Ensure fan.air_circulator is at least 25% when under 65F outside, else 50% - never lowers
+      - alias: Ensure fan.air_circulator is at least 25% when under 65F outside, else
+          50% - never lowers
         if:
         - condition: template
           value_template: '{{ not is_state(''fan.air_circulator'',''on'') or (state_attr(''fan.air_circulator'',''percentage'')
-            | int(0)) < (25 if (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 else 50) }}'
+            | int(0)) < (25 if (state_attr(''weather.forecast_home'',''temperature'')
+            | float(70)) < 65 else 50) }}'
         then:
         - action: fan.turn_on
           target:
             entity_id: fan.air_circulator
           data:
-            percentage: '{{ (25 if (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 else 50) }}'
+            percentage: '{{ (25 if (state_attr(''weather.forecast_home'',''temperature'')
+              | float(70)) < 65 else 50) }}'
     - sequence:
       - alias: Fade all bathroom lights off over 10 seconds
         continue_on_error: true
@@ -4525,17 +4528,20 @@
             entity_id: fan.bedroom_purifier
           data:
             percentage: 50
-      - alias: Ensure fan.air_circulator is at least 25% when under 65F outside, else 50% - never lowers
+      - alias: Ensure fan.air_circulator is at least 25% when under 65F outside, else
+          50% - never lowers
         if:
         - condition: template
           value_template: '{{ not is_state(''fan.air_circulator'',''on'') or (state_attr(''fan.air_circulator'',''percentage'')
-            | int(0)) < (25 if (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 else 50) }}'
+            | int(0)) < (25 if (state_attr(''weather.forecast_home'',''temperature'')
+            | float(70)) < 65 else 50) }}'
         then:
         - action: fan.turn_on
           target:
             entity_id: fan.air_circulator
           data:
-            percentage: '{{ (25 if (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 else 50) }}'
+            percentage: '{{ (25 if (state_attr(''weather.forecast_home'',''temperature'')
+              | float(70)) < 65 else 50) }}'
     - sequence:
       - alias: Fade all bathroom lights off over 10 seconds
         continue_on_error: true
@@ -5117,18 +5123,20 @@
         entity_id: fan.bedroom_purifier
       data:
         percentage: 50
-  - alias: Ensure fan.air_circulator is at least 25% when under 65F outside, else 50% - never lowers a fan that is
-      already higher
+  - alias: Ensure fan.air_circulator is at least 25% when under 65F outside, else
+      50% - never lowers a fan that is already higher
     if:
     - condition: template
       value_template: '{{ not is_state(''fan.air_circulator'',''on'') or (state_attr(''fan.air_circulator'',''percentage'')
-        | int(0)) < (25 if (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 else 50) }}'
+        | int(0)) < (25 if (state_attr(''weather.forecast_home'',''temperature'')
+        | float(70)) < 65 else 50) }}'
     then:
     - action: fan.turn_on
       target:
         entity_id: fan.air_circulator
       data:
-        percentage: '{{ (25 if (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 else 50) }}'
+        percentage: '{{ (25 if (state_attr(''weather.forecast_home'',''temperature'')
+          | float(70)) < 65 else 50) }}'
   - alias: Fade bedroom bulbs off over 5 seconds - ALWAYS sent, never skipped because
       HA shows them off (2026-11-19 - the bridge briefly reported off while the bulbs
       were really at 2%, so a second Goodnight press skipped the off and they stayed
@@ -7464,7 +7472,8 @@
       target:
         entity_id: fan.air_circulator
       data:
-        percentage: '{{ (25 if (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 else 50) }}'
+        percentage: '{{ (25 if (state_attr(''weather.forecast_home'',''temperature'')
+          | float(70)) < 65 else 50) }}'
     - alias: Bedroom purifier on at 50%
       action: fan.turn_on
       target:
