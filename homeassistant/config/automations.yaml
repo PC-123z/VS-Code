@@ -77,10 +77,10 @@
     - fri
     enabled: true
   - trigger: time
-    at: '19:05:00'
+    at: '20:05:00'
     enabled: true
     weekday:
-    - sat
+    - fri
   conditions: []
   actions:
   - alias: Mark routine as active
