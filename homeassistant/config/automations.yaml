@@ -78,7 +78,7 @@
     - thu
   - trigger: time
     at: '18:30:00'
-    enabled: false
+    enabled: true
     weekday:
     - sat
   conditions: []
