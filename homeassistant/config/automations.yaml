@@ -73,12 +73,12 @@
   triggers:
   - trigger: time
     at: '19:45:00'
+    enabled: false
     weekday:
-    - fri
-    enabled: true
+    - thu
   - trigger: time
     at: '20:09:00'
-    enabled: true
+    enabled: false
     weekday:
     - fri
   conditions: []
