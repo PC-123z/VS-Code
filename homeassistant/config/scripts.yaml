@@ -2962,7 +2962,7 @@ wake_up_escalation:
               data:
                 cache: false
                 media_player_entity_id: media_player.bedroom_2
-                message: "{% if repeat.index == 1 %}Good morning. It is {{ now().strftime('%-I:%M %p') }}. It is time to get up.{% else %}It is now {{ now().strftime('%-I:%M %p') }}. You still have not gotten up. Please get up now.{% endif %}"
+                message: "{% if repeat.index == 1 %}Good {{ 'morning' if now().hour < 12 else 'afternoon' if now().hour < 17 else 'evening' }}. It is {{ now().strftime('%-I:%M %p') }}. It is time to get up.{% else %}It is now {{ now().strftime('%-I:%M %p') }}. You still have not gotten up. Please get up now.{% endif %}"
             - if:
               - condition: template
                 value_template: '{{ repeat.index >= 2 }}'
