@@ -10500,7 +10500,7 @@
     - fri
     enabled: true
   - trigger: time
-    at: 09:30:00
+    at: '10:00:00'
     weekday:
     - sun
     - sat
