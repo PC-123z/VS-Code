@@ -6029,6 +6029,15 @@
     - wed
     - thu
     - fri
+    enabled: false
+  - trigger: time
+    at: 08:15:00
+    weekday:
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
   - trigger: time
     at: 09:30:00
     weekday:
