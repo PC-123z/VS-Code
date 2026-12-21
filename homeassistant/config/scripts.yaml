@@ -2993,10 +2993,10 @@ wake_up_escalation:
           target:
             entity_id: input_number.wake_up_volume
           data:
-            value: '{{ base_vol }}'
+            value: '{{ [base_vol | float, states(''input_number.wake_up_volume'') | float(0.15)] | min }}'
         - continue_on_error: true
           action: media_player.volume_set
           target:
             entity_id: media_player.bedroom
           data:
-            volume_level: '{{ base_vol }}'
+            volume_level: '{{ states(''input_number.wake_up_volume'') | float(0.15) }}'

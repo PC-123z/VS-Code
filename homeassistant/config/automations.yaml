@@ -21177,3 +21177,35 @@
     target:
       entity_id: input_boolean.wake_up_confirmed
   mode: single
+- id: '1794900000002'
+  alias: 'Wake Up: Volume Turned Down Means Up'
+  description: While a Big Bedroom wake-up routine is running, turning the bedroom
+    speaker below the level the routine is holding confirms someone is up (stops
+    script.wake_up_escalation) and makes the routine hold the new, lower level. Ignores
+    the first 60 s, when the routine itself sets the starting volume.
+  triggers:
+  - trigger: state
+    entity_id: media_player.bedroom
+    attribute: volume_level
+  conditions:
+  - condition: state
+    entity_id: input_boolean.good_morning_active
+    state: 'on'
+  - condition: template
+    value_template: >-
+      {% set old = trigger.from_state.attributes.get('volume_level') %}
+      {% set new = trigger.to_state.attributes.get('volume_level') %}
+      {% set started = state_attr('script.wake_up_escalation', 'last_triggered') %}
+      {{ old is not none and new is not none and new < old
+         and new < (states('input_number.wake_up_volume') | float(0.15)) - 0.005
+         and started is not none and (now() - started).total_seconds() > 60 }}
+  actions:
+  - action: input_number.set_value
+    target:
+      entity_id: input_number.wake_up_volume
+    data:
+      value: '{{ [trigger.to_state.attributes.volume_level | float, 0.05] | max | round(2) }}'
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.wake_up_confirmed
+  mode: restart
