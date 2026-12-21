@@ -2531,6 +2531,12 @@ gm_spotify_start:
           entity_id: '{{ room_b }}'
       - delay:
           seconds: 2
+    - alias: Clear the leader record first - re-writing the same room does not update last_changed, which made a fresh leader look stale (2026-12-21)
+      action: input_text.set_value
+      target:
+        entity_id: input_text.gm_stream_leader
+      data:
+        value: ''
     - action: input_text.set_value
       target:
         entity_id: input_text.gm_stream_leader
