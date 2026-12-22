@@ -298,3 +298,12 @@ lpr:
 classification:
   bird:
     enabled: false
+  custom:
+    carrier:
+      enabled: true
+      name: carrier
+      threshold: 0.8
+      object_config:
+        objects:
+          - car
+        classification_type: sub_label
