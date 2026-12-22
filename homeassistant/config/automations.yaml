@@ -21313,7 +21313,7 @@
     event: start
     id: keep_on
   - trigger: time
-    at: 06:00:00
+    at: '10:00:00'
     id: keep_on
   conditions:
   - condition: or
