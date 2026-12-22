@@ -21392,3 +21392,123 @@
       entity_id: switch.bedroom2_office_heater
   mode: single
   max_exceeded: silent
+
+- id: delivery_truck_amazon
+  alias: "Delivery truck: Amazon"
+  mode: single
+  triggers:
+  - trigger: mqtt
+    topic: frigate/events
+  conditions:
+  - condition: template
+    value_template: >-
+      {% set a = trigger.payload_json.after %}
+      {% set s = a.sub_label %}
+      {% set name = s[0] if s is not none and s is not string else s %}
+      {{ a.camera == 'driveway' and a.label == 'car' and name == 'amazon'
+         and not a.false_positive
+         and (a.stationary or (a.end_time or a.frame_time) - a.start_time >= 10) }}
+  - condition: template
+    value_template: >-
+      {% set last = this.attributes.get('last_triggered') %}
+      {{ last is none or (now() - as_datetime(last)).total_seconds() > 900 }}
+  actions:
+  - action: notify.mobile_app_pc_iphone
+    data:
+      title: "Amazon is here"
+      message: "Amazon truck stopped out front."
+      data:
+        image: /api/frigate/notifications/{{ trigger.payload_json.after.id }}/thumbnail.jpg
+        tag: delivery-amazon
+        push:
+          interruption-level: time-sensitive
+
+- id: delivery_truck_ups
+  alias: "Delivery truck: UPS"
+  mode: single
+  triggers:
+  - trigger: mqtt
+    topic: frigate/events
+  conditions:
+  - condition: template
+    value_template: >-
+      {% set a = trigger.payload_json.after %}
+      {% set s = a.sub_label %}
+      {% set name = s[0] if s is not none and s is not string else s %}
+      {{ a.camera == 'driveway' and a.label == 'car' and name == 'ups'
+         and not a.false_positive
+         and (a.stationary or (a.end_time or a.frame_time) - a.start_time >= 10) }}
+  - condition: template
+    value_template: >-
+      {% set last = this.attributes.get('last_triggered') %}
+      {{ last is none or (now() - as_datetime(last)).total_seconds() > 900 }}
+  actions:
+  - action: notify.mobile_app_pc_iphone
+    data:
+      title: "UPS is here"
+      message: "UPS truck stopped out front."
+      data:
+        image: /api/frigate/notifications/{{ trigger.payload_json.after.id }}/thumbnail.jpg
+        tag: delivery-ups
+        push:
+          interruption-level: time-sensitive
+
+- id: delivery_truck_fedex
+  alias: "Delivery truck: FedEx"
+  mode: single
+  triggers:
+  - trigger: mqtt
+    topic: frigate/events
+  conditions:
+  - condition: template
+    value_template: >-
+      {% set a = trigger.payload_json.after %}
+      {% set s = a.sub_label %}
+      {% set name = s[0] if s is not none and s is not string else s %}
+      {{ a.camera == 'driveway' and a.label == 'car' and name == 'fedex'
+         and not a.false_positive
+         and (a.stationary or (a.end_time or a.frame_time) - a.start_time >= 10) }}
+  - condition: template
+    value_template: >-
+      {% set last = this.attributes.get('last_triggered') %}
+      {{ last is none or (now() - as_datetime(last)).total_seconds() > 900 }}
+  actions:
+  - action: notify.mobile_app_pc_iphone
+    data:
+      title: "FedEx is here"
+      message: "FedEx truck stopped out front."
+      data:
+        image: /api/frigate/notifications/{{ trigger.payload_json.after.id }}/thumbnail.jpg
+        tag: delivery-fedex
+        push:
+          interruption-level: time-sensitive
+
+- id: delivery_truck_usps
+  alias: "Delivery truck: USPS"
+  mode: single
+  triggers:
+  - trigger: mqtt
+    topic: frigate/events
+  conditions:
+  - condition: template
+    value_template: >-
+      {% set a = trigger.payload_json.after %}
+      {% set s = a.sub_label %}
+      {% set name = s[0] if s is not none and s is not string else s %}
+      {{ a.camera == 'driveway' and a.label == 'car' and name == 'usps'
+         and not a.false_positive
+         and (a.stationary or (a.end_time or a.frame_time) - a.start_time >= 10) }}
+  - condition: template
+    value_template: >-
+      {% set last = this.attributes.get('last_triggered') %}
+      {{ last is none or (now() - as_datetime(last)).total_seconds() > 900 }}
+  actions:
+  - action: notify.mobile_app_pc_iphone
+    data:
+      title: "USPS is here"
+      message: "USPS truck stopped out front."
+      data:
+        image: /api/frigate/notifications/{{ trigger.payload_json.after.id }}/thumbnail.jpg
+        tag: delivery-usps
+        push:
+          interruption-level: time-sensitive
