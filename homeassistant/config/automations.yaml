@@ -21293,6 +21293,9 @@
   description: Keeps the Bedroom 2 heater plug on. While heating (over 100W), power-cycles
     it for 5 seconds after 2 hours of continuous heating, or when Bedroom 2 has had no
     presence for 45 minutes (at most once per 45 minutes).
+    Neither applies while bedroom2_occupied is on (someone sleeping); instead it is
+    power-cycled once when the Bedroom 2 Good Morning routine runs (weekends - when
+    bedroom2_occupied is cleared).
   triggers:
   - trigger: numeric_state
     entity_id: sensor.bedroom2_office_heater_current_consumption
@@ -21315,13 +21318,46 @@
   - trigger: time
     at: '10:00:00'
     id: keep_on
+  - trigger: state
+    entity_id: automation.bedroom_2_good_morning_routine
+    attribute: last_triggered
+    id: morning
+  - trigger: state
+    entity_id: input_boolean.bedroom2_occupied
+    from: 'on'
+    to: 'off'
+    id: weekend_wake
   conditions:
+  - alias: While someone is sleeping, no 2-hour or empty-room cycling
+    condition: or
+    conditions:
+    - condition: trigger
+      id:
+      - keep_on
+      - morning
+      - weekend_wake
+    - condition: state
+      entity_id: input_boolean.bedroom2_occupied
+      state: 'off'
+  - alias: Morning cycle only if heating, and only for a real run of the routine
+    condition: template
+    value_template: >-
+      {% if trigger.id in ['morning', 'weekend_wake'] %}
+        {{ states('sensor.bedroom2_office_heater_current_consumption') | float(0) > 100
+           and ((trigger.id == 'weekend_wake' and now().weekday() >= 5)
+             or (trigger.id == 'morning' and trigger.to_state.attributes.last_triggered is not none
+                 and now() - trigger.to_state.attributes.last_triggered < timedelta(minutes=1))) }}
+      {% else %}
+        true
+      {% endif %}
   - condition: or
     conditions:
     - condition: trigger
       id:
       - max_runtime
       - keep_on
+      - morning
+      - weekend_wake
     - condition: template
       value_template: >-
         {% set p = states.binary_sensor.bedroom_2_presence_confirmed %}
@@ -21343,6 +21379,8 @@
       id:
       - max_runtime
       - empty_room
+      - morning
+      - weekend_wake
     then:
     - action: switch.turn_off
       target:
