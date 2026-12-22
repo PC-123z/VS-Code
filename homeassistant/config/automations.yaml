@@ -21288,3 +21288,69 @@
     data:
       volume_level: '{{ target }}'
   mode: restart
+- id: 'bedroom2_heater_manager'
+  alias: Bedroom 2 Heater Manager
+  description: Keeps the Bedroom 2 heater plug on. While heating (over 100W), power-cycles
+    it for 5 seconds after 2 hours of continuous heating, or when Bedroom 2 has had no
+    presence for 45 minutes (at most once per 45 minutes).
+  triggers:
+  - trigger: numeric_state
+    entity_id: sensor.bedroom2_office_heater_current_consumption
+    above: 100
+    for:
+      hours: 2
+    id: max_runtime
+  - trigger: time_pattern
+    minutes: /1
+    id: empty_room
+  - trigger: state
+    entity_id: switch.bedroom2_office_heater
+    to: 'off'
+    for:
+      seconds: 5
+    id: keep_on
+  - trigger: homeassistant
+    event: start
+    id: keep_on
+  - trigger: time
+    at: 06:00:00
+    id: keep_on
+  conditions:
+  - condition: or
+    conditions:
+    - condition: trigger
+      id:
+      - max_runtime
+      - keep_on
+    - condition: template
+      value_template: >-
+        {% set p = states.binary_sensor.bedroom_2_presence_confirmed %}
+        {% set s = states.switch.bedroom2_office_heater %}
+        {{ states('sensor.bedroom2_office_heater_current_consumption') | float(0) > 100
+           and p is not none and p.state == 'off'
+           and now() - p.last_changed >= timedelta(minutes=45)
+           and s is not none and s.state == 'on'
+           and now() - s.last_changed >= timedelta(minutes=45) }}
+  - alias: Never override the plug's own safety cutoffs
+    condition: state
+    entity_id:
+    - binary_sensor.bedroom2_office_heater_overheated
+    - binary_sensor.bedroom2_office_heater_overloaded
+    state: 'off'
+  actions:
+  - if:
+    - condition: trigger
+      id:
+      - max_runtime
+      - empty_room
+    then:
+    - action: switch.turn_off
+      target:
+        entity_id: switch.bedroom2_office_heater
+    - delay:
+        seconds: 5
+  - action: switch.turn_on
+    target:
+      entity_id: switch.bedroom2_office_heater
+  mode: single
+  max_exceeded: silent
