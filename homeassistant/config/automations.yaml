@@ -20620,8 +20620,8 @@
     (waits up to 3 min for the Bathroom) or when the Bathroom starts playing while
     the Roam is awake, with the Roam volume set to the Bathroom's BEFORE the join.
     If the Roam gets grouped with the Bathroom some other way (Sonos app / Roam button),
-    matches its volume right away. Roam volume = Bathroom + input_number.portable_volume_offset
-    (default +0.15, max 0.85). Joins the group LEADER (joining a follower split the
+    matches its volume right away. Roam volume = Bathroom x input_number.portable_volume_ratio
+    (default 1.3, max 0.85). Joins the group LEADER (joining a follower split the
     stream 2026-12-04). Sets input_boolean.portable_joined_bathroom for 1794700000002.
   triggers:
   - trigger: state
@@ -20650,11 +20650,11 @@
   variables:
     bath_vol: '{{ state_attr(''media_player.bathroom'', ''volume_level'') | float(0.2)
       }}'
-    roam_vol: '{% set off = states(''input_number.portable_volume_offset'') | float(0.15)
+    roam_vol: '{% set ratio = states(''input_number.portable_volume_ratio'') | float(1.3)
       %}{% if is_state(''input_boolean.bathroom_volume_manual_override'', ''on'')
       or bath_vol >= 0.08 %}{% set base = bath_vol %}{% else %}{# bathroom is mid
       0.05 ramp - use the level it is ramping to #}{% set base = [state_attr(''media_player.bedroom_2'',
-      ''volume_level'') | float(0.20), 0.30] | min %}{% endif %}{{ [base + off, 0.85]
+      ''volume_level'') | float(0.20), 0.30] | min %}{% endif %}{{ [base * ratio, 0.85]
       | min | round(2) }}'
   actions:
   - choose:
@@ -20863,7 +20863,7 @@
     / media_player.bathroom), which came back first. Fires when the Roam wakes and
     every minute: if the Bathroom has been playing 30 s, the Roam is awake, not already
     in the Bathroom''s group and not playing its own audio, it sets the Roam volume
-    to Bathroom + input_number.portable_volume_offset (max 0.85), joins it to the
+    to Bathroom x input_number.portable_volume_ratio (max 0.85), joins it to the
     group leader, and sets input_boolean.portable_joined_bathroom so ''Roam Follows
     Bathroom Out of Stream'' (1794700000002) can fade/unjoin it. Skips while 1794700000001
     is mid-run. To stop it rejoining, turn this automation off.'
@@ -20913,11 +20913,10 @@
         or [] %}{{ g[0] if g | length > 1 else ''media_player.bathroom'' }}'
       bath_vol: '{{ state_attr(''media_player.bathroom'', ''volume_level'') | float(0.2)
         }}'
-      roam_vol: '{% set off = states(''input_number.portable_volume_offset'') | float(0.15)
+      roam_vol: '{% set ratio = states(''input_number.portable_volume_ratio'') | float(1.3)
         %}{% if is_state(''input_boolean.bathroom_volume_manual_override'', ''on'')
         or bath_vol >= 0.08 %}{% set base = bath_vol %}{% else %}{% set base = [state_attr(''media_player.bedroom'',
-        ''volume_level'') | float(0.20), 0.30] | min %}{% endif %}{{ [base + off,
-        0.85] | min | round(2) }}'
+        ''volume_level'') | float(0.20), 0.30] | min %}{% endif %}{{ [base * ratio, 0.85] | min | round(2) }}'
   - alias: Unmute and match Bathroom volume BEFORE joining
     continue_on_error: true
     action: media_player.volume_mute
@@ -21207,4 +21206,85 @@
   - action: input_boolean.turn_on
     target:
       entity_id: input_boolean.wake_up_confirmed
+  mode: restart
+
+- id: '1794700000005'
+  alias: 'Bathroom Sync: Bathroom Leads Roam'
+  description: >-
+    Added 2026-12-22. While the Roam is grouped with the Bathroom, a Bathroom volume
+    change sets the Roam to Bathroom x input_number.portable_volume_ratio (max 0.85).
+    The reverse direction is 1794700000006; its own Bathroom write is ignored here.
+  triggers:
+  - trigger: state
+    entity_id: media_player.bathroom
+    attribute: volume_level
+  - trigger: state
+    entity_id: input_number.portable_volume_ratio
+  conditions:
+  - condition: template
+    value_template: >-
+      {{ 'media_player.portable' in (state_attr('media_player.bathroom','group_members') or [])
+         and state_attr('media_player.portable','volume_level') is not none
+         and state_attr('media_player.bathroom','volume_level') is not none }}
+  - alias: Not the change 1794700000006 just made
+    condition: template
+    value_template: >-
+      {% set t = state_attr('automation.bathroom_sync_roam_leads_bathroom','last_triggered') %}
+      {{ t is none or (now() - t).total_seconds() > 5 }}
+  actions:
+  - variables:
+      target: >-
+        {{ [ (state_attr('media_player.bathroom','volume_level') | float
+              * states('input_number.portable_volume_ratio') | float(1.3)), 0.85 ] | min | round(2) }}
+  - condition: template
+    value_template: "{{ (state_attr('media_player.portable','volume_level') | float - target) | abs > 0.004 }}"
+  - action: media_player.volume_set
+    target:
+      entity_id: media_player.portable
+    data:
+      volume_level: '{{ target }}'
+  mode: restart
+
+- id: '1794700000006'
+  alias: 'Bathroom Sync: Roam Leads Bathroom'
+  description: >-
+    Added 2026-12-22. While grouped, a hand change of the Roam volume (buttons, Sonos
+    app, HA) sets the Bathroom to Roam / input_number.portable_volume_ratio and latches
+    the bathroom manual override. Changes made by automations (joins, fades, the
+    1794700000005 mirror) are ignored.
+  triggers:
+  - trigger: state
+    entity_id: media_player.portable
+    attribute: volume_level
+  conditions:
+  - condition: template
+    value_template: >-
+      {{ 'media_player.portable' in (state_attr('media_player.bathroom','group_members') or [])
+         and trigger.from_state.attributes.volume_level is defined
+         and trigger.to_state.attributes.volume_level is defined
+         and trigger.to_state.context.parent_id is none }}
+  actions:
+  - alias: Let button presses settle
+    delay:
+      seconds: 1
+  - alias: Not a change an automation made through either Roam entity
+    condition: template
+    value_template: >-
+      {{ states.media_player.portable.context.parent_id is none
+         and (states.media_player.portable_2 is none
+              or states.media_player.portable_2.context.parent_id is none) }}
+  - variables:
+      target: >-
+        {{ [ (state_attr('media_player.portable','volume_level') | float
+              / states('input_number.portable_volume_ratio') | float(1.3)), 1 ] | min | round(2) }}
+  - condition: template
+    value_template: "{{ (state_attr('media_player.bathroom','volume_level') | float - target) | abs > 0.004 }}"
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.bathroom_volume_manual_override
+  - action: media_player.volume_set
+    target:
+      entity_id: media_player.bathroom
+    data:
+      volume_level: '{{ target }}'
   mode: restart
