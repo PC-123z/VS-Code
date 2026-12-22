@@ -72,6 +72,10 @@
         "id": "apex_plug_alert_active",
         "name": "Apex Plug Alert Active",
         "icon": "mdi:power-plug-off"
+      },
+      {
+        "id": "delivery_truck_present",
+        "name": "Delivery truck present"
       }
     ]
   }
