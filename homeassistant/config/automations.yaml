@@ -21395,7 +21395,9 @@
 
 - id: delivery_truck_amazon
   alias: "Delivery truck: Amazon"
+  description: "Amazon truck seen, then a person in the driveway or at the front door within 3 minutes"
   mode: single
+  max_exceeded: silent
   triggers:
   - trigger: mqtt
     topic: frigate/events
@@ -21405,27 +21407,38 @@
       {% set a = trigger.payload_json.after %}
       {% set s = a.sub_label %}
       {% set name = s[0] if s is not none and s is not string else s %}
-      {{ a.camera == 'driveway' and a.label == 'car' and name == 'amazon'
-         and not a.false_positive
-         and (a.stationary or (a.end_time or a.frame_time) - a.start_time >= 10) }}
-  - condition: template
-    value_template: >-
-      {% set last = this.attributes.get('last_triggered') %}
-      {{ last is none or (now() - as_datetime(last)).total_seconds() > 900 }}
+      {{ a.camera == 'driveway' and a.label == 'car' and name == 'amazon' and not a.false_positive }}
   actions:
+  - variables:
+      truck_start: "{{ trigger.payload_json.after.start_time }}"
+      truck_id: "{{ trigger.payload_json.after.id }}"
+  - wait_for_trigger:
+    - trigger: mqtt
+      topic: frigate/events
+      value_template: >-
+        {% set a = value_json.after %}
+        {{ a.label == 'person' and not a.false_positive
+           and a.start_time >= truck_start | float - 5
+           and (a.camera == 'front_door' or (a.camera == 'driveway' and 'Driveway' in a.entered_zones)) }}
+      payload: "True"
+    timeout: "00:03:00"
+    continue_on_timeout: false
   - action: notify.mobile_app_pc_iphone
     data:
-      title: "Amazon is here"
-      message: "Amazon truck stopped out front."
+      title: "Amazon delivery"
+      message: "Amazon truck out front and someone came up to the house."
       data:
-        image: /api/frigate/notifications/{{ trigger.payload_json.after.id }}/thumbnail.jpg
+        image: /api/frigate/notifications/{{ wait.trigger.payload_json.after.id }}/thumbnail.jpg
         tag: delivery-amazon
         push:
           interruption-level: time-sensitive
+  - delay: "00:15:00"
 
 - id: delivery_truck_ups
   alias: "Delivery truck: UPS"
+  description: "UPS truck seen, then a person in the driveway or at the front door within 3 minutes"
   mode: single
+  max_exceeded: silent
   triggers:
   - trigger: mqtt
     topic: frigate/events
@@ -21435,27 +21448,38 @@
       {% set a = trigger.payload_json.after %}
       {% set s = a.sub_label %}
       {% set name = s[0] if s is not none and s is not string else s %}
-      {{ a.camera == 'driveway' and a.label == 'car' and name == 'ups'
-         and not a.false_positive
-         and (a.stationary or (a.end_time or a.frame_time) - a.start_time >= 10) }}
-  - condition: template
-    value_template: >-
-      {% set last = this.attributes.get('last_triggered') %}
-      {{ last is none or (now() - as_datetime(last)).total_seconds() > 900 }}
+      {{ a.camera == 'driveway' and a.label == 'car' and name == 'ups' and not a.false_positive }}
   actions:
+  - variables:
+      truck_start: "{{ trigger.payload_json.after.start_time }}"
+      truck_id: "{{ trigger.payload_json.after.id }}"
+  - wait_for_trigger:
+    - trigger: mqtt
+      topic: frigate/events
+      value_template: >-
+        {% set a = value_json.after %}
+        {{ a.label == 'person' and not a.false_positive
+           and a.start_time >= truck_start | float - 5
+           and (a.camera == 'front_door' or (a.camera == 'driveway' and 'Driveway' in a.entered_zones)) }}
+      payload: "True"
+    timeout: "00:03:00"
+    continue_on_timeout: false
   - action: notify.mobile_app_pc_iphone
     data:
-      title: "UPS is here"
-      message: "UPS truck stopped out front."
+      title: "UPS delivery"
+      message: "UPS truck out front and someone came up to the house."
       data:
-        image: /api/frigate/notifications/{{ trigger.payload_json.after.id }}/thumbnail.jpg
+        image: /api/frigate/notifications/{{ wait.trigger.payload_json.after.id }}/thumbnail.jpg
         tag: delivery-ups
         push:
           interruption-level: time-sensitive
+  - delay: "00:15:00"
 
 - id: delivery_truck_fedex
   alias: "Delivery truck: FedEx"
+  description: "FedEx truck seen, then a person in the driveway or at the front door within 3 minutes"
   mode: single
+  max_exceeded: silent
   triggers:
   - trigger: mqtt
     topic: frigate/events
@@ -21465,27 +21489,38 @@
       {% set a = trigger.payload_json.after %}
       {% set s = a.sub_label %}
       {% set name = s[0] if s is not none and s is not string else s %}
-      {{ a.camera == 'driveway' and a.label == 'car' and name == 'fedex'
-         and not a.false_positive
-         and (a.stationary or (a.end_time or a.frame_time) - a.start_time >= 10) }}
-  - condition: template
-    value_template: >-
-      {% set last = this.attributes.get('last_triggered') %}
-      {{ last is none or (now() - as_datetime(last)).total_seconds() > 900 }}
+      {{ a.camera == 'driveway' and a.label == 'car' and name == 'fedex' and not a.false_positive }}
   actions:
+  - variables:
+      truck_start: "{{ trigger.payload_json.after.start_time }}"
+      truck_id: "{{ trigger.payload_json.after.id }}"
+  - wait_for_trigger:
+    - trigger: mqtt
+      topic: frigate/events
+      value_template: >-
+        {% set a = value_json.after %}
+        {{ a.label == 'person' and not a.false_positive
+           and a.start_time >= truck_start | float - 5
+           and (a.camera == 'front_door' or (a.camera == 'driveway' and 'Driveway' in a.entered_zones)) }}
+      payload: "True"
+    timeout: "00:03:00"
+    continue_on_timeout: false
   - action: notify.mobile_app_pc_iphone
     data:
-      title: "FedEx is here"
-      message: "FedEx truck stopped out front."
+      title: "FedEx delivery"
+      message: "FedEx truck out front and someone came up to the house."
       data:
-        image: /api/frigate/notifications/{{ trigger.payload_json.after.id }}/thumbnail.jpg
+        image: /api/frigate/notifications/{{ wait.trigger.payload_json.after.id }}/thumbnail.jpg
         tag: delivery-fedex
         push:
           interruption-level: time-sensitive
+  - delay: "00:15:00"
 
 - id: delivery_truck_usps
   alias: "Delivery truck: USPS"
+  description: "USPS truck seen, then a person in the driveway or at the front door within 3 minutes"
   mode: single
+  max_exceeded: silent
   triggers:
   - trigger: mqtt
     topic: frigate/events
@@ -21495,20 +21530,29 @@
       {% set a = trigger.payload_json.after %}
       {% set s = a.sub_label %}
       {% set name = s[0] if s is not none and s is not string else s %}
-      {{ a.camera == 'driveway' and a.label == 'car' and name == 'usps'
-         and not a.false_positive
-         and (a.stationary or (a.end_time or a.frame_time) - a.start_time >= 10) }}
-  - condition: template
-    value_template: >-
-      {% set last = this.attributes.get('last_triggered') %}
-      {{ last is none or (now() - as_datetime(last)).total_seconds() > 900 }}
+      {{ a.camera == 'driveway' and a.label == 'car' and name == 'usps' and not a.false_positive }}
   actions:
+  - variables:
+      truck_start: "{{ trigger.payload_json.after.start_time }}"
+      truck_id: "{{ trigger.payload_json.after.id }}"
+  - wait_for_trigger:
+    - trigger: mqtt
+      topic: frigate/events
+      value_template: >-
+        {% set a = value_json.after %}
+        {{ a.label == 'person' and not a.false_positive
+           and a.start_time >= truck_start | float - 5
+           and (a.camera == 'front_door' or (a.camera == 'driveway' and 'Driveway' in a.entered_zones)) }}
+      payload: "True"
+    timeout: "00:03:00"
+    continue_on_timeout: false
   - action: notify.mobile_app_pc_iphone
     data:
-      title: "USPS is here"
-      message: "USPS truck stopped out front."
+      title: "USPS delivery"
+      message: "USPS truck out front and someone came up to the house."
       data:
-        image: /api/frigate/notifications/{{ trigger.payload_json.after.id }}/thumbnail.jpg
+        image: /api/frigate/notifications/{{ wait.trigger.payload_json.after.id }}/thumbnail.jpg
         tag: delivery-usps
         push:
-          interruption-level: time-sensitive
+          interruption-level: passive
+  - delay: "00:15:00"
