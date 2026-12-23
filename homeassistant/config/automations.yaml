@@ -21448,3 +21448,24 @@
         push:
           interruption-level: '{{ ''passive'' if carrier == ''usps'' else ''time-sensitive''
             }}'
+- id: dishwasher_rinse_aid_alert
+  alias: Dishwasher Rinse Aid Alert
+  description: Phone alert when the dishwasher reports rinse aid empty. After 6 PM, at most once a day.
+  triggers:
+  - trigger: time
+    at: '18:00:00'
+  - trigger: state
+    entity_id: sensor.samsung_dishwasher_da_dw_a51_20_common_alarm_code
+  conditions:
+  - condition: time
+    after: '18:00:00'
+  - condition: template
+    value_template: "{{ 'RinseA_Empty' in states('sensor.samsung_dishwasher_da_dw_a51_20_common_alarm_code') }}"
+  - condition: template
+    value_template: "{{ this.attributes.last_triggered is none or as_local(this.attributes.last_triggered).date() < now().date() }}"
+  actions:
+  - action: notify.mobile_app_pc_iphone
+    data:
+      title: Dishwasher
+      message: Rinse aid is empty.
+  mode: single
