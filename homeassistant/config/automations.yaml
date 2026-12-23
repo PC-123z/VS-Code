@@ -12091,8 +12091,8 @@
   - trigger: state
     id: done
     entity_id: sensor.washer_machine_state
-    from: run
-    to: stop
+    from: active
+    to: idle
   conditions:
   - condition: time
     after: 08:00:00

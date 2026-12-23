@@ -18,12 +18,6 @@
                 },
                 {
                   "type": "tile",
-                  "entity": "select.washer",
-                  "vertical": false,
-                  "features_position": "bottom"
-                },
-                {
-                  "type": "tile",
                   "entity": "sensor.washer_completion_time"
                 },
                 {
@@ -32,23 +26,11 @@
                 },
                 {
                   "type": "tile",
-                  "entity": "sensor.washer_energy_difference"
-                },
-                {
-                  "type": "tile",
                   "entity": "sensor.washer_machine_state"
                 },
                 {
                   "type": "tile",
                   "entity": "binary_sensor.washer_power"
-                },
-                {
-                  "type": "tile",
-                  "entity": "sensor.washer_power"
-                },
-                {
-                  "type": "tile",
-                  "entity": "sensor.washer_power_energy"
                 }
               ]
             },
@@ -63,23 +45,11 @@
                 },
                 {
                   "type": "tile",
-                  "entity": "select.dryer"
-                },
-                {
-                  "type": "tile",
                   "entity": "sensor.dryer_completion_time"
                 },
                 {
                   "type": "tile",
                   "entity": "sensor.dryer_energy"
-                },
-                {
-                  "type": "tile",
-                  "entity": "sensor.dryer_energy_difference"
-                },
-                {
-                  "type": "tile",
-                  "entity": "sensor.dryer_energy_saved"
                 },
                 {
                   "type": "tile",
@@ -92,14 +62,6 @@
                 {
                   "type": "tile",
                   "entity": "binary_sensor.dryer_power"
-                },
-                {
-                  "type": "tile",
-                  "entity": "sensor.dryer_power"
-                },
-                {
-                  "type": "tile",
-                  "entity": "sensor.dryer_power_energy"
                 },
                 {
                   "type": "tile",
