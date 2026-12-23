@@ -299,8 +299,8 @@
               data:
                 volume_level: '{{ [0.1 + (repeat.index * 0.025), 0.20] | min | round(3)
                   }}'
-        - alias: Wait for someone to be confirmed up (bathroom / hallway
-            motion or a Hue dimmer press - the bedroom radar no longer counts) (2026-12-18)
+        - alias: Wait for someone to be confirmed up (bathroom / hallway motion or
+            a Hue dimmer press - the bedroom radar no longer counts) (2026-12-18)
           wait_template: '{{ is_state(''input_boolean.wake_up_confirmed'', ''on'')
             }}'
           timeout:
@@ -10500,7 +10500,7 @@
     - fri
     enabled: false
   - trigger: time
-    at: 08:05:00
+    at: 08:45:00
     weekday:
     - mon
     - tue
@@ -20654,8 +20654,8 @@
       %}{% if is_state(''input_boolean.bathroom_volume_manual_override'', ''on'')
       or bath_vol >= 0.08 %}{% set base = bath_vol %}{% else %}{# bathroom is mid
       0.05 ramp - use the level it is ramping to #}{% set base = [state_attr(''media_player.bedroom_2'',
-      ''volume_level'') | float(0.20), 0.30] | min %}{% endif %}{{ [base * ratio, 0.85]
-      | min | round(2) }}'
+      ''volume_level'') | float(0.20), 0.30] | min %}{% endif %}{{ [base * ratio,
+      0.85] | min | round(2) }}'
   actions:
   - choose:
     - alias: Roam was grouped (by us or by the Sonos app / Roam button) - if it is
@@ -20863,9 +20863,9 @@
     / media_player.bathroom), which came back first. Fires when the Roam wakes and
     every minute: if the Bathroom has been playing 30 s, the Roam is awake, not already
     in the Bathroom''s group and not playing its own audio, it sets the Roam volume
-    to Bathroom x input_number.portable_volume_ratio (max 0.85), joins it to the
-    group leader, and sets input_boolean.portable_joined_bathroom so ''Roam Follows
-    Bathroom Out of Stream'' (1794700000002) can fade/unjoin it. Skips while 1794700000001
+    to Bathroom x input_number.portable_volume_ratio (max 0.85), joins it to the group
+    leader, and sets input_boolean.portable_joined_bathroom so ''Roam Follows Bathroom
+    Out of Stream'' (1794700000002) can fade/unjoin it. Skips while 1794700000001
     is mid-run. To stop it rejoining, turn this automation off.'
   triggers:
   - trigger: time_pattern
@@ -20916,7 +20916,8 @@
       roam_vol: '{% set ratio = states(''input_number.portable_volume_ratio'') | float(1.3)
         %}{% if is_state(''input_boolean.bathroom_volume_manual_override'', ''on'')
         or bath_vol >= 0.08 %}{% set base = bath_vol %}{% else %}{% set base = [state_attr(''media_player.bedroom'',
-        ''volume_level'') | float(0.20), 0.30] | min %}{% endif %}{{ [base * ratio, 0.85] | min | round(2) }}'
+        ''volume_level'') | float(0.20), 0.30] | min %}{% endif %}{{ [base * ratio,
+        0.85] | min | round(2) }}'
   - alias: Unmute and match Bathroom volume BEFORE joining
     continue_on_error: true
     action: media_player.volume_mute
@@ -21150,8 +21151,8 @@
 - id: '1794900000001'
   alias: 'Wake Up: Confirm Someone Is Up'
   description: Added 2026-12-18. While a Big Bedroom wake-up routine (Good Morning
-    or Nap Wake Up) is running, bathroom / hallway motion or a Big Bedroom
-    Hue dimmer press confirms someone is actually up and sets input_boolean.wake_up_confirmed.
+    or Nap Wake Up) is running, bathroom / hallway motion or a Big Bedroom Hue dimmer
+    press confirms someone is actually up and sets input_boolean.wake_up_confirmed.
     The bedroom radar is deliberately NOT a source - it reads a sleeper as an empty
     room. Until confirmed, script.wake_up_escalation raises the volume in stages and
     the routines refuse to end on 'room clear'.
@@ -21178,9 +21179,9 @@
 - id: '1794900000002'
   alias: 'Wake Up: Volume Turned Down Means Up'
   description: While a Big Bedroom wake-up routine is running, turning the bedroom
-    speaker below the level the routine is holding confirms someone is up (stops
-    script.wake_up_escalation) and makes the routine hold the new, lower level. Ignores
-    the first 60 s, when the routine itself sets the starting volume.
+    speaker below the level the routine is holding confirms someone is up (stops script.wake_up_escalation)
+    and makes the routine hold the new, lower level. Ignores the first 60 s, when
+    the routine itself sets the starting volume.
   triggers:
   - trigger: state
     entity_id: media_player.bedroom
@@ -21190,30 +21191,29 @@
     entity_id: input_boolean.good_morning_active
     state: 'on'
   - condition: template
-    value_template: >-
-      {% set old = trigger.from_state.attributes.get('volume_level') %}
-      {% set new = trigger.to_state.attributes.get('volume_level') %}
-      {% set started = state_attr('script.wake_up_escalation', 'last_triggered') %}
-      {{ old is not none and new is not none and new < old
-         and new < (states('input_number.wake_up_volume') | float(0.15)) - 0.005
-         and started is not none and (now() - started).total_seconds() > 60 }}
+    value_template: "{% set old = trigger.from_state.attributes.get('volume_level')
+      %} {% set new = trigger.to_state.attributes.get('volume_level') %} {% set started
+      = state_attr('script.wake_up_escalation', 'last_triggered') %} {{ old is not
+      none and new is not none and new < old\n   and new < (states('input_number.wake_up_volume')
+      | float(0.15)) - 0.005\n   and started is not none and (now() - started).total_seconds()
+      > 60 }}"
   actions:
   - action: input_number.set_value
     target:
       entity_id: input_number.wake_up_volume
     data:
-      value: '{{ [trigger.to_state.attributes.volume_level | float, 0.05] | max | round(2) }}'
+      value: '{{ [trigger.to_state.attributes.volume_level | float, 0.05] | max |
+        round(2) }}'
   - action: input_boolean.turn_on
     target:
       entity_id: input_boolean.wake_up_confirmed
   mode: restart
-
 - id: '1794700000005'
   alias: 'Bathroom Sync: Bathroom Leads Roam'
-  description: >-
-    Added 2026-12-22. While the Roam is grouped with the Bathroom, a Bathroom volume
-    change sets the Roam to Bathroom x input_number.portable_volume_ratio (max 0.85).
-    The reverse direction is 1794700000006; its own Bathroom write is ignored here.
+  description: Added 2026-12-22. While the Roam is grouped with the Bathroom, a Bathroom
+    volume change sets the Roam to Bathroom x input_number.portable_volume_ratio (max
+    0.85). The reverse direction is 1794700000006; its own Bathroom write is ignored
+    here.
   triggers:
   - trigger: state
     entity_id: media_player.bathroom
@@ -21222,63 +21222,59 @@
     entity_id: input_number.portable_volume_ratio
   conditions:
   - condition: template
-    value_template: >-
-      {{ 'media_player.portable' in (state_attr('media_player.bathroom','group_members') or [])
-         and state_attr('media_player.portable','volume_level') is not none
-         and state_attr('media_player.bathroom','volume_level') is not none }}
+    value_template: "{{ 'media_player.portable' in (state_attr('media_player.bathroom','group_members')
+      or [])\n   and state_attr('media_player.portable','volume_level') is not none\n
+      \  and state_attr('media_player.bathroom','volume_level') is not none }}"
   - alias: Not the change 1794700000006 just made
     condition: template
-    value_template: >-
-      {% set t = state_attr('automation.bathroom_sync_roam_leads_bathroom','last_triggered') %}
-      {{ t is none or (now() - t).total_seconds() > 5 }}
+    value_template: '{% set t = state_attr(''automation.bathroom_sync_roam_leads_bathroom'',''last_triggered'')
+      %} {{ t is none or (now() - t).total_seconds() > 5 }}'
   actions:
   - variables:
-      target: >-
-        {{ [ (state_attr('media_player.bathroom','volume_level') | float
-              * states('input_number.portable_volume_ratio') | float(1.3)), 0.85 ] | min | round(2) }}
+      target: "{{ [ (state_attr('media_player.bathroom','volume_level') | float\n
+        \     * states('input_number.portable_volume_ratio') | float(1.3)), 0.85 ]
+        | min | round(2) }}"
   - condition: template
-    value_template: "{{ (state_attr('media_player.portable','volume_level') | float - target) | abs > 0.004 }}"
+    value_template: '{{ (state_attr(''media_player.portable'',''volume_level'') |
+      float - target) | abs > 0.004 }}'
   - action: media_player.volume_set
     target:
       entity_id: media_player.portable
     data:
       volume_level: '{{ target }}'
   mode: restart
-
 - id: '1794700000006'
   alias: 'Bathroom Sync: Roam Leads Bathroom'
-  description: >-
-    Added 2026-12-22. While grouped, a hand change of the Roam volume (buttons, Sonos
-    app, HA) sets the Bathroom to Roam / input_number.portable_volume_ratio and latches
-    the bathroom manual override. Changes made by automations (joins, fades, the
-    1794700000005 mirror) are ignored.
+  description: Added 2026-12-22. While grouped, a hand change of the Roam volume (buttons,
+    Sonos app, HA) sets the Bathroom to Roam / input_number.portable_volume_ratio
+    and latches the bathroom manual override. Changes made by automations (joins,
+    fades, the 1794700000005 mirror) are ignored.
   triggers:
   - trigger: state
     entity_id: media_player.portable
     attribute: volume_level
   conditions:
   - condition: template
-    value_template: >-
-      {{ 'media_player.portable' in (state_attr('media_player.bathroom','group_members') or [])
-         and trigger.from_state.attributes.volume_level is defined
-         and trigger.to_state.attributes.volume_level is defined
-         and trigger.to_state.context.parent_id is none }}
+    value_template: "{{ 'media_player.portable' in (state_attr('media_player.bathroom','group_members')
+      or [])\n   and trigger.from_state.attributes.volume_level is defined\n   and
+      trigger.to_state.attributes.volume_level is defined\n   and trigger.to_state.context.parent_id
+      is none }}"
   actions:
   - alias: Let button presses settle
     delay:
       seconds: 1
   - alias: Not a change an automation made through either Roam entity
     condition: template
-    value_template: >-
-      {{ states.media_player.portable.context.parent_id is none
-         and (states.media_player.portable_2 is none
-              or states.media_player.portable_2.context.parent_id is none) }}
+    value_template: "{{ states.media_player.portable.context.parent_id is none\n   and
+      (states.media_player.portable_2 is none\n        or states.media_player.portable_2.context.parent_id
+      is none) }}"
   - variables:
-      target: >-
-        {{ [ (state_attr('media_player.portable','volume_level') | float
-              / states('input_number.portable_volume_ratio') | float(1.3)), 1 ] | min | round(2) }}
+      target: "{{ [ (state_attr('media_player.portable','volume_level') | float\n
+        \     / states('input_number.portable_volume_ratio') | float(1.3)), 1 ] |
+        min | round(2) }}"
   - condition: template
-    value_template: "{{ (state_attr('media_player.bathroom','volume_level') | float - target) | abs > 0.004 }}"
+    value_template: '{{ (state_attr(''media_player.bathroom'',''volume_level'') |
+      float - target) | abs > 0.004 }}'
   - action: input_boolean.turn_on
     target:
       entity_id: input_boolean.bathroom_volume_manual_override
@@ -21288,14 +21284,14 @@
     data:
       volume_level: '{{ target }}'
   mode: restart
-- id: 'bedroom2_heater_manager'
+- id: bedroom2_heater_manager
   alias: Bedroom 2 Heater Manager
   description: Keeps the Bedroom 2 heater plug on. While heating (over 100W), power-cycles
-    it for 5 seconds after 2 hours of continuous heating, or when Bedroom 2 has had no
-    presence for 45 minutes (at most once per 45 minutes).
-    Neither applies while bedroom2_occupied is on (someone sleeping); instead it is
-    power-cycled once when the Bedroom 2 Good Morning routine runs (weekends - when
-    bedroom2_occupied is cleared).
+    it for 5 seconds after 2 hours of continuous heating, or when Bedroom 2 has had
+    no presence for 45 minutes (at most once per 45 minutes). Neither applies while
+    bedroom2_occupied is on (someone sleeping); instead it is power-cycled once when
+    the Bedroom 2 Good Morning routine runs (weekends - when bedroom2_occupied is
+    cleared).
   triggers:
   - trigger: numeric_state
     entity_id: sensor.bedroom2_office_heater_current_consumption
@@ -21341,15 +21337,11 @@
       state: 'off'
   - alias: Morning cycle only if heating, and only for a real run of the routine
     condition: template
-    value_template: >-
-      {% if trigger.id in ['morning', 'weekend_wake'] %}
-        {{ states('sensor.bedroom2_office_heater_current_consumption') | float(0) > 100
-           and ((trigger.id == 'weekend_wake' and now().weekday() >= 5)
-             or (trigger.id == 'morning' and trigger.to_state.attributes.last_triggered is not none
-                 and now() - trigger.to_state.attributes.last_triggered < timedelta(minutes=1))) }}
-      {% else %}
-        true
-      {% endif %}
+    value_template: "{% if trigger.id in ['morning', 'weekend_wake'] %}\n  {{ states('sensor.bedroom2_office_heater_current_consumption')
+      | float(0) > 100\n     and ((trigger.id == 'weekend_wake' and now().weekday()
+      >= 5)\n       or (trigger.id == 'morning' and trigger.to_state.attributes.last_triggered
+      is not none\n           and now() - trigger.to_state.attributes.last_triggered
+      < timedelta(minutes=1))) }}\n{% else %}\n  true\n{% endif %}"
   - condition: or
     conditions:
     - condition: trigger
@@ -21359,14 +21351,11 @@
       - morning
       - weekend_wake
     - condition: template
-      value_template: >-
-        {% set p = states.binary_sensor.bedroom_2_presence_confirmed %}
-        {% set s = states.switch.bedroom2_office_heater %}
-        {{ states('sensor.bedroom2_office_heater_current_consumption') | float(0) > 100
-           and p is not none and p.state == 'off'
-           and now() - p.last_changed >= timedelta(minutes=45)
-           and s is not none and s.state == 'on'
-           and now() - s.last_changed >= timedelta(minutes=45) }}
+      value_template: "{% set p = states.binary_sensor.bedroom_2_presence_confirmed
+        %} {% set s = states.switch.bedroom2_office_heater %} {{ states('sensor.bedroom2_office_heater_current_consumption')
+        | float(0) > 100\n   and p is not none and p.state == 'off'\n   and now()
+        - p.last_changed >= timedelta(minutes=45)\n   and s is not none and s.state
+        == 'on'\n   and now() - s.last_changed >= timedelta(minutes=45) }}"
   - alias: Never override the plug's own safety cutoffs
     condition: state
     entity_id:
@@ -21392,39 +21381,35 @@
       entity_id: switch.bedroom2_office_heater
   mode: single
   max_exceeded: silent
-
 - id: delivery_truck_seen
-  alias: "Delivery: truck arrived"
-  description: "Frigate named a carrier truck. The truckwatch script turns the switch off when the truck leaves."
+  alias: 'Delivery: truck arrived'
+  description: Frigate named a carrier truck. The truckwatch script turns the switch
+    off when the truck leaves.
   mode: queued
   triggers:
   - trigger: mqtt
     topic: frigate/events
   conditions:
   - condition: template
-    value_template: >-
-      {% set p = trigger.payload_json %}
-      {% set a = p.after %}
-      {% set s = a.sub_label %}
-      {% set name = s[0] if s is not none and s is not string else s %}
-      {{ p.type != 'end' and a.camera == 'driveway' and a.label == 'car' and not a.false_positive
-         and name in ['amazon','ups','fedex','usps']
-         and (is_state('input_boolean.delivery_truck_present','off')
-              or (is_state('input_text.delivery_carrier','usps') and name != 'usps')) }}
+    value_template: "{% set p = trigger.payload_json %} {% set a = p.after %} {% set
+      s = a.sub_label %} {% set name = s[0] if s is not none and s is not string else
+      s %} {{ p.type != 'end' and a.camera == 'driveway' and a.label == 'car' and
+      not a.false_positive\n   and name in ['amazon','ups','fedex','usps']\n   and
+      (is_state('input_boolean.delivery_truck_present','off')\n        or (is_state('input_text.delivery_carrier','usps')
+      and name != 'usps')) }}"
   actions:
   - variables:
-      s: "{{ trigger.payload_json.after.sub_label }}"
+      s: '{{ trigger.payload_json.after.sub_label }}'
   - action: input_text.set_value
     target:
       entity_id: input_text.delivery_carrier
     data:
-      value: "{{ s[0] if s is not string else s }}"
+      value: '{{ s[0] if s is not string else s }}'
   - action: input_boolean.turn_on
     target:
       entity_id: input_boolean.delivery_truck_present
-
 - id: delivery_person_approach
-  alias: "Delivery: person approaches while truck is here"
+  alias: 'Delivery: person approaches while truck is here'
   mode: single
   max_exceeded: silent
   triggers:
@@ -21433,33 +21418,33 @@
   conditions:
   - condition: state
     entity_id: input_boolean.delivery_truck_present
-    state: "on"
+    state: 'on'
   - condition: template
-    value_template: >-
-      {% set a = trigger.payload_json.after %}
-      {{ a.label == 'person' and not a.false_positive
-         and (a.camera == 'front_door' or (a.camera == 'driveway' and 'Driveway' in a.entered_zones))
-         and a.start_time >= as_timestamp(states.input_boolean.delivery_truck_present.last_changed) - 30 }}
+    value_template: "{% set a = trigger.payload_json.after %} {{ a.label == 'person'
+      and not a.false_positive\n   and (a.camera == 'front_door' or (a.camera == 'driveway'
+      and 'Driveway' in a.entered_zones))\n   and a.start_time >= as_timestamp(states.input_boolean.delivery_truck_present.last_changed)
+      - 30 }}"
   - condition: template
-    value_template: >-
-      {% set last = this.attributes.get('last_triggered') %}
-      {{ last is none or (now() - as_datetime(last)).total_seconds() > 600
-         or states('input_text.delivery_carrier') != states('input_text.delivery_last_alert') }}
+    value_template: "{% set last = this.attributes.get('last_triggered') %} {{ last
+      is none or (now() - as_datetime(last)).total_seconds() > 600\n   or states('input_text.delivery_carrier')
+      != states('input_text.delivery_last_alert') }}"
   actions:
   - variables:
-      carrier: "{{ states('input_text.delivery_carrier') }}"
-      name: "{{ {'amazon':'Amazon','ups':'UPS','fedex':'FedEx','usps':'USPS'}[carrier] }}"
+      carrier: '{{ states(''input_text.delivery_carrier'') }}'
+      name: '{{ {''amazon'':''Amazon'',''ups'':''UPS'',''fedex'':''FedEx'',''usps'':''USPS''}[carrier]
+        }}'
   - action: input_text.set_value
     target:
       entity_id: input_text.delivery_last_alert
     data:
-      value: "{{ carrier }}"
+      value: '{{ carrier }}'
   - action: notify.mobile_app_pc_iphone
     data:
-      title: "{{ name }} delivery"
-      message: "{{ name }} truck is here and someone came up to the house."
+      title: '{{ name }} delivery'
+      message: '{{ name }} truck is here and someone came up to the house.'
       data:
         image: /api/frigate/notifications/{{ trigger.payload_json.after.id }}/thumbnail.jpg
         tag: delivery-{{ carrier }}
         push:
-          interruption-level: "{{ 'passive' if carrier == 'usps' else 'time-sensitive' }}"
+          interruption-level: '{{ ''passive'' if carrier == ''usps'' else ''time-sensitive''
+            }}'
