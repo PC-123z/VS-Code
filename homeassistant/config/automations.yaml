@@ -4392,24 +4392,15 @@
       entity_id: media_player.bedroom_2
     data:
       volume_level: 0.1
-  - alias: Play Max Richter Sleep via Music Assistant (with retry)
+  - alias: Play the one-hour sleep drone via Music Assistant (with retry)
     repeat:
       sequence:
-      - alias: Set shuffle before starting playback - setting it after play_media
-          starts causes Music Assistant to reshuffle the already-playing queue and
-          jump to a different track a couple seconds in
-        continue_on_error: true
-        action: media_player.shuffle_set
-        target:
-          entity_id: media_player.bedroom_2
-        data:
-          shuffle: true
       - continue_on_error: true
         action: script.ma_play_or_join
         data:
           player: media_player.bedroom_2
-          media_id: library://playlist/64
-          media_type: playlist
+          media_id: spotify--LXCMhnPg://track/02ue28Cz8em718bqlhqMjl
+          media_type: track
           fallback_id: library://album/967
           fallback_type: album
           others:
@@ -4430,6 +4421,19 @@
           state: playing
         - condition: template
           value_template: '{{ repeat.index >= 2 }}'
+  - alias: Play the sleep drone once - the play script sets repeat all. Skipped for
+      the backup album or a joined room, which keep looping
+    if:
+    - condition: template
+      value_template: '{{ ''Delta Drone'' in (state_attr(''media_player.bedroom_2'',
+        ''media_title'') or '''') }}'
+    then:
+    - continue_on_error: true
+      action: media_player.repeat_set
+      target:
+        entity_id: media_player.bedroom_2
+      data:
+        repeat: 'off'
   - alias: Notify if music still isn't playing after retry
     if:
     - condition: not
