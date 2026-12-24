@@ -7999,6 +7999,21 @@
             - thu
             - fri
           sequence:
+          - variables:
+              lamps_off: "{{ ['light.ribbon','light.fluttershy'] | select('is_state','off') | list }}"
+          - if:
+            - condition: template
+              value_template: '{{ lamps_off | length > 0 }}'
+            then:
+            - action: light.turn_on
+              target:
+                entity_id: '{{ lamps_off }}'
+              data:
+                brightness_pct: 1
+                color_temp_kelvin: 2700
+                transition: 0
+            - delay:
+                milliseconds: 700
           - action: light.turn_on
             target:
               entity_id: light.ribbon
@@ -8009,6 +8024,16 @@
               entity_id: light.fluttershy
             data:
               effect: Flow
+          - if:
+            - condition: template
+              value_template: '{{ lamps_off | length > 0 }}'
+            then:
+            - action: light.turn_on
+              target:
+                entity_id: '{{ lamps_off }}'
+              data:
+                brightness_pct: 70
+                transition: 2
         - conditions: []
           sequence:
           - action: light.turn_off
@@ -8237,6 +8262,21 @@
                 transition: 2
                 adapt_color: true
                 adapt_brightness: true
+          - variables:
+              lamps_off: "{{ ['light.ribbon','light.fluttershy'] | select('is_state','off') | list }}"
+          - if:
+            - condition: template
+              value_template: '{{ lamps_off | length > 0 }}'
+            then:
+            - action: light.turn_on
+              target:
+                entity_id: '{{ lamps_off }}'
+              data:
+                brightness_pct: 1
+                color_temp_kelvin: 2700
+                transition: 0
+            - delay:
+                milliseconds: 700
           - action: light.turn_on
             target:
               entity_id: light.ribbon
@@ -8247,6 +8287,16 @@
               entity_id: light.fluttershy
             data:
               effect: Flow
+          - if:
+            - condition: template
+              value_template: '{{ lamps_off | length > 0 }}'
+            then:
+            - action: light.turn_on
+              target:
+                entity_id: '{{ lamps_off }}'
+              data:
+                brightness_pct: 70
+                transition: 2
         - conditions:
           - condition: time
             after: 06:30:00
@@ -8841,32 +8891,29 @@
           - condition: template
             value_template: '{{ sun_elev <= -6 }}'
           then:
-          - action: light.turn_on
-            target:
+          - action: script.light_soft_color_on
+            data:
               entity_id:
               - light.living_room_1
               - light.living_room_2
-            data:
               rgb_color:
               - 255
               - 0
               - 0
               brightness_pct: 2
               transition: 3
-          - action: light.turn_on
-            target:
+          - action: script.light_soft_color_on
+            data:
               entity_id:
               - light.living_room_small_lamp
               - light.living_room_floor_lamp
-            data:
               brightness_pct: 1
               color_temp_kelvin: '{{ tv_kelvin | int }}'
               transition: 3
           else:
-          - action: light.turn_on
-            target:
-              entity_id: light.living_room
+          - action: script.light_soft_color_on
             data:
+              entity_id: light.living_room
               brightness_pct: '{{ playing_brightness | int }}'
               color_temp_kelvin: '{{ tv_kelvin | int }}'
               transition: 3
@@ -8891,17 +8938,15 @@
           entity_id:
           - switch.al_dining_room_bottom
           - switch.al_dining_room_top
-      - action: light.turn_on
-        target:
-          entity_id: light.dining_room_top
+      - action: script.light_soft_color_on
         data:
+          entity_id: light.dining_room_top
           brightness_pct: 2
           color_temp_kelvin: 2500
           transition: 5
-      - action: light.turn_on
-        target:
-          entity_id: light.dining_room_bottom
+      - action: script.light_soft_color_on
         data:
+          entity_id: light.dining_room_bottom
           brightness_pct: 2
           color_temp_kelvin: 2500
           transition: 5
