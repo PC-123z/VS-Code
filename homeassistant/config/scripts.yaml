@@ -3167,6 +3167,9 @@ light_soft_al_on:
       brightness_pct: '{{ bri }}'
       color_temp_kelvin: '{{ kelvin }}'
       transition: '{{ transition | default(2) }}'
+  - alias: Let Adaptive Lighting register the fade before releasing it
+    delay:
+      seconds: 1
   - repeat:
       for_each: '{{ switches }}'
       sequence:
