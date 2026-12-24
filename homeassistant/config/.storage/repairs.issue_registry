@@ -89,7 +89,7 @@
         "config_entry_id": null,
         "config_subentry_id": null,
         "created": "2026-12-23T13:39:37.050589+00:00",
-        "dismissed_version": null,
+        "dismissed_version": "2026.12.2",
         "domain": "localthings",
         "is_persistent": false,
         "issue_id": "cloud_courses_01MAHJ1TRGDWBRB1ZTFFZR4A9S"
@@ -98,7 +98,7 @@
         "config_entry_id": null,
         "config_subentry_id": null,
         "created": "2026-12-23T13:46:49.802496+00:00",
-        "dismissed_version": null,
+        "dismissed_version": "2026.12.2",
         "domain": "localthings",
         "is_persistent": false,
         "issue_id": "cloud_courses_01MAHJF1CVMAHZ0X6EDBVWNJFD"
