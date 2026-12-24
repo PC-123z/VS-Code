@@ -11709,8 +11709,7 @@
     fresh session (timer.funtime_bedtime_countdown idle): sets mood mode (deep red
     lights - ceiling 25%, lamps and Nanoleaf 10%, fans 50%, alarm to Home/Stay, TV
     off) and plays playlist 1 (Sultry Sexy Tunes), resetting counter.funtime_playlist_index
-    to 1. Raise button runs the same mood setup at any time, even mid-session, but
-    plays the instrumental fallback playlist and sets the counter to 4. Repeat center
+    to 1. Raise no longer triggers this (2026-12-24: it rotates lighting scenes, see Scene Rotation). Repeat center
     presses within the hour are handled by the separate "Fun Button - Cycle Playlist"
     automation, which only changes music. Every press (re)starts the shared 1-hour
     timer.funtime_bedtime_countdown, which triggers the Bedtime Button routine when
