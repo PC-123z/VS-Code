@@ -72,13 +72,13 @@
     grace. 60-minute hard cap from routine start.'
   triggers:
   - trigger: time
-    at: '19:45:00'
-    enabled: false
+    at: '17:15:00'
+    enabled: true
     weekday:
     - thu
   - trigger: time
     at: '18:30:00'
-    enabled: true
+    enabled: false
     weekday:
     - sat
   conditions: []
