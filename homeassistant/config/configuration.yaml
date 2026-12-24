@@ -102,6 +102,13 @@ input_number:
     step: 1
     initial: 200
     mode: box
+  # Big Bedroom Pico raise-button rotation (2026-12-24). 0 = normal AL, 1-5 = dynamic scenes.
+  big_bedroom_scene_index:
+    name: "Big Bedroom Pico Scene Index"
+    min: 0
+    max: 5
+    step: 1
+    mode: box
   bedroom2_scene_index:
     name: "Bedroom 2 Tap Scene Index"
     min: 0

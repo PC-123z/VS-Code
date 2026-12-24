@@ -714,7 +714,17 @@
     to: 'off'
     for:
       minutes: 30
+  - trigger: state
+    entity_id: binary_sensor.big_bedroom_sensor_group
+    to: 'off'
+    for:
+      minutes: 20
+    id: scene_empty
   conditions:
+  - alias: The 20-min path is only for a Pico raise-button scene (2026-12-24)
+    condition: template
+    value_template: '{{ trigger.id != ''scene_empty'' or states(''input_number.big_bedroom_scene_index'')
+      | int(0) > 0 }}'
   - alias: Leave the room alone while the Sony TV is on (2026-12-10 - a still viewer
       reads as empty; this re-enabled Smart Motion mid-show and the lights flapped)
     condition: not
@@ -748,6 +758,12 @@
     action: input_boolean.turn_off
     target:
       entity_id: input_boolean.big_bedroom_manual_override
+  - alias: Reset Pico scene rotation
+    action: input_number.set_value
+    target:
+      entity_id: input_number.big_bedroom_scene_index
+    data:
+      value: 0
   - alias: Re-enable motion automation
     action: automation.turn_on
     target:
@@ -11706,12 +11722,6 @@
     subtype: stop
     trigger: device
     id: press
-  - device_id: 439cd94b6d0b7203c2c0e131aee2cc31
-    domain: lutron_caseta
-    type: press
-    subtype: raise
-    trigger: device
-    id: hold
   conditions:
   - condition: template
     value_template: '{{ trigger.id == ''hold'' or is_state(''timer.funtime_bedtime_countdown'',
@@ -21489,3 +21499,204 @@
       title: Dishwasher
       message: Rinse aid is empty.
   mode: single
+- id: '1798000000001'
+  alias: 'Pico Raise - Big Bedroom: Scene Rotation'
+  description: '2026-12-24. Each raise press steps: 5 dynamic Hue scenes + matching Nanoleaf
+    effect for the time of day (day 6-17, evening 17-22, night 22-6), then back to normal Adaptive
+    Lighting. Lighting only. Scenes hold the manual override until the room is empty 20 min
+    (Reset Override When Empty).'
+  triggers:
+  - device_id: 439cd94b6d0b7203c2c0e131aee2cc31
+    domain: lutron_caseta
+    type: press
+    subtype: raise
+    trigger: device
+  conditions: []
+  actions:
+  - variables:
+      step: '{{ (states(''input_number.big_bedroom_scene_index'') | int(0) + 1) % 6 }}'
+  - action: input_number.set_value
+    target:
+      entity_id: input_number.big_bedroom_scene_index
+    data:
+      value: '{{ step }}'
+  - action: script.turn_off
+    target:
+      entity_id: script.big_bedroom_lights_off
+    continue_on_error: true
+  - action: automation.turn_off
+    target:
+      entity_id: automation.big_bedroom_smart_motion_presence
+    data:
+      stop_actions: true
+  - action: input_boolean.turn_off
+    target:
+      entity_id:
+      - input_boolean.big_bedroom_asleep
+  - action: switch.turn_off
+    target:
+      entity_id: switch.al_sleep_mode_big_bedroom
+  - if:
+    - condition: template
+      value_template: '{{ step == 0 }}'
+    then:
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.big_bedroom_manual_override
+    - action: adaptive_lighting.set_manual_control
+      data:
+        entity_id: switch.al_big_bedroom
+        lights:
+        - light.bedroom_ceiling
+        - light.bedroom_lamps
+        manual_control: false
+    - action: switch.turn_on
+      target:
+        entity_id:
+        - switch.al_big_bedroom
+        - switch.adaptive_lighting_big_bedroom_al_adaptive_lighting_adapt_color_big_bedroom_al
+        - switch.adaptive_lighting_big_bedroom_al_adaptive_lighting_adapt_brightness_big_bedroom_al
+    - action: adaptive_lighting.change_switch_settings
+      target:
+        entity_id: switch.al_big_bedroom
+      data:
+        min_brightness: 45
+    - action: light.turn_on
+      target:
+        entity_id: light.bedroom
+      data:
+        transition: 2
+    - action: adaptive_lighting.apply
+      data:
+        entity_id: switch.al_big_bedroom
+        lights:
+        - light.bedroom_ceiling
+        - light.bedroom_lamps
+        transition: 2
+        adapt_color: true
+        adapt_brightness: true
+        prefer_rgb_color: true
+      continue_on_error: true
+    - action: select.select_option
+      target:
+        entity_id: select.nanoleaf_dynamic_scenes
+      data:
+        option: '{% set h = now().hour %}{{ ''Cocoa Beach'' if 7<=h<10 else ''Northern Lights''
+          if 10<=h<12 else ''Lightscape'' if 12<=h<15 else ''Jungle'' if 15<=h<18 else ''Starlight''
+          if 20<=h<22 else ''Sundown'' }}'
+      continue_on_error: true
+    - action: light.turn_on
+      target:
+        entity_id: light.nano_sand_dune
+      data:
+        brightness_pct: '{% set h = now().hour %}{{ 80 if 7<=h<12 else 70 if 12<=h<18 else 50
+          if 20<=h<22 else (state_attr(''switch.al_big_bedroom'',''brightness_pct'') | float(30)
+          | round(0)) }}'
+        transition: 2
+      continue_on_error: true
+    else:
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.big_bedroom_manual_override
+    - action: switch.turn_off
+      target:
+        entity_id:
+        - switch.al_big_bedroom
+        - switch.adaptive_lighting_big_bedroom_al_adaptive_lighting_adapt_color_big_bedroom_al
+        - switch.adaptive_lighting_big_bedroom_al_adaptive_lighting_adapt_brightness_big_bedroom_al
+    - action: adaptive_lighting.set_manual_control
+      data:
+        entity_id: switch.al_big_bedroom
+        lights:
+        - light.bedroom_ceiling
+        - light.bedroom_lamps
+        manual_control: true
+      continue_on_error: true
+    - variables:
+        period: '{% set h = now().hour %}{{ ''day'' if 6 <= h < 17 else ''evening'' if 17 <=
+          h < 22 else ''night'' }}'
+    - variables:
+        pick: '{% set t = {''day'': [[''sunshine_alexa'', ''Morning Sky''], [''ocean_dawn'',
+          ''Waterfall''], [''frosty_dawn'', ''Northern Lights''], [''crocus'', ''Cotton Candy''],
+          [''tropical_twilight'', ''Cocoa Beach'']], ''evening'': [[''tropical_twilight'', ''Sundown''],
+          [''crocus'', ''Cotton Candy''], [''nutcracker'', ''Jungle''], [''master_bedtoom_evening'',
+          ''Cocoa Beach''], [''starlight'', ''Starlight'']], ''night'': [[''starlight'', ''Starlight''],
+          [''starlight_2'', ''Midnight''], [''blood_moon'', ''Sundown''], [''pc'', ''Northern
+          Lights''], [''tropical_twilight'', ''Mythical'']]} %}{{ t[period][step - 1] }}'
+    - if:
+      - condition: template
+        value_template: '{{ period == ''night'' and pick[0] != ''blood_moon'' }}'
+      then:
+      - action: hue.activate_scene
+        target:
+          entity_id: scene.bedroom_{{ pick[0] }}
+        data:
+          dynamic: true
+          transition: 2
+          brightness: 50
+      else:
+      - action: hue.activate_scene
+        target:
+          entity_id: scene.bedroom_{{ pick[0] }}
+        data:
+          dynamic: true
+          transition: 2
+    - action: select.select_option
+      target:
+        entity_id: select.nanoleaf_dynamic_scenes
+      data:
+        option: '{{ pick[1] }}'
+      continue_on_error: true
+    - action: light.turn_on
+      target:
+        entity_id: light.nano_sand_dune
+      data:
+        brightness_pct: '{{ 60 if period == ''day'' else 35 if period == ''evening'' else 10
+          }}'
+        transition: 2
+      continue_on_error: true
+  - action: automation.turn_on
+    target:
+      entity_id: automation.big_bedroom_smart_motion_presence
+  mode: queued
+  max: 6
+- id: '1798000000002'
+  alias: 'Pico Raise - Big Bedroom: Reset Scene Rotation'
+  description: 2026-12-24. Another button or routine took over the lights, so the next raise
+    press starts at scene 1 and the 20-min scene release no longer applies.
+  triggers:
+  - device_id: 439cd94b6d0b7203c2c0e131aee2cc31
+    domain: lutron_caseta
+    type: press
+    subtype: 'on'
+    trigger: device
+  - device_id: 439cd94b6d0b7203c2c0e131aee2cc31
+    domain: lutron_caseta
+    type: press
+    subtype: stop
+    trigger: device
+  - device_id: 439cd94b6d0b7203c2c0e131aee2cc31
+    domain: lutron_caseta
+    type: press
+    subtype: lower
+    trigger: device
+  - device_id: 439cd94b6d0b7203c2c0e131aee2cc31
+    domain: lutron_caseta
+    type: press
+    subtype: 'off'
+    trigger: device
+  - trigger: state
+    entity_id: input_boolean.big_bedroom_manual_override
+    from: 'on'
+    to: 'off'
+  - trigger: state
+    entity_id: input_boolean.big_bedroom_asleep
+    to: 'on'
+  conditions: []
+  actions:
+  - action: input_number.set_value
+    target:
+      entity_id: input_number.big_bedroom_scene_index
+    data:
+      value: 0
+  mode: queued
