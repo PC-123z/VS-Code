@@ -7350,7 +7350,7 @@
 - id: '1776829563318'
   alias: 'Pico Button 3 - Dim - Big Bedroom: TV Mode'
   description: Time-of-day adaptive TV watching lights. Hue + Nanoleaf color-matched,
-    Nanoleaf brightness capped at 20%. Fan to 25%. Disables AL and presence.
+    Nanoleaf brightness capped at 20%. Fan at least 25% only when 65F+ outside (2026-12-24), never lowered. Disables AL and presence.
   triggers:
   - device_id: 439cd94b6d0b7203c2c0e131aee2cc31
     domain: lutron_caseta
@@ -7406,11 +7406,19 @@
         brightness_pct: '{{ nano_brightness | int }}'
         color_temp_kelvin: '{{ tv_kelvin | int }}'
         transition: 2
-    - action: fan.turn_on
-      target:
-        entity_id: fan.big_bedroom_fan
-      data:
-        percentage: 25
+    - alias: Ensure fan.big_bedroom_fan is at least 25% when 65F or warmer outside
+        - never lowers, leaves it alone when colder
+      if:
+      - condition: template
+        value_template: '{{ (state_attr(''weather.forecast_home'',''temperature'')
+          | float(70)) >= 65 and (not is_state(''fan.big_bedroom_fan'',''on'') or
+          (state_attr(''fan.big_bedroom_fan'',''percentage'') | int(0)) < 25) }}'
+      then:
+      - action: fan.turn_on
+        target:
+          entity_id: fan.big_bedroom_fan
+        data:
+          percentage: 25
   mode: single
 - id: '1778600000000'
   alias: 'Pico Button 4 - Off - Big Bedroom: Sleep Mode'
