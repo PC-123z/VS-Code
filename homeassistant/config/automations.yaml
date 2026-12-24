@@ -2860,7 +2860,9 @@
       ''playing'') | list | count > 0 or is_state(''sensor.jellyfin_tiny_living_room_state'',
       ''playing'') or is_state(''media_player.living_room_tv'', ''playing'') or is_state(''sensor.living_room_tv_ma_state'',
       ''playing'') or is_state(''media_player.living_room'', ''playing'') or is_state(''input_boolean.dining_room_tv_dim'',
-      ''on'') }}'
+      ''on'') 
+      or (is_state(''binary_sensor.ps5_living_room'', ''on'') and is_state_attr(''media_player.living_room_av'',
+      ''source'', ''PlayStation 5'')) }}'
   actions:
   - choose:
     - conditions:
