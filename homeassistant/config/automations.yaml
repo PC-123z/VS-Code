@@ -991,6 +991,9 @@
 
     '
   triggers:
+  - trigger: event
+    event_type: kitchen_return_to_auto
+    id: motion_detected
   - trigger: state
     entity_id:
     - binary_sensor.kitchen_sensor_group
@@ -13759,6 +13762,12 @@
   - device_id: 864fec31db3ec90f02e244eb717c9cd4
     domain: lutron_caseta
     type: press
+    subtype: stop
+    trigger: device
+    id: auto
+  - device_id: 864fec31db3ec90f02e244eb717c9cd4
+    domain: lutron_caseta
+    type: press
     subtype: 'on'
     trigger: device
     id: 'on'
@@ -13783,6 +13792,23 @@
   conditions: []
   actions:
   - choose:
+    - conditions:
+      - condition: trigger
+        id: auto
+      sequence:
+      - alias: Center button - release the Pico override and hold
+        action: input_boolean.turn_off
+        target:
+          entity_id:
+          - input_boolean.kitchen_manual_override
+          - input_boolean.kitchen_pico_hold
+      - action: adaptive_lighting.set_manual_control
+        continue_on_error: true
+        data:
+          entity_id: switch.al_kitchen
+          manual_control: false
+      - alias: Have Kitchen Smart Motion re-apply the automatic lighting now
+        event: kitchen_return_to_auto
     - conditions:
       - condition: trigger
         id: 'on'
