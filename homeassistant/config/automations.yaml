@@ -814,12 +814,6 @@
       minutes: 3
     id: motion_stopped
     trigger: state
-  - entity_id: light.hallway
-    to: 'on'
-    for:
-      minutes: 5
-    id: light_stuck_on
-    trigger: state
   actions:
   - choose:
     - conditions:
@@ -878,21 +872,32 @@
           entity_id: light.hallway
         data:
           transition: 10
-    - conditions:
-      - condition: trigger
-        id: light_stuck_on
-      - condition: state
-        entity_id: binary_sensor.hallway_motion
-        state: 'off'
-        for:
-          minutes: 5
-      sequence:
-      - action: light.turn_off
-        target:
-          entity_id: light.hallway
-        data:
-          transition: 10
   mode: restart
+- id: '1798100000001'
+  alias: 'Hallway: Motion Off Watchdog'
+  description: Checks every minute, so a reload or restart that drops the motion
+    automation's 3 minute timer cannot leave the hallway lit. 2026-12-24.
+  triggers:
+  - trigger: time_pattern
+    minutes: /1
+  conditions:
+  - condition: state
+    entity_id: light.hallway
+    state: 'on'
+    for:
+      minutes: 3
+  - condition: state
+    entity_id: binary_sensor.hallway_motion
+    state: 'off'
+    for:
+      minutes: 3
+  actions:
+  - action: light.turn_off
+    target:
+      entity_id: light.hallway
+    data:
+      transition: 10
+  mode: single
 - id: '1793400000001'
   alias: 'Hallway: Manual Override Latch'
   description: A Hallway Tap press/turn or a Hue-app change (any light change that
