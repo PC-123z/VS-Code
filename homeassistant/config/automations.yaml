@@ -875,8 +875,8 @@
   mode: restart
 - id: '1798100000001'
   alias: 'Hallway: Motion Off Watchdog'
-  description: Checks every minute, so a reload or restart that drops the motion
-    automation's 3 minute timer cannot leave the hallway lit. 2026-12-24.
+  description: Checks every minute, so a reload or restart that drops the motion automation's
+    3 minute timer cannot leave the hallway lit. 2026-12-24.
   triggers:
   - trigger: time_pattern
     minutes: /1
@@ -2046,7 +2046,8 @@
             after: '20:30:00'
             before: 06:30:00
           sequence:
-          - alias: Not in sleep mode yet - just resume whatever scene/state was last applied, no forced override
+          - alias: Not in sleep mode yet - just resume whatever scene/state was last
+              applied, no forced override
             action: script.light_soft_al_on
             data:
               entity_id:
@@ -5318,7 +5319,8 @@
             - light.office_2
             - light.hue_white_lamp_1
             manual_control: true
-        - alias: Nanoleafs to dark red at 10% - a night-light accent, not the burnt orange lamp color
+        - alias: Nanoleafs to dark red at 10% - a night-light accent, not the burnt
+            orange lamp color
           action: script.light_soft_color_on
           data:
             entity_id:
@@ -5372,7 +5374,8 @@
                 - 255
                 - 30
                 - 0
-                brightness_pct: '{{ [10 - 8 * repeat.index / 10, 2] | max | round(1) }}'
+                brightness_pct: '{{ [10 - 8 * repeat.index / 10, 2] | max | round(1)
+                  }}'
                 transition: 170
             - delay:
                 minutes: 3
@@ -5634,7 +5637,12 @@
         action: input_boolean.turn_on
         target:
           entity_id: input_boolean.bedroom2_bedtime_confirming
-      - alias: Courtesy night light while presence is unconfirmed - immediate wayfinding light so a bathroom trip isn't stumbled through in the dark, but nothing else (occupied, fan, full bedtime lighting) commits until real presence is confirmed. continue_on_error - the Nanoleafs drop offline periodically (see the stuck-on watchdog) and a failed call here must not abort the run before the confirm-wait even starts
+      - alias: Courtesy night light while presence is unconfirmed - immediate wayfinding
+          light so a bathroom trip isn't stumbled through in the dark, but nothing
+          else (occupied, fan, full bedtime lighting) commits until real presence
+          is confirmed. continue_on_error - the Nanoleafs drop offline periodically
+          (see the stuck-on watchdog) and a failed call here must not abort the run
+          before the confirm-wait even starts
         continue_on_error: true
         action: script.light_soft_color_on
         data:
@@ -5753,7 +5761,8 @@
             - light.office_2
             - light.hue_white_lamp_1
             manual_control: true
-        - alias: Nanoleafs to dark red at 10% - a night-light accent, not the burnt orange lamp color
+        - alias: Nanoleafs to dark red at 10% - a night-light accent, not the burnt
+            orange lamp color
           action: script.light_soft_color_on
           data:
             entity_id:
@@ -5807,7 +5816,8 @@
                 - 255
                 - 30
                 - 0
-                brightness_pct: '{{ [10 - 8 * repeat.index / 10, 2] | max | round(1) }}'
+                brightness_pct: '{{ [10 - 8 * repeat.index / 10, 2] | max | round(1)
+                  }}'
                 transition: 170
             - delay:
                 minutes: 3
@@ -7371,7 +7381,8 @@
 - id: '1776829563318'
   alias: 'Pico Button 3 - Dim - Big Bedroom: TV Mode'
   description: Time-of-day adaptive TV watching lights. Hue + Nanoleaf color-matched,
-    Nanoleaf brightness capped at 20%. Fan at least 25% only when 65F+ outside (2026-12-24), never lowered. Disables AL and presence.
+    Nanoleaf brightness capped at 20%. Fan at least 25% only when 65F+ outside (2026-12-24),
+    never lowered. Disables AL and presence.
   triggers:
   - device_id: 439cd94b6d0b7203c2c0e131aee2cc31
     domain: lutron_caseta
@@ -10517,7 +10528,7 @@
     - fri
     enabled: false
   - trigger: time
-    at: 08:45:00
+    at: 09:20:00
     weekday:
     - mon
     - tue
@@ -11714,11 +11725,11 @@
     fresh session (timer.funtime_bedtime_countdown idle): sets mood mode (deep red
     lights - ceiling 25%, lamps and Nanoleaf 10%, fans 50%, alarm to Home/Stay, TV
     off) and plays playlist 1 (Sultry Sexy Tunes), resetting counter.funtime_playlist_index
-    to 1. Raise no longer triggers this (2026-12-24: it rotates lighting scenes, see Scene Rotation). Repeat center
-    presses within the hour are handled by the separate "Fun Button - Cycle Playlist"
-    automation, which only changes music. Every press (re)starts the shared 1-hour
-    timer.funtime_bedtime_countdown, which triggers the Bedtime Button routine when
-    it runs out untouched.'
+    to 1. Raise no longer triggers this (2026-12-24: it rotates lighting scenes, see
+    Scene Rotation). Repeat center presses within the hour are handled by the separate
+    "Fun Button - Cycle Playlist" automation, which only changes music. Every press
+    (re)starts the shared 1-hour timer.funtime_bedtime_countdown, which triggers the
+    Bedtime Button routine when it runs out untouched.'
   triggers:
   - device_id: 439cd94b6d0b7203c2c0e131aee2cc31
     domain: lutron_caseta
@@ -21484,7 +21495,8 @@
             }}'
 - id: dishwasher_rinse_aid_alert
   alias: Dishwasher Rinse Aid Alert
-  description: Phone alert when the dishwasher reports rinse aid empty. After 6 PM, at most once a day.
+  description: Phone alert when the dishwasher reports rinse aid empty. After 6 PM,
+    at most once a day.
   triggers:
   - trigger: time
     at: '18:00:00'
@@ -21494,9 +21506,11 @@
   - condition: time
     after: '18:00:00'
   - condition: template
-    value_template: "{{ 'RinseA_Empty' in states('sensor.samsung_dishwasher_da_dw_a51_20_common_alarm_code') }}"
+    value_template: '{{ ''RinseA_Empty'' in states(''sensor.samsung_dishwasher_da_dw_a51_20_common_alarm_code'')
+      }}'
   - condition: template
-    value_template: "{{ this.attributes.last_triggered is none or as_local(this.attributes.last_triggered).date() < now().date() }}"
+    value_template: '{{ this.attributes.last_triggered is none or as_local(this.attributes.last_triggered).date()
+      < now().date() }}'
   actions:
   - action: notify.mobile_app_pc_iphone
     data:
@@ -21505,10 +21519,10 @@
   mode: single
 - id: '1798000000001'
   alias: 'Pico Raise - Big Bedroom: Scene Rotation'
-  description: '2026-12-24. Each raise press steps: 5 dynamic Hue scenes + matching Nanoleaf
-    effect for the time of day (day 6-17, evening 17-22, night 22-6), then back to normal Adaptive
-    Lighting. Lighting only. Scenes hold the manual override until the room is empty 20 min
-    (Reset Override When Empty).'
+  description: '2026-12-24. Each raise press steps: 5 dynamic Hue scenes + matching
+    Nanoleaf effect for the time of day (day 6-17, evening 17-22, night 22-6), then
+    back to normal Adaptive Lighting. Lighting only. Scenes hold the manual override
+    until the room is empty 20 min (Reset Override When Empty).'
   triggers:
   - device_id: 439cd94b6d0b7203c2c0e131aee2cc31
     domain: lutron_caseta
@@ -21518,7 +21532,8 @@
   conditions: []
   actions:
   - variables:
-      step: '{{ (states(''input_number.big_bedroom_scene_index'') | int(0) + 1) % 6 }}'
+      step: '{{ (states(''input_number.big_bedroom_scene_index'') | int(0) + 1) %
+        6 }}'
   - action: input_number.set_value
     target:
       entity_id: input_number.big_bedroom_scene_index
@@ -21585,17 +21600,17 @@
       target:
         entity_id: select.nanoleaf_dynamic_scenes
       data:
-        option: '{% set h = now().hour %}{{ ''Cocoa Beach'' if 7<=h<10 else ''Northern Lights''
-          if 10<=h<12 else ''Lightscape'' if 12<=h<15 else ''Jungle'' if 15<=h<18 else ''Starlight''
-          if 20<=h<22 else ''Sundown'' }}'
+        option: '{% set h = now().hour %}{{ ''Cocoa Beach'' if 7<=h<10 else ''Northern
+          Lights'' if 10<=h<12 else ''Lightscape'' if 12<=h<15 else ''Jungle'' if
+          15<=h<18 else ''Starlight'' if 20<=h<22 else ''Sundown'' }}'
       continue_on_error: true
     - action: light.turn_on
       target:
         entity_id: light.nano_sand_dune
       data:
-        brightness_pct: '{% set h = now().hour %}{{ 80 if 7<=h<12 else 70 if 12<=h<18 else 50
-          if 20<=h<22 else (state_attr(''switch.al_big_bedroom'',''brightness_pct'') | float(30)
-          | round(0)) }}'
+        brightness_pct: '{% set h = now().hour %}{{ 80 if 7<=h<12 else 70 if 12<=h<18
+          else 50 if 20<=h<22 else (state_attr(''switch.al_big_bedroom'',''brightness_pct'')
+          | float(30) | round(0)) }}'
         transition: 2
       continue_on_error: true
     else:
@@ -21617,16 +21632,17 @@
         manual_control: true
       continue_on_error: true
     - variables:
-        period: '{% set h = now().hour %}{{ ''day'' if 6 <= h < 17 else ''evening'' if 17 <=
-          h < 22 else ''night'' }}'
+        period: '{% set h = now().hour %}{{ ''day'' if 6 <= h < 17 else ''evening''
+          if 17 <= h < 22 else ''night'' }}'
     - variables:
         pick: '{% set t = {''day'': [[''sunshine_alexa'', ''Morning Sky''], [''ocean_dawn'',
-          ''Waterfall''], [''frosty_dawn'', ''Northern Lights''], [''crocus'', ''Cotton Candy''],
-          [''tropical_twilight'', ''Cocoa Beach'']], ''evening'': [[''tropical_twilight'', ''Sundown''],
-          [''crocus'', ''Cotton Candy''], [''nutcracker'', ''Jungle''], [''master_bedtoom_evening'',
-          ''Cocoa Beach''], [''starlight'', ''Starlight'']], ''night'': [[''starlight'', ''Starlight''],
-          [''starlight_2'', ''Midnight''], [''blood_moon'', ''Sundown''], [''pc'', ''Northern
-          Lights''], [''tropical_twilight'', ''Mythical'']]} %}{{ t[period][step - 1] }}'
+          ''Waterfall''], [''frosty_dawn'', ''Northern Lights''], [''crocus'', ''Cotton
+          Candy''], [''tropical_twilight'', ''Cocoa Beach'']], ''evening'': [[''tropical_twilight'',
+          ''Sundown''], [''crocus'', ''Cotton Candy''], [''nutcracker'', ''Jungle''],
+          [''master_bedtoom_evening'', ''Cocoa Beach''], [''starlight'', ''Starlight'']],
+          ''night'': [[''starlight'', ''Starlight''], [''starlight_2'', ''Midnight''],
+          [''blood_moon'', ''Sundown''], [''pc'', ''Northern Lights''], [''tropical_twilight'',
+          ''Mythical'']]} %}{{ t[period][step - 1] }}'
     - if:
       - condition: template
         value_template: '{{ period == ''night'' and pick[0] != ''blood_moon'' }}'
@@ -21655,8 +21671,8 @@
       target:
         entity_id: light.nano_sand_dune
       data:
-        brightness_pct: '{{ 60 if period == ''day'' else 35 if period == ''evening'' else 10
-          }}'
+        brightness_pct: '{{ 60 if period == ''day'' else 35 if period == ''evening''
+          else 10 }}'
         transition: 2
       continue_on_error: true
   - action: automation.turn_on
@@ -21666,8 +21682,8 @@
   max: 6
 - id: '1798000000002'
   alias: 'Pico Raise - Big Bedroom: Reset Scene Rotation'
-  description: 2026-12-24. Another button or routine took over the lights, so the next raise
-    press starts at scene 1 and the 20-min scene release no longer applies.
+  description: 2026-12-24. Another button or routine took over the lights, so the
+    next raise press starts at scene 1 and the 20-min scene release no longer applies.
   triggers:
   - device_id: 439cd94b6d0b7203c2c0e131aee2cc31
     domain: lutron_caseta
