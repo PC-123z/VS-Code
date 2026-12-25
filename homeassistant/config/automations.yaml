@@ -3353,7 +3353,7 @@
       - alias: Movement during the 30 s off fade (room clear 10 min to 10 min 32 s)
         condition: template
         value_template: >-
-          {{ states('scene.dining_prefade') not in ['unknown', 'unavailable'] and trigger.from_state is not none
+          {{ states.scene.dining_prefade is not none and trigger.from_state is not none
              and trigger.from_state.state == 'off'
              and 599 <= (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds() <= 632 }}
       sequence:
