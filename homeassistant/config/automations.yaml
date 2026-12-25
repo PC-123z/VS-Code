@@ -13257,12 +13257,17 @@
       entity_id: light.garage_lights
       state: 'off'
     then:
-    - action: script.light_soft_al_on
+    # Run detached: the light turning on restarts this automation, which
+    # would cancel a directly called script and leave the light at 1%.
+    - action: script.turn_on
+      target:
+        entity_id: script.light_soft_al_on
       data:
-        entity_id: light.garage_lights
-        al_switch:
-        - switch.al_garage
-        transition: 1
+        variables:
+          entity_id: light.garage_lights
+          al_switch:
+          - switch.al_garage
+          transition: 1
   - condition: state
     entity_id: light.garage_lights
     state: 'on'
