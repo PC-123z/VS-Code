@@ -21783,7 +21783,7 @@
       {% set off = off + ([''Big Bedroom routine is turned off''] if is_state(''automation.good_morning_routine'',''off'') else []) %}
 
       {{ now().hour >= 22 and is_state(''input_boolean.bedroom2_occupied'',''on'') and state_attr(s,''school_tomorrow'') == true and (is_state(s,''wrong'') or off|count > 0) }}'
-    leds: &id001
+    leds:
     - light.kitchen_occupancy_sensor_rgb_light
     - light.apollo_msr_2_big_bedroom_rgb_light
   actions:
@@ -21793,7 +21793,9 @@
     then:
     - action: light.turn_on
       target:
-        entity_id: *id001
+        entity_id:
+        - light.kitchen_occupancy_sensor_rgb_light
+        - light.apollo_msr_2_big_bedroom_rgb_light
       data:
         rgb_color:
         - 0
@@ -21803,7 +21805,9 @@
         effect: None
     else:
     - repeat:
-        for_each: *id001
+        for_each:
+        - light.kitchen_occupancy_sensor_rgb_light
+        - light.apollo_msr_2_big_bedroom_rgb_light
         sequence:
         - if:
           - condition: template
