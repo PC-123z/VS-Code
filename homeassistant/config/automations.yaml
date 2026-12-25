@@ -20488,20 +20488,7 @@
   mode: single
 - id: '1794600000001'
   alias: 'Christmas Tree: On When Kitchen, Dining or Living Room Occupied'
-  description: Added 2026-12-06. Govee H6871 Christmas tree lights (Dining Room, light.christmas_tree,
-    Govee lights local). ON whenever Kitchen, Dining Room or Living Room presence
-    is confirmed. OFF once no room has reported occupied for 5 min (was 30, user 2026-12-06)
-    - an offline/unavailable sensor counts as empty (user, 2026-12-06); only a sensor
-    reading on turns it on. Goodbye also turns it off. The Twinkly star topper (light.twinkly_star,
-    192.168.70.206, Twinkly integration; replaced the Brizled star on the Kasa plug
-    2026-12-12) is switched with the tree; whenever the tree goes off the star follows.
-    2026-12-12 - neither turns on between 23:50 and 06:00 or while Big Bedroom / Bedroom
-    2 is in sleep mode (turned off by 1794600000006); they come back at 06:00 or when
-    sleep mode ends if someone is in. The star animation (matching the tree's effect)
-    is driven by the twinkly-sync container on the NUC, not by an automation. The
-    star is turned on with an explicit colour because the Twinkly integration ignores
-    a plain turn_on while the star has no stored effects (2026-12-12). On the Lights
-    Watchdog ignore list since this automation handles its own off.
+  description: 'Added 2026-12-06. Govee H6871 Christmas tree lights (Dining Room, light.christmas_tree, Govee lights local). ON whenever Kitchen, Dining Room or Living Room presence is confirmed. OFF once no room has reported occupied for 5 min (was 30, user 2026-12-06) - an offline/unavailable sensor counts as empty (user, 2026-12-06); only a sensor reading on turns it on. Goodbye also turns it off. The Twinkly star topper (light.twinkly_star, 192.168.70.206, Twinkly integration; replaced the Brizled star on the Kasa plug 2026-12-12) is switched with the tree; whenever the tree goes off the star follows. 2026-12-12 - neither turns on between 23:50 and 06:00 or while Big Bedroom / Bedroom 2 is in sleep mode (turned off by 1794600000006); they come back at 06:00 or when sleep mode ends if someone is in. The star animation (matching the tree''s effect) is driven by the twinkly-sync container on the NUC, not by an automation. The star is turned on with an explicit colour because the Twinkly integration ignores a plain turn_on while the star has no stored effects (2026-12-12). On the Lights Watchdog ignore list since this automation handles its own off. 2026-12-25 - Big Bedroom sleep mode no longer affects the tree or star (user); only Bedroom 2 sleep mode and the night window block them.'
   triggers:
   - trigger: state
     entity_id:
@@ -20537,7 +20524,6 @@
   - alias: A bedroom left sleep mode - bring them back if someone is in
     trigger: state
     entity_id:
-    - input_boolean.big_bedroom_asleep
     - input_boolean.bedroom2_asleep
     to: 'off'
     id: occupied
@@ -20552,14 +20538,12 @@
         - light.twinkly_star
         match: any
         state: 'off'
-      - alias: Someone is in, it is outside the 23:50-06:00 night window, and neither
-          bedroom is in sleep mode
+      - alias: Someone is in, it is outside the 23:50-06:00 night window, and Bedroom 2 is not in sleep mode
         condition: template
         value_template: "{% set ids = ['binary_sensor.kitchen_presence_confirmed',
           'binary_sensor.dining_room_presence_confirmed', 'binary_sensor.living_room_presence_confirmed']
           %} {{ 'on' in (ids | map('states') | list)\n   and not (now().hour == 23
-          and now().minute >= 50 or now().hour < 6)\n   and is_state('input_boolean.big_bedroom_asleep',
-          'off')\n   and is_state('input_boolean.bedroom2_asleep', 'off') }}"
+          and now().minute >= 50 or now().hour < 6)\n   and is_state('input_boolean.bedroom2_asleep', 'off') }}"
       sequence:
       - action: light.turn_on
         target:
@@ -21108,16 +21092,12 @@
   mode: restart
 - id: '1794600000006'
   alias: 'Christmas Tree & Star: Off For The Night'
-  description: Added 2026-12-12. Turns light.christmas_tree and light.twinkly_star
-    off at 23:50, or as soon as Big Bedroom or Bedroom 2 goes into sleep mode (input_boolean.big_bedroom_asleep
-    / bedroom2_asleep, user 2026-12-12 - either one). 1794600000001 keeps them off
-    until 06:00 and until both bedrooms are out of sleep mode.
+  description: 'Added 2026-12-12. Turns light.christmas_tree and light.twinkly_star off at 23:50, or as soon as Bedroom 2 goes into sleep mode (input_boolean.bedroom2_asleep). 1794600000001 keeps them off until 06:00 and until Bedroom 2 is out of sleep mode. 2026-12-25 - Big Bedroom sleep mode removed (user).'
   triggers:
   - trigger: time
     at: '23:50:00'
   - trigger: state
     entity_id:
-    - input_boolean.big_bedroom_asleep
     - input_boolean.bedroom2_asleep
     to: 'on'
   actions:
