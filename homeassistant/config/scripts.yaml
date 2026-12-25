@@ -3182,3 +3182,30 @@ light_soft_al_on:
           data:
             entity_id: '{{ repeat.item }}'
             manual_control: false
+dining_fade_reverse:
+  alias: Dining Room - Reverse the off fade
+  description: 2026-12-25. Movement during the 30 s empty-room fade brings the saved
+    look back over 30 s. Detached so further movement cannot cancel it before
+    Adaptive Lighting is switched back on.
+  mode: restart
+  sequence:
+  - action: scene.turn_on
+    target:
+      entity_id: scene.dining_prefade
+    data:
+      transition: 30
+  - delay:
+      seconds: 31
+  - alias: Daytime only - evening colour looks run with AL off
+    condition: time
+    after: 07:00:00
+    before: '18:00:00'
+  - alias: Not while dimmed for the TV
+    condition: template
+    value_template: '{{ state_attr(''light.dining_room_top'', ''brightness'') | int(0)
+      > 13 }}'
+  - action: switch.turn_on
+    target:
+      entity_id:
+      - switch.al_dining_room_bottom
+      - switch.al_dining_room_top
