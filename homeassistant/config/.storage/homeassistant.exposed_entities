@@ -903,6 +903,13 @@
             "should_expose": false
           }
         }
+      },
+      "scene.dining_prefade": {
+        "assistants": {
+          "conversation": {
+            "should_expose": false
+          }
+        }
       }
     },
     "orphaned": {
