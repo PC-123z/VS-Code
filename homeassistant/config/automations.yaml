@@ -824,6 +824,10 @@
         condition: template
         value_template: '{{ not (is_state(''light.hallway'', ''on'') and ''light.hallway''
           in (state_attr(''switch.al_hallway'', ''manual_control'') or [])) }}'
+      - alias: Already lit - leave it alone (2026-12-25)
+        condition: template
+        value_template: >-
+          {{ not (is_state('light.hallway', 'on') and state_attr('light.hallway', 'brightness') | int(0) > 3) }}
       sequence:
       - choose:
         - alias: Sleep mode on - go straight to dim red to avoid white flash
@@ -871,7 +875,7 @@
         target:
           entity_id: light.hallway
         data:
-          transition: 10
+          transition: 3
   mode: restart
 - id: '1798100000001'
   alias: 'Hallway: Motion Off Watchdog'
@@ -1040,8 +1044,8 @@
     - 'off'
     for:
       hours: 0
-      minutes: 3
-      seconds: 30
+      minutes: 5
+      seconds: 0
     id: kitchen_cleared_hue
   - trigger: state
     entity_id:
@@ -1168,6 +1172,10 @@
         condition: state
         entity_id: input_boolean.kitchen_manual_override
         state: 'off'
+      - alias: Already lit - leave it alone, except the 23:45 dishes look and an explicit return to auto (2026-12-25)
+        condition: template
+        value_template: >-
+          {{ not (is_state('light.kitchen', 'on') and state_attr('light.kitchen', 'brightness') | int(0) > 3 and trigger.platform == 'state' and not (now().hour == 23 and 45 <= now().minute < 55)) }}
       - choose:
         - conditions:
           - condition: time
@@ -2342,9 +2350,15 @@
               bb_more: false
           - alias: Lights on NOW (runs in the background so the blip check starts
               at the same moment)
-            action: script.turn_on
-            target:
-              entity_id: script.big_bedroom_lights_on
+            if:
+            - condition: template
+              value_template: >-
+                {{ not (bb_was_lit and ['light.bedroom_ceiling_1', 'light.bedroom_ceiling_2', 'light.bedroom_lamp_1', 'light.bedroom_lamp_2']
+                  | map('state_attr', 'brightness') | map('int', 0) | max > 3) }}
+            then:
+            - action: script.turn_on
+              target:
+                entity_id: script.big_bedroom_lights_on
           - alias: Blip check 1 - does this first movement last 2 s?
             wait_template: '{{ is_state(''binary_sensor.apollo_msr_2_big_bedroom_radar_moving_target'',
               ''off'') }}'
@@ -2712,6 +2726,12 @@
         id:
         - detected
         - button_on
+      - alias: Already lit after a short clear - leave it alone. Longer gaps still run, to undo the shutoff warning colours (2026-12-25)
+        condition: template
+        value_template: >-
+          {{ not (trigger.id == 'detected' and is_state('light.living_room', 'on') and state_attr('light.living_room', 'brightness') | int(0) > 3
+          and trigger.from_state.state == 'off'
+          and (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds() < 475) }}
       sequence:
       - choose:
         - conditions:
@@ -8135,6 +8155,11 @@
         condition: state
         entity_id: input_boolean.bedroom2_manual_override
         state: 'off'
+      - alias: Already lit - leave it alone, except the 22:00 night look (2026-12-25)
+        condition: template
+        value_template: >-
+          {{ not (b2_was_lit and ['light.ribbon', 'light.fluttershy', 'light.office_1', 'light.office_2', 'light.hue_white_lamp_1']
+          | map('state_attr', 'brightness') | map('int', 0) | max > 3 and now().hour != 22) }}
       - choose:
         - alias: Sleep mode active - gentle red bump only, no bright flash
           conditions:
@@ -16275,7 +16300,7 @@
     entity_id: binary_sensor.kitchen_sensor_group
     to: 'off'
     for:
-      seconds: 5
+      seconds: 120
   - alias: Apple TV started playing with the kitchen already empty
     trigger: state
     entity_id:
@@ -16292,12 +16317,12 @@
     condition: template
     value_template: '{{ is_state(''media_player.living_room'', ''playing'') or is_state(''media_player.living_room_2'',
       ''playing'') }}'
-  - alias: Kitchen clear for 5 s
+  - alias: Kitchen clear for 2 min (2026-12-25, was 5 s)
     condition: state
     entity_id: binary_sensor.kitchen_sensor_group
     state: 'off'
     for:
-      seconds: 5
+      seconds: 120
   - alias: Kitchen hold not active
     condition: state
     entity_id:
@@ -16322,7 +16347,7 @@
     target:
       entity_id: light.kitchen
     data:
-      transition: 30
+      transition: 5
   mode: single
 - id: '1791500000001'
   alias: 'Watchdog: Living Room Apple TV integration frozen'
