@@ -905,3 +905,17 @@ emulated_hue:
 homeassistant:
   allowlist_external_dirs:
     - /config/lights_watchdog
+
+# School-night alarm check (2026-12-25). Calendar and target times live in the script.
+command_line:
+  - sensor:
+      name: School Night Alarm Check
+      unique_id: school_night_alarm_check
+      command: "python3 /config/school_alarm_check.py"
+      scan_interval: 60
+      command_timeout: 30
+      value_template: "{{ value_json.state }}"
+      json_attributes:
+        - school_tomorrow
+        - problems
+        - date_checked

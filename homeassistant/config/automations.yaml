@@ -21763,3 +21763,83 @@
     data:
       value: 0
   mode: queued
+- id: '1798200000001'
+  alias: 'School Night: Alarm Warning Lights'
+  description: Green kitchen and Big Bedroom Apollo LEDs 10PM-midnight while the kids are here (bedroom2_occupied), tomorrow is a JCPS school day and a Good Morning alarm is wrong. Re-asserted every minute because other automations also use the Big Bedroom LED.
+  triggers:
+  - trigger: time_pattern
+    minutes: /1
+  - trigger: state
+    entity_id:
+    - sensor.school_night_alarm_check
+    - input_boolean.bedroom2_occupied
+  variables:
+    warn: '{% set s = ''sensor.school_night_alarm_check'' %}
+
+      {% set off = [] %}
+
+      {% set off = off + ([''Bedroom 2 routine is turned off''] if is_state(''automation.bedroom_2_good_morning_routine'',''off'') else []) %}
+
+      {% set off = off + ([''Big Bedroom routine is turned off''] if is_state(''automation.good_morning_routine'',''off'') else []) %}
+
+      {{ now().hour >= 22 and is_state(''input_boolean.bedroom2_occupied'',''on'') and state_attr(s,''school_tomorrow'') == true and (is_state(s,''wrong'') or off|count > 0) }}'
+    leds: &id001
+    - light.kitchen_occupancy_sensor_rgb_light
+    - light.apollo_msr_2_big_bedroom_rgb_light
+  actions:
+  - if:
+    - condition: template
+      value_template: '{{ warn }}'
+    then:
+    - action: light.turn_on
+      target:
+        entity_id: *id001
+      data:
+        rgb_color:
+        - 0
+        - 255
+        - 0
+        brightness_pct: 30
+        effect: None
+    else:
+    - repeat:
+        for_each: *id001
+        sequence:
+        - if:
+          - condition: template
+            value_template: '{{ is_state(repeat.item,''on'') and state_attr(repeat.item,''rgb_color'') | list == [0,255,0] }}'
+          then:
+          - action: light.turn_off
+            target:
+              entity_id: '{{ repeat.item }}'
+  mode: queued
+  max: 3
+- id: '1798200000002'
+  alias: 'School Night: Alarm Warning Phone Alert'
+  description: 'iPhone alert at 10:00, 10:30, 11:00 and 11:30 PM under the same conditions as School Night: Alarm Warning Lights.'
+  triggers:
+  - trigger: time_pattern
+    minutes: /30
+  conditions:
+  - condition: template
+    value_template: '{% set s = ''sensor.school_night_alarm_check'' %}
+
+      {% set off = [] %}
+
+      {% set off = off + ([''Bedroom 2 routine is turned off''] if is_state(''automation.bedroom_2_good_morning_routine'',''off'') else []) %}
+
+      {% set off = off + ([''Big Bedroom routine is turned off''] if is_state(''automation.good_morning_routine'',''off'') else []) %}
+
+      {{ now().hour >= 22 and is_state(''input_boolean.bedroom2_occupied'',''on'') and state_attr(s,''school_tomorrow'') == true and (is_state(s,''wrong'') or off|count > 0) }}'
+  actions:
+  - action: notify.mobile_app_pc_iphone
+    data:
+      title: 'School night: check the alarms'
+      message: '{% set p = [state_attr(''sensor.school_night_alarm_check'',''problems'')] if state_attr(''sensor.school_night_alarm_check'',''problems'') else [] %}
+
+        {% if is_state(''automation.bedroom_2_good_morning_routine'',''off'') %}{% set p = p + [''Bedroom 2 routine is turned off''] %}{% endif %}
+
+        {% if is_state(''automation.good_morning_routine'',''off'') %}{% set p = p + [''Big Bedroom routine is turned off''] %}{% endif %}
+
+        School tomorrow. {{ p | join(''; '') }}.'
+  mode: single
