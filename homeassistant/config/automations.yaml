@@ -73,12 +73,12 @@
   triggers:
   - trigger: time
     at: '17:15:00'
-    enabled: true
+    enabled: false
     weekday:
     - thu
   - trigger: time
-    at: '18:30:00'
-    enabled: false
+    at: '18:45:00'
+    enabled: true
     weekday:
     - sat
   conditions: []
@@ -826,8 +826,8 @@
           in (state_attr(''switch.al_hallway'', ''manual_control'') or [])) }}'
       - alias: Already lit - leave it alone (2026-12-25)
         condition: template
-        value_template: >-
-          {{ not (is_state('light.hallway', 'on') and state_attr('light.hallway', 'brightness') | int(0) > 3) }}
+        value_template: '{{ not (is_state(''light.hallway'', ''on'') and state_attr(''light.hallway'',
+          ''brightness'') | int(0) > 3) }}'
       sequence:
       - choose:
         - alias: Sleep mode on - go straight to dim red to avoid white flash
@@ -1172,10 +1172,12 @@
         condition: state
         entity_id: input_boolean.kitchen_manual_override
         state: 'off'
-      - alias: Already lit - leave it alone, except the 23:45 dishes look and an explicit return to auto (2026-12-25)
+      - alias: Already lit - leave it alone, except the 23:45 dishes look and an explicit
+          return to auto (2026-12-25)
         condition: template
-        value_template: >-
-          {{ not (is_state('light.kitchen', 'on') and state_attr('light.kitchen', 'brightness') | int(0) > 3 and trigger.platform == 'state' and not (now().hour == 23 and 45 <= now().minute < 55)) }}
+        value_template: '{{ not (is_state(''light.kitchen'', ''on'') and state_attr(''light.kitchen'',
+          ''brightness'') | int(0) > 3 and trigger.platform == ''state'' and not (now().hour
+          == 23 and 45 <= now().minute < 55)) }}'
       - choose:
         - conditions:
           - condition: time
@@ -2352,9 +2354,9 @@
               at the same moment)
             if:
             - condition: template
-              value_template: >-
-                {{ not (bb_was_lit and ['light.bedroom_ceiling_1', 'light.bedroom_ceiling_2', 'light.bedroom_lamp_1', 'light.bedroom_lamp_2']
-                  | map('state_attr', 'brightness') | map('int', 0) | max > 3) }}
+              value_template: "{{ not (bb_was_lit and ['light.bedroom_ceiling_1',
+                'light.bedroom_ceiling_2', 'light.bedroom_lamp_1', 'light.bedroom_lamp_2']\n
+                \ | map('state_attr', 'brightness') | map('int', 0) | max > 3) }}"
             then:
             - action: script.turn_on
               target:
@@ -2726,12 +2728,13 @@
         id:
         - detected
         - button_on
-      - alias: Already lit after a short clear - leave it alone. Longer gaps still run, to undo the shutoff warning colours (2026-12-25)
+      - alias: Already lit after a short clear - leave it alone. Longer gaps still
+          run, to undo the shutoff warning colours (2026-12-25)
         condition: template
-        value_template: >-
-          {{ not (trigger.id == 'detected' and is_state('light.living_room', 'on') and state_attr('light.living_room', 'brightness') | int(0) > 3
-          and trigger.from_state.state == 'off'
-          and (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds() < 475) }}
+        value_template: '{{ not (trigger.id == ''detected'' and is_state(''light.living_room'',
+          ''on'') and state_attr(''light.living_room'', ''brightness'') | int(0) >
+          3 and trigger.from_state.state == ''off'' and (trigger.to_state.last_changed
+          - trigger.from_state.last_changed).total_seconds() < 475) }}'
       sequence:
       - choose:
         - conditions:
@@ -2871,8 +2874,7 @@
       ''playing'') | list | count > 0 or is_state(''sensor.jellyfin_tiny_living_room_state'',
       ''playing'') or is_state(''media_player.living_room_tv'', ''playing'') or is_state(''sensor.living_room_tv_ma_state'',
       ''playing'') or is_state(''media_player.living_room'', ''playing'') or is_state(''input_boolean.dining_room_tv_dim'',
-      ''on'') 
-      or (is_state(''binary_sensor.ps5_living_room'', ''on'') and is_state_attr(''media_player.living_room_av'',
+      ''on'') or (is_state(''binary_sensor.ps5_living_room'', ''on'') and is_state_attr(''media_player.living_room_av'',
       ''source'', ''PlayStation 5'')) }}'
   actions:
   - choose:
@@ -3063,7 +3065,8 @@
         - action: input_boolean.turn_off
           target:
             entity_id: input_boolean.dining_room_tv_dim
-      - alias: Save the current look so movement during the fade can bring it back (2026-12-25)
+      - alias: Save the current look so movement during the fade can bring it back
+          (2026-12-25)
         if:
         - condition: state
           entity_id:
@@ -3352,10 +3355,9 @@
         state: 'off'
       - alias: Movement during the 30 s off fade (room clear 10 min to 10 min 32 s)
         condition: template
-        value_template: >-
-          {{ states.scene.dining_prefade is not none and trigger.from_state is not none
-             and trigger.from_state.state == 'off'
-             and 599 <= (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds() <= 632 }}
+        value_template: "{{ states.scene.dining_prefade is not none and trigger.from_state
+          is not none\n   and trigger.from_state.state == 'off'\n   and 599 <= (trigger.to_state.last_changed
+          - trigger.from_state.last_changed).total_seconds() <= 632 }}"
       sequence:
       - action: script.turn_on
         target:
@@ -3367,16 +3369,16 @@
         condition: state
         entity_id: input_boolean.dining_room_manual_override
         state: 'off'
-      - alias: Lights already on and no off was sent (clear under 10 min) - leave them
-          alone. Still runs if the TV is playing and they are bright, or a bulb group
-          is off or stuck at 1% (2026-12-25)
+      - alias: Lights already on and no off was sent (clear under 10 min) - leave
+          them alone. Still runs if the TV is playing and they are bright, or a bulb
+          group is off or stuck at 1% (2026-12-25)
         condition: template
-        value_template: >-
-          {% set levels = ['light.dining_room_top', 'light.dining_room_bottom']
-             | map('state_attr', 'brightness') | map('int', 0) | list %}
-          {% set brief = trigger.from_state is not none and trigger.from_state.state == 'off'
-             and (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds() < 595 %}
-          {{ not (brief and levels | min > 3 and not (tv_playing and levels | max > 13)) }}
+        value_template: "{% set levels = ['light.dining_room_top', 'light.dining_room_bottom']\n
+          \  | map('state_attr', 'brightness') | map('int', 0) | list %}\n{% set brief
+          = trigger.from_state is not none and trigger.from_state.state == 'off'\n
+          \  and (trigger.to_state.last_changed - trigger.from_state.last_changed).total_seconds()
+          < 595 %}\n{{ not (brief and levels | min > 3 and not (tv_playing and levels
+          | max > 13)) }}"
       sequence:
       - choose:
         - conditions:
@@ -8046,7 +8048,8 @@
             - fri
           sequence:
           - variables:
-              lamps_off: "{{ ['light.ribbon','light.fluttershy'] | select('is_state','off') | list }}"
+              lamps_off: '{{ [''light.ribbon'',''light.fluttershy''] | select(''is_state'',''off'')
+                | list }}'
           - if:
             - condition: template
               value_template: '{{ lamps_off | length > 0 }}'
@@ -8193,9 +8196,9 @@
         state: 'off'
       - alias: Already lit - leave it alone, except the 22:00 night look (2026-12-25)
         condition: template
-        value_template: >-
-          {{ not (b2_was_lit and ['light.ribbon', 'light.fluttershy', 'light.office_1', 'light.office_2', 'light.hue_white_lamp_1']
-          | map('state_attr', 'brightness') | map('int', 0) | max > 3 and now().hour != 22) }}
+        value_template: '{{ not (b2_was_lit and [''light.ribbon'', ''light.fluttershy'',
+          ''light.office_1'', ''light.office_2'', ''light.hue_white_lamp_1''] | map(''state_attr'',
+          ''brightness'') | map(''int'', 0) | max > 3 and now().hour != 22) }}'
       - choose:
         - alias: Sleep mode active - gentle red bump only, no bright flash
           conditions:
@@ -8314,7 +8317,8 @@
                 adapt_color: true
                 adapt_brightness: true
           - variables:
-              lamps_off: "{{ ['light.ribbon','light.fluttershy'] | select('is_state','off') | list }}"
+              lamps_off: '{{ [''light.ribbon'',''light.fluttershy''] | select(''is_state'',''off'')
+                | list }}'
           - if:
             - condition: template
               value_template: '{{ lamps_off | length > 0 }}'
@@ -10932,17 +10936,17 @@
                 seconds: 18
             - if:
               - condition: template
-                value_template: >-
-                  {{ (state_attr('automation.wake_up_volume_turned_down_means_up', 'last_triggered')
-                    or as_datetime('2000-01-01T00:00:00+00:00')) < states.input_boolean.good_morning_active.last_changed }}
+                value_template: "{{ (state_attr('automation.wake_up_volume_turned_down_means_up',
+                  'last_triggered')\n  or as_datetime('2000-01-01T00:00:00+00:00'))
+                  < states.input_boolean.good_morning_active.last_changed }}"
               then:
               - continue_on_error: true
                 action: media_player.volume_set
                 target:
                   entity_id: media_player.bedroom
                 data:
-                  volume_level: '{{ [0.05 + (repeat.index * 0.0125), 0.15] | min | round(3)
-                    }}'
+                  volume_level: '{{ [0.05 + (repeat.index * 0.0125), 0.15] | min |
+                    round(3) }}'
         - alias: Bail out if the routine was cancelled during the ramp - Goodbye,
             the sleep flag, or the hard cap can all clear good_morning_active mid-run
           if:
@@ -13320,8 +13324,6 @@
       entity_id: light.garage_lights
       state: 'off'
     then:
-    # Run detached: the light turning on restarts this automation, which
-    # would cancel a directly called script and leave the light at 1%.
     - action: script.turn_on
       target:
         entity_id: script.light_soft_al_on
@@ -20556,7 +20558,22 @@
   mode: single
 - id: '1794600000001'
   alias: 'Christmas Tree: On When Kitchen, Dining or Living Room Occupied'
-  description: 'Added 2026-12-06. Govee H6871 Christmas tree lights (Dining Room, light.christmas_tree, Govee lights local). ON whenever Kitchen, Dining Room or Living Room presence is confirmed. OFF once no room has reported occupied for 5 min (was 30, user 2026-12-06) - an offline/unavailable sensor counts as empty (user, 2026-12-06); only a sensor reading on turns it on. Goodbye also turns it off. The Twinkly star topper (light.twinkly_star, 192.168.70.206, Twinkly integration; replaced the Brizled star on the Kasa plug 2026-12-12) is switched with the tree; whenever the tree goes off the star follows. 2026-12-12 - neither turns on between 23:50 and 06:00 or while Big Bedroom / Bedroom 2 is in sleep mode (turned off by 1794600000006); they come back at 06:00 or when sleep mode ends if someone is in. The star animation (matching the tree''s effect) is driven by the twinkly-sync container on the NUC, not by an automation. The star is turned on with an explicit colour because the Twinkly integration ignores a plain turn_on while the star has no stored effects (2026-12-12). On the Lights Watchdog ignore list since this automation handles its own off. 2026-12-25 - Big Bedroom sleep mode no longer affects the tree or star (user); only Bedroom 2 sleep mode and the night window block them.'
+  description: Added 2026-12-06. Govee H6871 Christmas tree lights (Dining Room, light.christmas_tree,
+    Govee lights local). ON whenever Kitchen, Dining Room or Living Room presence
+    is confirmed. OFF once no room has reported occupied for 5 min (was 30, user 2026-12-06)
+    - an offline/unavailable sensor counts as empty (user, 2026-12-06); only a sensor
+    reading on turns it on. Goodbye also turns it off. The Twinkly star topper (light.twinkly_star,
+    192.168.70.206, Twinkly integration; replaced the Brizled star on the Kasa plug
+    2026-12-12) is switched with the tree; whenever the tree goes off the star follows.
+    2026-12-12 - neither turns on between 23:50 and 06:00 or while Big Bedroom / Bedroom
+    2 is in sleep mode (turned off by 1794600000006); they come back at 06:00 or when
+    sleep mode ends if someone is in. The star animation (matching the tree's effect)
+    is driven by the twinkly-sync container on the NUC, not by an automation. The
+    star is turned on with an explicit colour because the Twinkly integration ignores
+    a plain turn_on while the star has no stored effects (2026-12-12). On the Lights
+    Watchdog ignore list since this automation handles its own off. 2026-12-25 - Big
+    Bedroom sleep mode no longer affects the tree or star (user); only Bedroom 2 sleep
+    mode and the night window block them.
   triggers:
   - trigger: state
     entity_id:
@@ -20606,12 +20623,14 @@
         - light.twinkly_star
         match: any
         state: 'off'
-      - alias: Someone is in, it is outside the 23:50-06:00 night window, and Bedroom 2 is not in sleep mode
+      - alias: Someone is in, it is outside the 23:50-06:00 night window, and Bedroom
+          2 is not in sleep mode
         condition: template
         value_template: "{% set ids = ['binary_sensor.kitchen_presence_confirmed',
           'binary_sensor.dining_room_presence_confirmed', 'binary_sensor.living_room_presence_confirmed']
           %} {{ 'on' in (ids | map('states') | list)\n   and not (now().hour == 23
-          and now().minute >= 50 or now().hour < 6)\n   and is_state('input_boolean.bedroom2_asleep', 'off') }}"
+          and now().minute >= 50 or now().hour < 6)\n   and is_state('input_boolean.bedroom2_asleep',
+          'off') }}"
       sequence:
       - action: light.turn_on
         target:
@@ -21160,7 +21179,10 @@
   mode: restart
 - id: '1794600000006'
   alias: 'Christmas Tree & Star: Off For The Night'
-  description: 'Added 2026-12-12. Turns light.christmas_tree and light.twinkly_star off at 23:50, or as soon as Bedroom 2 goes into sleep mode (input_boolean.bedroom2_asleep). 1794600000001 keeps them off until 06:00 and until Bedroom 2 is out of sleep mode. 2026-12-25 - Big Bedroom sleep mode removed (user).'
+  description: Added 2026-12-12. Turns light.christmas_tree and light.twinkly_star
+    off at 23:50, or as soon as Bedroom 2 goes into sleep mode (input_boolean.bedroom2_asleep).
+    1794600000001 keeps them off until 06:00 and until Bedroom 2 is out of sleep mode.
+    2026-12-25 - Big Bedroom sleep mode removed (user).
   triggers:
   - trigger: time
     at: '23:50:00'
@@ -21328,7 +21350,8 @@
   description: 'While a Big Bedroom wake-up routine is running, changing the bedroom
     speaker volume by hand (up or down, 2026-12-26) confirms someone is awake: stops
     script.wake_up_escalation, cancels the remaining greetings and makes the routine
-    hold the new level. Ignores the first 60 s, when the routine sets the starting volume.'
+    hold the new level. Ignores the first 60 s, when the routine sets the starting
+    volume.'
   triggers:
   - trigger: state
     entity_id: media_player.bedroom
@@ -21338,23 +21361,21 @@
     entity_id: input_boolean.good_morning_active
     state: 'on'
   - condition: template
-    value_template: >-
-      {% set old = trigger.from_state.attributes.get('volume_level') %}
-      {% set new = trigger.to_state.attributes.get('volume_level') %}
-      {% set started = state_attr('script.wake_up_escalation', 'last_triggered') %}
-      {% set held = states('input_number.wake_up_volume') | float(0.15) %}
-      {# the Nap Wake Up routine ramps to 0.20 on its own #}
-      {% set top = [held, 0.2] | max if (state_attr('automation.good_morning_routine', 'current') or 0) > 0 else held %}
-      {{ old is not none and new is not none and started is not none
-         and (now() - started).total_seconds() > 60
-         and ((new > old and new > top + 0.005) or (new < old and new < held - 0.005)) }}
+    value_template: "{% set old = trigger.from_state.attributes.get('volume_level')
+      %} {% set new = trigger.to_state.attributes.get('volume_level') %} {% set started
+      = state_attr('script.wake_up_escalation', 'last_triggered') %} {% set held =
+      states('input_number.wake_up_volume') | float(0.15) %} {# the Nap Wake Up routine
+      ramps to 0.20 on its own #} {% set top = [held, 0.2] | max if (state_attr('automation.good_morning_routine',
+      'current') or 0) > 0 else held %} {{ old is not none and new is not none and
+      started is not none\n   and (now() - started).total_seconds() > 60\n   and ((new
+      > old and new > top + 0.005) or (new < old and new < held - 0.005)) }}"
   actions:
   - action: input_number.set_value
     target:
       entity_id: input_number.wake_up_volume
     data:
-      value: '{{ [[trigger.to_state.attributes.volume_level | float, 0.05] | max, 0.6]
-        | min | round(2) }}'
+      value: '{{ [[trigger.to_state.attributes.volume_level | float, 0.05] | max,
+        0.6] | min | round(2) }}'
   - action: input_boolean.turn_on
     target:
       entity_id: input_boolean.wake_up_confirmed
@@ -21834,7 +21855,10 @@
   mode: queued
 - id: '1798200000001'
   alias: 'School Night: Alarm Warning Lights'
-  description: Green kitchen and Big Bedroom Apollo LEDs 10PM-midnight while the kids are here (bedroom2_occupied), tomorrow is a JCPS school day and a Good Morning alarm is wrong. Re-asserted every minute because other automations also use the Big Bedroom LED.
+  description: Green kitchen and Big Bedroom Apollo LEDs 10PM-midnight while the kids
+    are here (bedroom2_occupied), tomorrow is a JCPS school day and a Good Morning
+    alarm is wrong. Re-asserted every minute because other automations also use the
+    Big Bedroom LED.
   triggers:
   - trigger: time_pattern
     minutes: /1
@@ -21847,11 +21871,15 @@
 
       {% set off = [] %}
 
-      {% set off = off + ([''Bedroom 2 routine is turned off''] if is_state(''automation.bedroom_2_good_morning_routine'',''off'') else []) %}
+      {% set off = off + ([''Bedroom 2 routine is turned off''] if is_state(''automation.bedroom_2_good_morning_routine'',''off'')
+      else []) %}
 
-      {% set off = off + ([''Big Bedroom routine is turned off''] if is_state(''automation.good_morning_routine_3'',''off'') else []) %}
+      {% set off = off + ([''Big Bedroom routine is turned off''] if is_state(''automation.good_morning_routine_3'',''off'')
+      else []) %}
 
-      {{ now().hour >= 22 and is_state(''input_boolean.bedroom2_occupied'',''on'') and state_attr(s,''school_tomorrow'') == true and (is_state(s,''wrong'') or off|count > 0) }}'
+      {{ now().hour >= 22 and is_state(''input_boolean.bedroom2_occupied'',''on'')
+      and state_attr(s,''school_tomorrow'') == true and (is_state(s,''wrong'') or
+      off|count > 0) }}'
     leds:
     - light.kitchen_occupancy_sensor_rgb_light
     - light.apollo_msr_2_big_bedroom_rgb_light
@@ -21880,7 +21908,8 @@
         sequence:
         - if:
           - condition: template
-            value_template: '{{ is_state(repeat.item,''on'') and state_attr(repeat.item,''rgb_color'') | list == [0,255,0] }}'
+            value_template: '{{ is_state(repeat.item,''on'') and state_attr(repeat.item,''rgb_color'')
+              | list == [0,255,0] }}'
           then:
           - action: light.turn_off
             target:
@@ -21889,7 +21918,8 @@
   max: 3
 - id: '1798200000002'
   alias: 'School Night: Alarm Warning Phone Alert'
-  description: 'iPhone alert at 10:00, 10:30, 11:00 and 11:30 PM under the same conditions as School Night: Alarm Warning Lights.'
+  description: 'iPhone alert at 10:00, 10:30, 11:00 and 11:30 PM under the same conditions
+    as School Night: Alarm Warning Lights.'
   triggers:
   - trigger: time_pattern
     minutes: /30
@@ -21899,20 +21929,27 @@
 
       {% set off = [] %}
 
-      {% set off = off + ([''Bedroom 2 routine is turned off''] if is_state(''automation.bedroom_2_good_morning_routine'',''off'') else []) %}
+      {% set off = off + ([''Bedroom 2 routine is turned off''] if is_state(''automation.bedroom_2_good_morning_routine'',''off'')
+      else []) %}
 
-      {% set off = off + ([''Big Bedroom routine is turned off''] if is_state(''automation.good_morning_routine_3'',''off'') else []) %}
+      {% set off = off + ([''Big Bedroom routine is turned off''] if is_state(''automation.good_morning_routine_3'',''off'')
+      else []) %}
 
-      {{ now().hour >= 22 and is_state(''input_boolean.bedroom2_occupied'',''on'') and state_attr(s,''school_tomorrow'') == true and (is_state(s,''wrong'') or off|count > 0) }}'
+      {{ now().hour >= 22 and is_state(''input_boolean.bedroom2_occupied'',''on'')
+      and state_attr(s,''school_tomorrow'') == true and (is_state(s,''wrong'') or
+      off|count > 0) }}'
   actions:
   - action: notify.mobile_app_pc_iphone
     data:
       title: 'School night: check the alarms'
-      message: '{% set p = [state_attr(''sensor.school_night_alarm_check'',''problems'')] if state_attr(''sensor.school_night_alarm_check'',''problems'') else [] %}
+      message: '{% set p = [state_attr(''sensor.school_night_alarm_check'',''problems'')]
+        if state_attr(''sensor.school_night_alarm_check'',''problems'') else [] %}
 
-        {% if is_state(''automation.bedroom_2_good_morning_routine'',''off'') %}{% set p = p + [''Bedroom 2 routine is turned off''] %}{% endif %}
+        {% if is_state(''automation.bedroom_2_good_morning_routine'',''off'') %}{%
+        set p = p + [''Bedroom 2 routine is turned off''] %}{% endif %}
 
-        {% if is_state(''automation.good_morning_routine_3'',''off'') %}{% set p = p + [''Big Bedroom routine is turned off''] %}{% endif %}
+        {% if is_state(''automation.good_morning_routine_3'',''off'') %}{% set p =
+        p + [''Big Bedroom routine is turned off''] %}{% endif %}
 
         School tomorrow. {{ p | join(''; '') }}.'
   mode: single
