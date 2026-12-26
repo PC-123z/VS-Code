@@ -10930,13 +10930,19 @@
             sequence:
             - delay:
                 seconds: 18
-            - continue_on_error: true
-              action: media_player.volume_set
-              target:
-                entity_id: media_player.bedroom
-              data:
-                volume_level: '{{ [0.05 + (repeat.index * 0.0125), 0.15] | min | round(3)
-                  }}'
+            - if:
+              - condition: template
+                value_template: >-
+                  {{ (state_attr('automation.wake_up_volume_turned_down_means_up', 'last_triggered')
+                    or as_datetime('2000-01-01T00:00:00+00:00')) < states.input_boolean.good_morning_active.last_changed }}
+              then:
+              - continue_on_error: true
+                action: media_player.volume_set
+                target:
+                  entity_id: media_player.bedroom
+                data:
+                  volume_level: '{{ [0.05 + (repeat.index * 0.0125), 0.15] | min | round(3)
+                    }}'
         - alias: Bail out if the routine was cancelled during the ramp - Goodbye,
             the sleep flag, or the hard cap can all clear good_morning_active mid-run
           if:
@@ -11229,6 +11235,10 @@
             %} {{ is_state(''input_boolean.good_morning_active'', ''on'') and s is
             not none and (s.state == ''on'' or (now() - s.last_changed).total_seconds()
             < 120) }}'
+      - alias: Skip the greeting if both are used up, e.g. volume changed by hand
+        condition: numeric_state
+        entity_id: counter.good_morning_announcements
+        below: 2
       - alias: Hold the announcement-in-progress flag while speaking, so the music
           branch cannot replace the queue underneath the greeting
         action: input_boolean.turn_on
@@ -21301,13 +21311,24 @@
   - action: input_boolean.turn_on
     target:
       entity_id: input_boolean.wake_up_confirmed
+  - alias: Dimmer On button also cancels the remaining greetings (2026-12-26)
+    if:
+    - condition: template
+      value_template: '{{ trigger.platform == ''event'' and trigger.event.data.get(''subtype'')
+        == 1 }}'
+    then:
+    - action: counter.set_value
+      target:
+        entity_id: counter.good_morning_announcements
+      data:
+        value: 2
   mode: single
 - id: '1794900000002'
   alias: 'Wake Up: Volume Turned Down Means Up'
-  description: While a Big Bedroom wake-up routine is running, turning the bedroom
-    speaker below the level the routine is holding confirms someone is up (stops script.wake_up_escalation)
-    and makes the routine hold the new, lower level. Ignores the first 60 s, when
-    the routine itself sets the starting volume.
+  description: 'While a Big Bedroom wake-up routine is running, changing the bedroom
+    speaker volume by hand (up or down, 2026-12-26) confirms someone is awake: stops
+    script.wake_up_escalation, cancels the remaining greetings and makes the routine
+    hold the new level. Ignores the first 60 s, when the routine sets the starting volume.'
   triggers:
   - trigger: state
     entity_id: media_player.bedroom
@@ -21317,22 +21338,32 @@
     entity_id: input_boolean.good_morning_active
     state: 'on'
   - condition: template
-    value_template: "{% set old = trigger.from_state.attributes.get('volume_level')
-      %} {% set new = trigger.to_state.attributes.get('volume_level') %} {% set started
-      = state_attr('script.wake_up_escalation', 'last_triggered') %} {{ old is not
-      none and new is not none and new < old\n   and new < (states('input_number.wake_up_volume')
-      | float(0.15)) - 0.005\n   and started is not none and (now() - started).total_seconds()
-      > 60 }}"
+    value_template: >-
+      {% set old = trigger.from_state.attributes.get('volume_level') %}
+      {% set new = trigger.to_state.attributes.get('volume_level') %}
+      {% set started = state_attr('script.wake_up_escalation', 'last_triggered') %}
+      {% set held = states('input_number.wake_up_volume') | float(0.15) %}
+      {# the Nap Wake Up routine ramps to 0.20 on its own #}
+      {% set top = [held, 0.2] | max if (state_attr('automation.good_morning_routine', 'current') or 0) > 0 else held %}
+      {{ old is not none and new is not none and started is not none
+         and (now() - started).total_seconds() > 60
+         and ((new > old and new > top + 0.005) or (new < old and new < held - 0.005)) }}
   actions:
   - action: input_number.set_value
     target:
       entity_id: input_number.wake_up_volume
     data:
-      value: '{{ [trigger.to_state.attributes.volume_level | float, 0.05] | max |
-        round(2) }}'
+      value: '{{ [[trigger.to_state.attributes.volume_level | float, 0.05] | max, 0.6]
+        | min | round(2) }}'
   - action: input_boolean.turn_on
     target:
       entity_id: input_boolean.wake_up_confirmed
+  - alias: Use up both greetings so neither one plays
+    action: counter.set_value
+    target:
+      entity_id: counter.good_morning_announcements
+    data:
+      value: 2
   mode: restart
 - id: '1794700000005'
   alias: 'Bathroom Sync: Bathroom Leads Roam'

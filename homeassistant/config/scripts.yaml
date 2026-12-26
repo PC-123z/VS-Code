@@ -3136,6 +3136,10 @@ wake_up_escalation:
         - condition: state
           entity_id: input_boolean.good_morning_active
           state: 'on'
+        - condition: template
+          value_template: >-
+            {{ (state_attr('automation.wake_up_volume_turned_down_means_up', 'last_triggered')
+              or as_datetime('2000-01-01T00:00:00+00:00')) < states.input_boolean.good_morning_active.last_changed }}
         then:
         - action: input_number.set_value
           target:
