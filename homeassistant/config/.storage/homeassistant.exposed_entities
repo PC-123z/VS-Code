@@ -117,26 +117,6 @@
           }
         }
       },
-      "media_player.appletv_2": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
-      "media_player.appletv": {
-        "assistants": {
-          "cloud.alexa": {
-            "should_expose": false
-          },
-          "cloud.google_assistant": {
-            "should_expose": false
-          }
-        }
-      },
       "media_player.appletv_3": {
         "assistants": {
           "cloud.alexa": {
@@ -922,7 +902,6 @@
       "sensor.door_battery": 1796332084,
       "automation.sonos_portable_battery_recovered": 1796332084,
       "automation.good_morning_bathroom_speaker_join": 1796332084,
-      "media_player.appletv_2": 1796332084,
       "media_player.appletv_3": 1796332084,
       "media_player.appletv_5": 1796332084,
       "media_player.appletv_6": 1796332084,
