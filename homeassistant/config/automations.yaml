@@ -4081,19 +4081,26 @@
     - action: alarm_control_panel.alarm_arm_home
       target:
         entity_id: alarm_control_panel.3302_alarm
-  - alias: Ensure fan.big_bedroom_fan is at least 25% - never lowers a fan that is
-      already higher
-    if:
-    - condition: template
-      value_template: '{{ not is_state(''fan.big_bedroom_fan'',''on'') or (state_attr(''fan.big_bedroom_fan'',''percentage'')
-        | int(0)) < 25 }}'
-    then:
-    - action: fan.turn_on
-      target:
-        entity_id: fan.big_bedroom_fan
-      data:
-        percentage: 25
-      enabled: true
+  - alias: Big bedroom fan - off below 65F outside, else at least 25% without lowering it
+    choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 }}'
+      sequence:
+      - continue_on_error: true
+        action: fan.turn_off
+        target:
+          entity_id: fan.big_bedroom_fan
+    - conditions:
+      - condition: template
+        value_template: '{{ not is_state(''fan.big_bedroom_fan'',''on'') or (state_attr(''fan.big_bedroom_fan'',''percentage'') | int(0)) < 25 }}'
+      sequence:
+      - continue_on_error: true
+        action: fan.turn_on
+        target:
+          entity_id: fan.big_bedroom_fan
+        data:
+          percentage: 25
   - alias: Ensure fan.bedroom_purifier is at least 25% - never lowers a fan that is
       already higher
     if:
@@ -4419,20 +4426,26 @@
     - action: alarm_control_panel.alarm_arm_home
       target:
         entity_id: alarm_control_panel.3302_alarm
-  - alias: Ensure fan.big_bedroom_fan is at least 25% - never lowers a fan that is
-      already higher
-    if:
-    - condition: template
-      value_template: '{{ not is_state(''fan.big_bedroom_fan'',''on'') or (state_attr(''fan.big_bedroom_fan'',''percentage'')
-        | int(0)) < 25 }}'
-    then:
-    - continue_on_error: true
-      action: fan.turn_on
-      target:
-        entity_id: fan.big_bedroom_fan
-      data:
-        percentage: 25
-      enabled: true
+  - alias: Big bedroom fan - off below 65F outside, else at least 25% without lowering it
+    choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 }}'
+      sequence:
+      - continue_on_error: true
+        action: fan.turn_off
+        target:
+          entity_id: fan.big_bedroom_fan
+    - conditions:
+      - condition: template
+        value_template: '{{ not is_state(''fan.big_bedroom_fan'',''on'') or (state_attr(''fan.big_bedroom_fan'',''percentage'') | int(0)) < 25 }}'
+      sequence:
+      - continue_on_error: true
+        action: fan.turn_on
+        target:
+          entity_id: fan.big_bedroom_fan
+        data:
+          percentage: 25
   - alias: Ensure fan.bedroom_purifier is at least 25% - never lowers a fan that is
       already higher
     if:
@@ -4974,19 +4987,26 @@
       action: timer.cancel
       target:
         entity_id: timer.bedroom_sleep_audio
-  - alias: Ensure fan.big_bedroom_fan is at least 25% - never lowers a fan that is
-      already higher
-    if:
-    - condition: template
-      value_template: '{{ not is_state(''fan.big_bedroom_fan'',''on'') or (state_attr(''fan.big_bedroom_fan'',''percentage'')
-        | int(0)) < 25 }}'
-    then:
-    - action: fan.turn_on
-      data:
-        percentage: 25
-      target:
-        entity_id: fan.big_bedroom_fan
-      enabled: true
+  - alias: Big bedroom fan - off below 65F outside, else at least 25% without lowering it
+    choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 }}'
+      sequence:
+      - continue_on_error: true
+        action: fan.turn_off
+        target:
+          entity_id: fan.big_bedroom_fan
+    - conditions:
+      - condition: template
+        value_template: '{{ not is_state(''fan.big_bedroom_fan'',''on'') or (state_attr(''fan.big_bedroom_fan'',''percentage'') | int(0)) < 25 }}'
+      sequence:
+      - continue_on_error: true
+        action: fan.turn_on
+        target:
+          entity_id: fan.big_bedroom_fan
+        data:
+          percentage: 25
   - alias: Ensure fan.bedroom_purifier is at least 25% - never lowers a fan that is
       already higher
     if:
@@ -5171,19 +5191,26 @@
       action: timer.cancel
       target:
         entity_id: timer.bedroom_sleep_audio
-  - alias: Ensure fan.big_bedroom_fan is at least 50% - never lowers a fan that is
-      already higher
-    if:
-    - condition: template
-      value_template: '{{ not is_state(''fan.big_bedroom_fan'',''on'') or (state_attr(''fan.big_bedroom_fan'',''percentage'')
-        | int(0)) < 50 }}'
-    then:
-    - action: fan.turn_on
-      data:
-        percentage: 50
-      target:
-        entity_id: fan.big_bedroom_fan
-      enabled: true
+  - alias: Big bedroom fan - off below 65F outside, else at least 50% without lowering it
+    choose:
+    - conditions:
+      - condition: template
+        value_template: '{{ (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 }}'
+      sequence:
+      - continue_on_error: true
+        action: fan.turn_off
+        target:
+          entity_id: fan.big_bedroom_fan
+    - conditions:
+      - condition: template
+        value_template: '{{ not is_state(''fan.big_bedroom_fan'',''on'') or (state_attr(''fan.big_bedroom_fan'',''percentage'') | int(0)) < 50 }}'
+      sequence:
+      - continue_on_error: true
+        action: fan.turn_on
+        target:
+          entity_id: fan.big_bedroom_fan
+        data:
+          percentage: 50
   - alias: Ensure fan.bedroom_purifier is at least 50% - never lowers a fan that is
       already higher
     if:
