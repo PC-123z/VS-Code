@@ -3226,17 +3226,17 @@ kitchen_pico_scene:
       scenes:
         raise:
           morning:
-          - {name: Sunrise, main: {k: 3500, pct: 80}, strip: {k: 3000, pct: 70}, up: {rgb: [255, 170, 110], pct: 50}}
-          - {name: Crisp Start, main: {k: 4500, pct: 100}, strip: {k: 4500, pct: 90}, up: {rgb: [150, 200, 255], pct: 60}}
+          - {name: Sunrise, main: {k: 3500, pct: 70}, strip: {k: 3000, pct: 60}, up: {rgb: [255, 170, 110], pct: 45}}
+          - {name: Crisp Start, main: {k: 4500, pct: 85}, strip: {k: 4500, pct: 80}, up: {rgb: [150, 200, 255], pct: 65}}
           - {name: Energize, main: {k: 5500, pct: 100}, strip: {k: 5500, pct: 100}, up: {k: 5500, pct: 100}}
           day:
+          - {name: Fresh Sky, main: {k: 4500, pct: 70}, strip: {rgb: [120, 220, 210], pct: 55}, up: {rgb: [90, 160, 255], pct: 45}}
+          - {name: Cooking, main: {k: 4000, pct: 85}, strip: {k: 4000, pct: 80}, up: {rgb: [255, 190, 130], pct: 60}}
           - {name: Clean Daylight, main: {k: 5000, pct: 100}, strip: {k: 5000, pct: 100}, up: {k: 5000, pct: 80}}
-          - {name: Cooking, main: {k: 4000, pct: 90}, strip: {k: 4000, pct: 90}, up: {rgb: [255, 190, 130], pct: 50}}
-          - {name: Fresh Sky, main: {k: 4500, pct: 90}, strip: {rgb: [120, 220, 210], pct: 70}, up: {rgb: [90, 160, 255], pct: 60}}
           evening:
-          - {name: Dinner Prep, main: {k: 3500, pct: 90}, strip: {k: 3000, pct: 80}, up: {rgb: [255, 160, 90], pct: 50}}
-          - {name: Warm Gathering, main: {k: 2900, pct: 70}, strip: {k: 2500, pct: 60}, up: {rgb: [255, 120, 60], pct: 45}}
-          - {name: Sunset, main: {k: 2700, pct: 70}, strip: {rgb: [255, 90, 70], pct: 60}, up: {rgb: [180, 60, 220], pct: 50}}
+          - {name: Sunset, main: {k: 2700, pct: 60}, strip: {rgb: [255, 90, 70], pct: 50}, up: {rgb: [180, 60, 220], pct: 40}}
+          - {name: Warm Gathering, main: {k: 2900, pct: 75}, strip: {k: 2500, pct: 65}, up: {rgb: [255, 120, 60], pct: 45}}
+          - {name: Dinner Prep, main: {k: 3500, pct: 90}, strip: {k: 3000, pct: 80}, up: {rgb: [255, 160, 90], pct: 55}}
           night:
           - {name: Amber Counter, main: {k: 2200, pct: 25}, strip: {rgb: [255, 120, 20], pct: 55}, up: {rgb: [255, 70, 20], pct: 25}}
           - {name: Warm Glow, main: {k: 2200, pct: 40}, strip: {k: 2200, pct: 35}, up: {rgb: [255, 100, 30], pct: 25}}
