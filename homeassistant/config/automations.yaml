@@ -77,10 +77,10 @@
     weekday:
     - thu
   - trigger: time
-    at: '18:45:00'
+    at: '17:05:00'
     enabled: true
     weekday:
-    - sat
+    - sun
   conditions: []
   actions:
   - alias: Mark routine as active
@@ -4081,11 +4081,13 @@
     - action: alarm_control_panel.alarm_arm_home
       target:
         entity_id: alarm_control_panel.3302_alarm
-  - alias: Big bedroom fan - off below 65F outside, else at least 25% without lowering it
+  - alias: Big bedroom fan - off below 65F outside, else at least 25% without lowering
+      it
     choose:
     - conditions:
       - condition: template
-        value_template: '{{ (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 }}'
+        value_template: '{{ (state_attr(''weather.forecast_home'',''temperature'')
+          | float(70)) < 65 }}'
       sequence:
       - continue_on_error: true
         action: fan.turn_off
@@ -4093,7 +4095,8 @@
           entity_id: fan.big_bedroom_fan
     - conditions:
       - condition: template
-        value_template: '{{ not is_state(''fan.big_bedroom_fan'',''on'') or (state_attr(''fan.big_bedroom_fan'',''percentage'') | int(0)) < 25 }}'
+        value_template: '{{ not is_state(''fan.big_bedroom_fan'',''on'') or (state_attr(''fan.big_bedroom_fan'',''percentage'')
+          | int(0)) < 25 }}'
       sequence:
       - continue_on_error: true
         action: fan.turn_on
@@ -4426,11 +4429,13 @@
     - action: alarm_control_panel.alarm_arm_home
       target:
         entity_id: alarm_control_panel.3302_alarm
-  - alias: Big bedroom fan - off below 65F outside, else at least 25% without lowering it
+  - alias: Big bedroom fan - off below 65F outside, else at least 25% without lowering
+      it
     choose:
     - conditions:
       - condition: template
-        value_template: '{{ (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 }}'
+        value_template: '{{ (state_attr(''weather.forecast_home'',''temperature'')
+          | float(70)) < 65 }}'
       sequence:
       - continue_on_error: true
         action: fan.turn_off
@@ -4438,7 +4443,8 @@
           entity_id: fan.big_bedroom_fan
     - conditions:
       - condition: template
-        value_template: '{{ not is_state(''fan.big_bedroom_fan'',''on'') or (state_attr(''fan.big_bedroom_fan'',''percentage'') | int(0)) < 25 }}'
+        value_template: '{{ not is_state(''fan.big_bedroom_fan'',''on'') or (state_attr(''fan.big_bedroom_fan'',''percentage'')
+          | int(0)) < 25 }}'
       sequence:
       - continue_on_error: true
         action: fan.turn_on
@@ -4987,11 +4993,13 @@
       action: timer.cancel
       target:
         entity_id: timer.bedroom_sleep_audio
-  - alias: Big bedroom fan - off below 65F outside, else at least 25% without lowering it
+  - alias: Big bedroom fan - off below 65F outside, else at least 25% without lowering
+      it
     choose:
     - conditions:
       - condition: template
-        value_template: '{{ (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 }}'
+        value_template: '{{ (state_attr(''weather.forecast_home'',''temperature'')
+          | float(70)) < 65 }}'
       sequence:
       - continue_on_error: true
         action: fan.turn_off
@@ -4999,7 +5007,8 @@
           entity_id: fan.big_bedroom_fan
     - conditions:
       - condition: template
-        value_template: '{{ not is_state(''fan.big_bedroom_fan'',''on'') or (state_attr(''fan.big_bedroom_fan'',''percentage'') | int(0)) < 25 }}'
+        value_template: '{{ not is_state(''fan.big_bedroom_fan'',''on'') or (state_attr(''fan.big_bedroom_fan'',''percentage'')
+          | int(0)) < 25 }}'
       sequence:
       - continue_on_error: true
         action: fan.turn_on
@@ -5191,11 +5200,13 @@
       action: timer.cancel
       target:
         entity_id: timer.bedroom_sleep_audio
-  - alias: Big bedroom fan - off below 65F outside, else at least 50% without lowering it
+  - alias: Big bedroom fan - off below 65F outside, else at least 50% without lowering
+      it
     choose:
     - conditions:
       - condition: template
-        value_template: '{{ (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 }}'
+        value_template: '{{ (state_attr(''weather.forecast_home'',''temperature'')
+          | float(70)) < 65 }}'
       sequence:
       - continue_on_error: true
         action: fan.turn_off
@@ -5203,7 +5214,8 @@
           entity_id: fan.big_bedroom_fan
     - conditions:
       - condition: template
-        value_template: '{{ not is_state(''fan.big_bedroom_fan'',''on'') or (state_attr(''fan.big_bedroom_fan'',''percentage'') | int(0)) < 50 }}'
+        value_template: '{{ not is_state(''fan.big_bedroom_fan'',''on'') or (state_attr(''fan.big_bedroom_fan'',''percentage'')
+          | int(0)) < 50 }}'
       sequence:
       - continue_on_error: true
         action: fan.turn_on
@@ -7596,7 +7608,8 @@
       choose:
       - conditions:
         - condition: template
-          value_template: '{{ (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 }}'
+          value_template: '{{ (state_attr(''weather.forecast_home'',''temperature'')
+            | float(70)) < 65 }}'
         sequence:
         - continue_on_error: true
           action: fan.turn_off
@@ -13918,16 +13931,15 @@
     guard is needed there. All four buttons set both input_boolean.kitchen_manual_override
     (which makes "Kitchen: Smart Motion & Presence" stand down) and input_boolean.kitchen_pico_hold.
     Top (on): all 5 kitchen Hue lights to 100%. Off: lights off, holding the override
-    so presence motion doesn''t immediately relight them. Raise/Lower (2026-12-27): cycle
-    time-of-day scenes via script.kitchen_pico_scene (raise = brighter set, lower =
-    softer set).
-    2026-09-17: kitchen_pico_hold was added because sharing a single boolean with
-    the main automation''s 60-second auto-clear (kitchen_cleared) was cutting this
-    override down to ~60s instead of the intended 10 minutes; the main automation''s
-    60s clear now explicitly skips while kitchen_pico_hold is on, so the Pico''s hold
-    genuinely lasts the full 10 minutes again. Both flags are released together by
-    "Kitchen Remote: Clear Override After 10min Empty" once the room reads clear for
-    10 minutes - see that automation.'
+    so presence motion doesn''t immediately relight them. Raise/Lower (2026-12-27):
+    cycle time-of-day scenes via script.kitchen_pico_scene (raise = brighter set,
+    lower = softer set). 2026-09-17: kitchen_pico_hold was added because sharing a
+    single boolean with the main automation''s 60-second auto-clear (kitchen_cleared)
+    was cutting this override down to ~60s instead of the intended 10 minutes; the
+    main automation''s 60s clear now explicitly skips while kitchen_pico_hold is on,
+    so the Pico''s hold genuinely lasts the full 10 minutes again. Both flags are
+    released together by "Kitchen Remote: Clear Override After 10min Empty" once the
+    room reads clear for 10 minutes - see that automation.'
   triggers:
   - device_id: 864fec31db3ec90f02e244eb717c9cd4
     domain: lutron_caseta
