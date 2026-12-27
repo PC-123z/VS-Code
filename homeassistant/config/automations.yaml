@@ -7592,12 +7592,26 @@
         entity_id: fan.bedroom_purifier
       data:
         percentage: 50
-    - alias: Big bedroom fan on at 50%
-      action: fan.turn_on
-      target:
-        entity_id: fan.big_bedroom_fan
-      data:
-        percentage: 50
+    - alias: Big bedroom fan - off below 65F outside, else 50%
+      choose:
+      - conditions:
+        - condition: template
+          value_template: '{{ (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 }}'
+        sequence:
+        - continue_on_error: true
+          action: fan.turn_off
+          target:
+            entity_id: fan.big_bedroom_fan
+      - conditions:
+        - condition: template
+          value_template: '{{ true }}'
+        sequence:
+        - continue_on_error: true
+          action: fan.turn_on
+          target:
+            entity_id: fan.big_bedroom_fan
+          data:
+            percentage: 50
     - alias: Arm alarm to home mode
       action: alarm_control_panel.alarm_arm_home
       target:
