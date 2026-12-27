@@ -3238,9 +3238,9 @@ kitchen_pico_scene:
           - {name: Warm Gathering, main: {k: 2900, pct: 70}, strip: {k: 2500, pct: 60}, up: {rgb: [255, 120, 60], pct: 45}}
           - {name: Sunset, main: {k: 2700, pct: 70}, strip: {rgb: [255, 90, 70], pct: 60}, up: {rgb: [180, 60, 220], pct: 50}}
           night:
-          - {name: Late Cook, main: {k: 2700, pct: 60}, strip: {k: 2500, pct: 45}, up: {rgb: [255, 130, 60], pct: 30}}
-          - {name: Warm Glow, main: {k: 2200, pct: 40}, strip: {k: 2200, pct: 35}, up: {rgb: [255, 100, 30], pct: 25}}
           - {name: Amber Counter, main: {k: 2200, pct: 25}, strip: {rgb: [255, 120, 20], pct: 55}, up: {rgb: [255, 70, 20], pct: 25}}
+          - {name: Warm Glow, main: {k: 2200, pct: 40}, strip: {k: 2200, pct: 35}, up: {rgb: [255, 100, 30], pct: 25}}
+          - {name: Late Cook, main: {k: 2700, pct: 60}, strip: {k: 2500, pct: 45}, up: {rgb: [255, 130, 60], pct: 30}}
         lower:
           morning:
           - {name: Slow Coffee, main: {k: 2700, pct: 40}, strip: {k: 2400, pct: 35}, up: {rgb: [255, 140, 60], pct: 25}}
