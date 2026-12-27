@@ -13877,8 +13877,9 @@
     guard is needed there. All four buttons set both input_boolean.kitchen_manual_override
     (which makes "Kitchen: Smart Motion & Presence" stand down) and input_boolean.kitchen_pico_hold.
     Top (on): all 5 kitchen Hue lights to 100%. Off: lights off, holding the override
-    so presence motion doesn''t immediately relight them. Raise/Lower: step brightness
-    on the current lights - a manual brightness tweak is a deliberate override too.
+    so presence motion doesn''t immediately relight them. Raise/Lower (2026-12-27): cycle
+    time-of-day scenes via script.kitchen_pico_scene (raise = brighter set, lower =
+    softer set).
     2026-09-17: kitchen_pico_hold was added because sharing a single boolean with
     the main automation''s 60-second auto-clear (kitchen_cleared) was cutting this
     override down to ~60s instead of the intended 10 minutes; the main automation''s
@@ -13924,6 +13925,14 @@
       - condition: trigger
         id: auto
       sequence:
+      - action: script.turn_off
+        target:
+          entity_id: script.kitchen_pico_scene
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.kitchen_pico_scene
+        data:
+          value: ''
       - alias: Center button - release the Pico override and hold
         action: input_boolean.turn_off
         target:
@@ -13941,6 +13950,14 @@
       - condition: trigger
         id: 'on'
       sequence:
+      - action: script.turn_off
+        target:
+          entity_id: script.kitchen_pico_scene
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.kitchen_pico_scene
+        data:
+          value: ''
       - action: input_boolean.turn_on
         target:
           entity_id:
@@ -13976,6 +13993,14 @@
       - condition: trigger
         id: 'off'
       sequence:
+      - action: script.turn_off
+        target:
+          entity_id: script.kitchen_pico_scene
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.kitchen_pico_scene
+        data:
+          value: ''
       - action: input_boolean.turn_on
         target:
           entity_id:
@@ -13994,48 +14019,22 @@
       - condition: trigger
         id: raise
       sequence:
-      - action: input_boolean.turn_on
+      - action: script.turn_on
         target:
-          entity_id:
-          - input_boolean.kitchen_manual_override
-          - input_boolean.kitchen_pico_hold
-      - action: switch.turn_off
-        target:
-          entity_id: switch.al_kitchen
-      - action: light.turn_on
-        target:
-          entity_id:
-          - light.kitchen_1_color
-          - light.kitchen_2_color
-          - light.kitchen_lightstrip
-          - light.hue_datura_top_1
-          - light.hue_datura_bottom_1
+          entity_id: script.kitchen_pico_scene
         data:
-          brightness_step_pct: 10
-          transition: 1
+          variables:
+            direction: raise
     - conditions:
       - condition: trigger
         id: lower
       sequence:
-      - action: input_boolean.turn_on
+      - action: script.turn_on
         target:
-          entity_id:
-          - input_boolean.kitchen_manual_override
-          - input_boolean.kitchen_pico_hold
-      - action: switch.turn_off
-        target:
-          entity_id: switch.al_kitchen
-      - action: light.turn_on
-        target:
-          entity_id:
-          - light.kitchen_1_color
-          - light.kitchen_2_color
-          - light.kitchen_lightstrip
-          - light.hue_datura_top_1
-          - light.hue_datura_bottom_1
+          entity_id: script.kitchen_pico_scene
         data:
-          brightness_step_pct: -10
-          transition: 1
+          variables:
+            direction: lower
   mode: restart
 - id: '1789700000002'
   alias: 'Kitchen Remote: Clear Override After 10min Empty'

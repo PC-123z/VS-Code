@@ -222,6 +222,9 @@ input_boolean:
     initial: off
 
 input_text:
+  kitchen_pico_scene:
+    name: "Kitchen Pico Scene (button:time:index)"
+    max: 50
   kitchen_ambient_video_title:
     name: "Kitchen Ambient Video Title (what the presence automation started)"
     max: 255

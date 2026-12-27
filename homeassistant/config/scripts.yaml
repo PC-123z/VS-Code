@@ -3213,3 +3213,124 @@ dining_fade_reverse:
       entity_id:
       - switch.al_dining_room_bottom
       - switch.al_dining_room_top
+
+kitchen_pico_scene:
+  alias: 'Kitchen: Pico Scene Cycle'
+  description: >-
+    2026-12-27: Kitchen Pico raise / lower step through three scenes for the time of day
+    (morning 5-11, day 11-17, evening 17-22, night 22-5). A new set (other button, new
+    time of day, lights off, or hold released) starts at the first scene. Pass direction.
+  mode: restart
+  sequence:
+  - variables:
+      scenes:
+      raise:
+        morning:
+        - {name: Sunrise, main: {k: 3500, pct: 80}, strip: {k: 3000, pct: 70}, up: {rgb: [255, 170, 110], pct: 50}}
+        - {name: Crisp Start, main: {k: 4500, pct: 100}, strip: {k: 4500, pct: 90}, up: {rgb: [150, 200, 255], pct: 60}}
+        - {name: Energize, main: {k: 5500, pct: 100}, strip: {k: 5500, pct: 100}, up: {k: 5500, pct: 100}}
+        day:
+        - {name: Clean Daylight, main: {k: 5000, pct: 100}, strip: {k: 5000, pct: 100}, up: {k: 5000, pct: 80}}
+        - {name: Cooking, main: {k: 4000, pct: 90}, strip: {k: 4000, pct: 90}, up: {rgb: [255, 190, 130], pct: 50}}
+        - {name: Fresh Sky, main: {k: 4500, pct: 90}, strip: {rgb: [120, 220, 210], pct: 70}, up: {rgb: [90, 160, 255], pct: 60}}
+        evening:
+        - {name: Dinner Prep, main: {k: 3500, pct: 90}, strip: {k: 3000, pct: 80}, up: {rgb: [255, 160, 90], pct: 50}}
+        - {name: Warm Gathering, main: {k: 2900, pct: 70}, strip: {k: 2500, pct: 60}, up: {rgb: [255, 120, 60], pct: 45}}
+        - {name: Sunset, main: {k: 2700, pct: 70}, strip: {rgb: [255, 90, 70], pct: 60}, up: {rgb: [180, 60, 220], pct: 50}}
+        night:
+        - {name: Late Cook, main: {k: 2700, pct: 60}, strip: {k: 2500, pct: 45}, up: {rgb: [255, 130, 60], pct: 30}}
+        - {name: Warm Glow, main: {k: 2200, pct: 40}, strip: {k: 2200, pct: 35}, up: {rgb: [255, 100, 30], pct: 25}}
+        - {name: Amber Counter, main: {k: 2200, pct: 25}, strip: {rgb: [255, 120, 20], pct: 55}, up: {rgb: [255, 70, 20], pct: 25}}
+      lower:
+        morning:
+        - {name: Slow Coffee, main: {k: 2700, pct: 40}, strip: {k: 2400, pct: 35}, up: {rgb: [255, 140, 60], pct: 25}}
+        - {name: Dawn Blush, main: {k: 2700, pct: 35}, strip: {rgb: [255, 120, 130], pct: 35}, up: {rgb: [120, 100, 255], pct: 25}}
+        - {name: Quiet Morning, main: {k: 2200, pct: 15}, strip: {k: 2200, pct: 15}, up: {rgb: [255, 110, 40], pct: 10}}
+        day:
+        - {name: Soft Afternoon, main: {k: 3500, pct: 50}, strip: {k: 3200, pct: 40}, up: {rgb: [255, 200, 150], pct: 30}}
+        - {name: Reading, main: {k: 2700, pct: 45}, strip: {k: 2700, pct: 40}, up: {k: 2700, pct: 30}}
+        - {name: Ocean, main: {k: 4000, pct: 30}, strip: {rgb: [0, 190, 200], pct: 45}, up: {rgb: [30, 90, 255], pct: 40}}
+        evening:
+        - {name: Relax, main: {k: 2500, pct: 35}, strip: {k: 2300, pct: 30}, up: {rgb: [255, 110, 40], pct: 25}}
+        - {name: Twilight, main: {k: 2300, pct: 25}, strip: {rgb: [190, 80, 200], pct: 30}, up: {rgb: [60, 50, 220], pct: 30}}
+        - {name: Candlelight, main: {k: 2000, pct: 15}, strip: {k: 2000, pct: 20}, up: {rgb: [255, 90, 10], pct: 15}}
+        night:
+        - {name: Dim Amber, main: {k: 2000, pct: 12}, strip: {k: 2000, pct: 10}, up: {rgb: [255, 90, 10], pct: 8}}
+        - {name: Indigo Night, main: {k: 2000, pct: 6}, strip: {rgb: [80, 60, 255], pct: 12}, up: {rgb: [40, 30, 200], pct: 15}}
+        - {name: Red Nightlight, main: {rgb: [255, 20, 0], pct: 5}, strip: {rgb: [255, 20, 0], pct: 8}, up: {rgb: [255, 20, 0], pct: 10}}
+  - variables:
+      bucket: >-
+        {% set h = now().hour %}{{ 'morning' if 5 <= h < 11 else 'day' if 11 <= h < 17
+        else 'evening' if 17 <= h < 22 else 'night' }}
+  - variables:
+      last: "{{ states('input_text.kitchen_pico_scene').split(':') }}"
+      continuing: >-
+        {{ is_state('input_boolean.kitchen_pico_hold', 'on') and is_state('light.kitchen', 'on') }}
+  - variables:
+      index: >-
+        {% if continuing and last | length == 3 and last[0] == direction and last[1] == bucket %}
+        {{ (last[2] | int(0) + 1) % (scenes[direction][bucket] | length) }}{% else %}0{% endif %}
+  - variables:
+      scene: "{{ scenes[direction][bucket][index | int] }}"
+  - action: input_boolean.turn_on
+    target:
+      entity_id:
+      - input_boolean.kitchen_manual_override
+      - input_boolean.kitchen_pico_hold
+  - action: switch.turn_off
+    target:
+      entity_id: switch.al_kitchen
+  - action: input_text.set_value
+    target:
+      entity_id: input_text.kitchen_pico_scene
+    data:
+      value: "{{ direction }}:{{ bucket }}:{{ index }}"
+  - parallel:
+    - sequence:
+      - if: "{{ scene.main.rgb is defined }}"
+        then:
+        - action: script.light_soft_color_on
+          data:
+            entity_id: [light.kitchen_1_color, light.kitchen_2_color, light.hue_datura_bottom_1]
+            brightness_pct: "{{ scene.main.pct }}"
+            rgb_color: "{{ scene.main.rgb }}"
+            transition: 1
+        else:
+        - action: script.light_soft_color_on
+          data:
+            entity_id: [light.kitchen_1_color, light.kitchen_2_color, light.hue_datura_bottom_1]
+            brightness_pct: "{{ scene.main.pct }}"
+            color_temp_kelvin: "{{ scene.main.k }}"
+            transition: 1
+    - sequence:
+      - if: "{{ scene.strip.rgb is defined }}"
+        then:
+        - action: script.light_soft_color_on
+          data:
+            entity_id: light.kitchen_lightstrip
+            brightness_pct: "{{ scene.strip.pct }}"
+            rgb_color: "{{ scene.strip.rgb }}"
+            transition: 1
+        else:
+        - action: script.light_soft_color_on
+          data:
+            entity_id: light.kitchen_lightstrip
+            brightness_pct: "{{ scene.strip.pct }}"
+            color_temp_kelvin: "{{ scene.strip.k }}"
+            transition: 1
+    - sequence:
+      - if: "{{ scene.up.rgb is defined }}"
+        then:
+        - action: script.light_soft_color_on
+          data:
+            entity_id: light.hue_datura_top_1
+            brightness_pct: "{{ scene.up.pct }}"
+            rgb_color: "{{ scene.up.rgb }}"
+            transition: 1
+        else:
+        - action: script.light_soft_color_on
+          data:
+            entity_id: light.hue_datura_top_1
+            brightness_pct: "{{ scene.up.pct }}"
+            color_temp_kelvin: "{{ scene.up.k }}"
+            transition: 1
