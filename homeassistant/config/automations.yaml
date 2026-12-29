@@ -22016,3 +22016,43 @@
 
         School tomorrow. {{ p | join(''; '') }}.'
   mode: single
+- id: '1798900000001'
+  alias: 'System: Quiet Announcements While Sleeping'
+  description: Any nap or bedtime sleep flag turning on enables Alexa Do Not Disturb; any
+    wake-up turns it off. The morning daily reset also turns it off. Added 2026-12-28.
+  triggers:
+  - trigger: state
+    id: sleep
+    entity_id:
+    - input_boolean.big_bedroom_asleep
+    - switch.al_sleep_mode_big_bedroom
+    - input_boolean.bedroom2_asleep
+    - switch.al_sleep_mode_hallway
+    from: 'off'
+    to: 'on'
+  - trigger: state
+    id: wake
+    entity_id:
+    - input_boolean.big_bedroom_asleep
+    - switch.al_sleep_mode_big_bedroom
+    - input_boolean.bedroom2_asleep
+    - switch.al_sleep_mode_hallway
+    from: 'on'
+    to: 'off'
+  conditions:
+  - alias: Office 7AM scheduled reset must not unmute while the big bedroom is still asleep
+    condition: template
+    value_template: '{{ not (trigger.id == ''wake'' and trigger.entity_id == ''input_boolean.bedroom2_asleep''
+      and is_state(''input_boolean.big_bedroom_asleep'', ''on'')) }}'
+  actions:
+  - action: 'switch.turn_{{ ''on'' if trigger.id == ''sleep'' else ''off'' }}'
+    continue_on_error: true
+    target:
+      entity_id:
+      - switch.echo_show_kitchen_do_not_disturb
+      - switch.living_room_dot_do_not_disturb
+      - switch.bedroom_dot_do_not_disturb
+      - switch.office_speaker_do_not_disturb
+      - switch.paul_s_sonos_one_second_edition_do_not_disturb
+      - switch.paul_s_sonos_arc_do_not_disturb
+  mode: queued
