@@ -22156,3 +22156,89 @@
           title: Welcome Home
           message: The music stopped by itself and would not restart.
   mode: single
+- id: '1799100000001'
+  alias: 'Trash: Bin Reminder Start and Stop'
+  description: Added 2026-12-29. The binwatch "Trash Picked Up" iPhone push starts the
+    kitchen backup reminder. Opening the garage door, or 9 PM, ends it.
+  triggers:
+  - trigger: event
+    id: start
+    event_type: call_service
+    event_data:
+      domain: notify
+      service: mobile_app_pc_iphone
+  - trigger: state
+    id: stop
+    entity_id: cover.garage
+    to:
+    - opening
+    - open
+  - trigger: time
+    id: stop
+    at: '21:00:00'
+  actions:
+  - choose:
+    - conditions:
+      - condition: template
+        value_template: "{{ trigger.id == 'start' and trigger.event.data.service_data.get('title') == 'Trash Picked Up' }}"
+      sequence:
+      - action: counter.reset
+        target:
+          entity_id: counter.trash_bin_reminder_count
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.trash_bin_reminder_pending
+    - conditions:
+      - condition: template
+        value_template: "{{ trigger.id == 'stop' }}"
+      sequence:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.trash_bin_reminder_pending
+  mode: queued
+- id: '1799100000002'
+  alias: 'Trash: Bin Reminder Kitchen Announcement'
+  description: Added 2026-12-29. Backup for a missed trash push. While the reminder is
+    pending, the garage door is closed and someone is in the kitchen, the Echo Show
+    announces it, at least 10 minutes after the push, up to 3 times 30 minutes apart,
+    8AM to 9PM, never during sleep mode.
+  triggers:
+  - trigger: state
+    entity_id: binary_sensor.kitchen_presence_confirmed
+    to: 'on'
+    for:
+      seconds: 30
+  - trigger: time_pattern
+    minutes: /5
+  conditions:
+  - condition: state
+    entity_id: input_boolean.trash_bin_reminder_pending
+    state: 'on'
+    for:
+      minutes: 10
+  - condition: state
+    entity_id: cover.garage
+    state: closed
+  - condition: state
+    entity_id: binary_sensor.kitchen_presence_confirmed
+    state: 'on'
+  - condition: time
+    after: '08:00:00'
+    before: '21:00:00'
+  - condition: numeric_state
+    entity_id: counter.trash_bin_reminder_count
+    below: 3
+  - condition: template
+    value_template: "{{ not ['switch.al_sleep_mode_bathroom','switch.al_sleep_mode_bathroom_main','switch.al_sleep_mode_big_bedroom','switch.al_sleep_mode_dining_room_bottom','switch.al_sleep_mode_dining_room_top','switch.al_sleep_mode_hallway','switch.al_sleep_mode_kitchen','switch.al_sleep_mode_living_room','switch.adaptive_lighting_sleep_mode_office','input_boolean.big_bedroom_asleep','input_boolean.bedroom2_asleep'] | select('is_state','on') | list }}"
+  actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.echo_show_kitchen_announce
+    data:
+      message: The trash has been picked up. Please pull the trash bin inside.
+  - action: counter.increment
+    target:
+      entity_id: counter.trash_bin_reminder_count
+  - delay:
+      minutes: 30
+  mode: single
