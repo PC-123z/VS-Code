@@ -139,7 +139,7 @@ script_volvo_start_core:
               set lr = ''binary_sensor.living_room_sensor_group'' %}{% set bb_occ
               = is_state(bb, ''on'') or (now() - states[bb].last_changed).total_seconds()
               < 15 %}{% set lr_occ = is_state(lr, ''on'') or (now() - states[lr].last_changed).total_seconds()
-              < 15 %}{{ ''notify.bedroom_dot_speak'' if bb_occ else (''notify.living_room_dot_announce''
+              < 15 %}{{ (''notify.bedroom_dot_announce'' if is_state(''switch.bedroom_dot_do_not_disturb'', ''on'') else ''notify.bedroom_dot_speak'') if bb_occ else (''notify.living_room_dot_announce''
               if lr_occ else ''notify.echo_show_kitchen_announce'') }}'
           data:
             message: XC60 will be Ready to Depart in 5 Minutes. Current conditions
@@ -170,7 +170,7 @@ script_volvo_start_core:
               set lr = ''binary_sensor.living_room_sensor_group'' %}{% set bb_occ
               = is_state(bb, ''on'') or (now() - states[bb].last_changed).total_seconds()
               < 15 %}{% set lr_occ = is_state(lr, ''on'') or (now() - states[lr].last_changed).total_seconds()
-              < 15 %}{{ ''notify.bedroom_dot_speak'' if bb_occ else (''notify.living_room_dot_announce''
+              < 15 %}{{ (''notify.bedroom_dot_announce'' if is_state(''switch.bedroom_dot_do_not_disturb'', ''on'') else ''notify.bedroom_dot_speak'') if bb_occ else (''notify.living_room_dot_announce''
               if lr_occ else ''notify.echo_show_kitchen_announce'') }}'
           data:
             message: The XC60 could not be started remotely.
@@ -196,7 +196,7 @@ script_volvo_start_core:
               set lr = ''binary_sensor.living_room_sensor_group'' %}{% set bb_occ
               = is_state(bb, ''on'') or (now() - states[bb].last_changed).total_seconds()
               < 15 %}{% set lr_occ = is_state(lr, ''on'') or (now() - states[lr].last_changed).total_seconds()
-              < 15 %}{{ ''notify.bedroom_dot_speak'' if bb_occ else (''notify.living_room_dot_announce''
+              < 15 %}{{ (''notify.bedroom_dot_announce'' if is_state(''switch.bedroom_dot_do_not_disturb'', ''on'') else ''notify.bedroom_dot_speak'') if bb_occ else (''notify.living_room_dot_announce''
               if lr_occ else ''notify.echo_show_kitchen_announce'') }}'
           data:
             message: 'Vehicle Ready, Time to Go!!!!  '
