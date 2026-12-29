@@ -12620,6 +12620,8 @@
   mode: restart
 - id: '1779800000001'
   alias: 'Welcome Home: Auto-Expire After 30 Minutes'
+  # OFF 2026-12-28: session ends only on stop, TV on, or no presence (user rule).
+  initial_state: false
   description: 'Updated 2026-09-24. Soft cap at 30 minutes: ends the session (fade
     every speaker in the kitchen group to 0 over 3 minutes, stop, unjoin, restore
     volumes, clear the flag) ONLY if no tracked room (kitchen, Big Bedroom, Bedroom
@@ -22056,3 +22058,91 @@
       - switch.paul_s_sonos_one_second_edition_do_not_disturb
       - switch.paul_s_sonos_arc_do_not_disturb
   mode: queued
+- id: '1799000000001'
+  alias: 'Welcome Home: Resume If Music Stops By Itself'
+  description: Added 2026-12-28. The session ends only when someone stops it, a TV
+    turns on, or nobody is present. If the kitchen queue goes idle while the session
+    is still active (2026-12-28 22:04 Music Assistant took a track change for a Spotify
+    pause and stopped the queue), press play again. A second stop within 2 minutes
+    is treated as deliberate and ends the session. Speaker pause and every stop routine
+    clear welcome_home_active first, so this does not fight them.
+  triggers:
+  - trigger: state
+    entity_id: media_player.kitchen_2
+    from: playing
+    to: idle
+    for:
+      seconds: 15
+  conditions:
+  - condition: state
+    entity_id: input_boolean.welcome_home_active
+    state: 'on'
+  - condition: state
+    entity_id: binary_sensor.living_room_tv_on
+    state: 'off'
+  - condition: template
+    value_template: '{{ not is_state(''media_player.bedroom_big_big_bedroom_tv'', ''on'')
+      }}'
+  - condition: or
+    conditions:
+    - condition: state
+      entity_id: binary_sensor.kitchen_sensor_group
+      state: 'on'
+    - condition: state
+      entity_id: binary_sensor.big_bedroom_sensor_group
+      state: 'on'
+    - condition: state
+      entity_id: binary_sensor.bedroom_2_sensor_group
+      state: 'on'
+    - condition: state
+      entity_id: binary_sensor.bathroom_sensor_group
+      state: 'on'
+    - condition: state
+      entity_id: binary_sensor.living_room_sensor_group
+      state: 'on'
+  actions:
+  - variables:
+      leader: '{{ (state_attr(''media_player.kitchen_2'', ''group_members'') or [''media_player.kitchen_2''])[0]
+        }}'
+      again: '{{ this.attributes.last_triggered is not none and (now() - this.attributes.last_triggered).total_seconds()
+        < 120 }}'
+  - if:
+    - condition: template
+      value_template: '{{ again }}'
+    then:
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.welcome_home_active
+    - stop: Stopped twice in 2 minutes - leaving it off
+  - action: media_player.media_play
+    continue_on_error: true
+    target:
+      entity_id: '{{ leader }}'
+  - wait_template: '{{ is_state(''media_player.kitchen_2'', ''playing'') }}'
+    timeout:
+      seconds: 15
+    continue_on_timeout: true
+  - if:
+    - condition: template
+      value_template: '{{ not wait.completed }}'
+    - condition: state
+      entity_id: input_boolean.welcome_home_active
+      state: 'on'
+    then:
+    - action: media_player.media_next_track
+      continue_on_error: true
+      target:
+        entity_id: '{{ leader }}'
+    - wait_template: '{{ is_state(''media_player.kitchen_2'', ''playing'') }}'
+      timeout:
+        seconds: 15
+      continue_on_timeout: true
+    - if:
+      - condition: template
+        value_template: '{{ not wait.completed }}'
+      then:
+      - action: notify.mobile_app_pc_iphone
+        data:
+          title: Welcome Home
+          message: The music stopped by itself and would not restart.
+  mode: single
