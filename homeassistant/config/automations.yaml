@@ -1815,6 +1815,17 @@
         - sat
         - sun
   actions:
+  - alias: Turn off Alexa Do Not Disturb so announcements are heard again
+    action: switch.turn_off
+    continue_on_error: true
+    target:
+      entity_id:
+      - switch.echo_show_kitchen_do_not_disturb
+      - switch.living_room_dot_do_not_disturb
+      - switch.bedroom_dot_do_not_disturb
+      - switch.office_speaker_do_not_disturb
+      - switch.paul_s_sonos_one_second_edition_do_not_disturb
+      - switch.paul_s_sonos_arc_do_not_disturb
   - alias: Clear all manual override input booleans
     action: input_boolean.turn_off
     target:
