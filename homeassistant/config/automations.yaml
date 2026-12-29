@@ -10057,24 +10057,34 @@
     condition: state
     entity_id: binary_sensor.kitchen_sensor_group
     state: 'off'
+    for:
+      minutes: 10
   - alias: Big Bedroom must actually be empty right now
     condition: state
     entity_id: binary_sensor.big_bedroom_sensor_group
     state: 'off'
+    for:
+      minutes: 10
   - alias: Office/Bedroom 2 must actually be empty right now
     condition: state
     entity_id: binary_sensor.bedroom_2_sensor_group
     state: 'off'
+    for:
+      minutes: 10
   - alias: Bathroom must actually be empty right now
     condition: state
     entity_id: binary_sensor.bathroom_sensor_group
     state: 'off'
+    for:
+      minutes: 10
   - alias: Living Room must actually be empty right now - added back 2026-09-24, the
       receiver is now joined to the session's stream, so someone listening there must
       keep it alive
     condition: state
     entity_id: binary_sensor.living_room_sensor_group
     state: 'off'
+    for:
+      minutes: 10
   actions:
   - alias: Clear welcome home flag
     action: input_boolean.turn_off
