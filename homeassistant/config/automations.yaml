@@ -22199,17 +22199,14 @@
 - id: '1799100000002'
   alias: 'Trash: Bin Reminder Kitchen Announcement'
   description: Added 2026-12-29. Backup for a missed trash push. While the reminder is
-    pending, the garage door is closed and someone is in the kitchen, the Echo Show
-    announces it, at least 10 minutes after the push, up to 3 times 30 minutes apart,
+    pending and the garage door is closed, the Echo Show announces it when someone
+    walks into the kitchen (presence off to on), at least 10 minutes after the push, up to 3 times 30 minutes apart,
     8AM to 9PM, never during sleep mode.
   triggers:
   - trigger: state
     entity_id: binary_sensor.kitchen_presence_confirmed
+    from: 'off'
     to: 'on'
-    for:
-      seconds: 30
-  - trigger: time_pattern
-    minutes: /5
   conditions:
   - condition: state
     entity_id: input_boolean.trash_bin_reminder_pending
@@ -22219,9 +22216,6 @@
   - condition: state
     entity_id: cover.garage
     state: closed
-  - condition: state
-    entity_id: binary_sensor.kitchen_presence_confirmed
-    state: 'on'
   - condition: time
     after: '08:00:00'
     before: '21:00:00'

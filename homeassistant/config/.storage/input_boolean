@@ -76,6 +76,11 @@
       {
         "id": "delivery_truck_present",
         "name": "Delivery truck present"
+      },
+      {
+        "id": "trash_bin_reminder_pending",
+        "name": "Trash Bin Reminder Pending",
+        "icon": "mdi:trash-can"
       }
     ]
   }
