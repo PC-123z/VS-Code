@@ -22269,7 +22269,7 @@
     - 'off'
     id: sleep
   - trigger: state
-    entity_id: &id001
+    entity_id:
     - switch.al_bathroom
     - switch.al_bathroom_main
     to: 'on'
@@ -22284,7 +22284,9 @@
       sequence:
       - action: switch.turn_off
         target:
-          entity_id: *id001
+          entity_id:
+          - switch.al_bathroom
+          - switch.al_bathroom_main
       - if:
         - condition: template
           value_template: '{{ is_state(''light.bathroom'',''on'') and is_state(''script.bathroom_fade_out'',''off'')
@@ -22296,8 +22298,7 @@
     - conditions: '{{ trigger.id == ''sleep'' and is_state(''input_boolean.bathroom_looks'',''on'') and
         is_state(''switch.al_sleep_mode_bathroom'',''on'') }}'
       sequence:
-      - &id002
-        alias: Stop any candle / fire effects
+      - alias: Stop any candle / fire effects
         if:
         - condition: template
           value_template: '{{ is_state(''light.bathroom'',''on'') }}'
@@ -22317,21 +22318,22 @@
               entity_id: '{{ fx }}'
             data:
               effect: 'off'
-      - &id003
-        action: switch.turn_on
+      - action: switch.turn_on
         target:
-          entity_id: *id001
-      - &id004
-        repeat:
-          for_each: *id001
+          entity_id:
+          - switch.al_bathroom
+          - switch.al_bathroom_main
+      - repeat:
+          for_each:
+          - switch.al_bathroom
+          - switch.al_bathroom_main
           sequence:
           - action: adaptive_lighting.set_manual_control
             continue_on_error: true
             data:
               entity_id: '{{ repeat.item }}'
               manual_control: false
-      - &id005
-        action: adaptive_lighting.apply
+      - action: adaptive_lighting.apply
         continue_on_error: true
         data:
           entity_id: switch.al_bathroom
@@ -22341,8 +22343,7 @@
           - light.bathroom_shower
           - light.bathroom_back
           transition: 8
-      - &id006
-        action: adaptive_lighting.apply
+      - action: adaptive_lighting.apply
         continue_on_error: true
         data:
           entity_id: switch.al_bathroom_main
@@ -22352,10 +22353,57 @@
     - conditions: '{{ trigger.id == ''toggle'' and is_state(''input_boolean.bathroom_looks'',''off'')
         }}'
       sequence:
-      - *id002
-      - *id003
-      - *id004
-      - *id005
-      - *id006
+      - alias: Stop any candle / fire effects
+        if:
+        - condition: template
+          value_template: '{{ is_state(''light.bathroom'',''on'') }}'
+        then:
+        - variables:
+            fx: '{{ [''light.bathroom_1'', ''light.bathroom_2'', ''light.bathroom_3'', ''light.bathroom_4'',
+              ''light.bathroom_5'', ''light.bathroom_6'', ''light.bathroom_7'', ''light.bathroom_8'',
+              ''light.bathroom_back''] | reject(''is_state_attr'',''effect'',''off'') | reject(''is_state_attr'',''effect'',none)
+              | select(''is_state'',''on'') | list }}'
+        - if:
+          - condition: template
+            value_template: '{{ fx | count > 0 }}'
+          then:
+          - action: light.turn_on
+            continue_on_error: true
+            target:
+              entity_id: '{{ fx }}'
+            data:
+              effect: 'off'
+      - action: switch.turn_on
+        target:
+          entity_id:
+          - switch.al_bathroom
+          - switch.al_bathroom_main
+      - repeat:
+          for_each:
+          - switch.al_bathroom
+          - switch.al_bathroom_main
+          sequence:
+          - action: adaptive_lighting.set_manual_control
+            continue_on_error: true
+            data:
+              entity_id: '{{ repeat.item }}'
+              manual_control: false
+      - action: adaptive_lighting.apply
+        continue_on_error: true
+        data:
+          entity_id: switch.al_bathroom
+          lights:
+          - light.bathroom_tub_1
+          - light.bathroom_tub_2
+          - light.bathroom_shower
+          - light.bathroom_back
+          transition: 8
+      - action: adaptive_lighting.apply
+        continue_on_error: true
+        data:
+          entity_id: switch.al_bathroom_main
+          lights:
+          - light.bathroom_main_lights
+          transition: 8
   mode: queued
   max: 10
