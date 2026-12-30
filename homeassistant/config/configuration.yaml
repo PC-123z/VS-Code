@@ -72,6 +72,12 @@ timer:
     duration: "00:45:00"
 
 input_number:
+  bathroom_look_index:
+    name: "Bathroom Look Index"
+    min: 0
+    max: 2
+    step: 1
+    mode: box
   # Big Bedroom wake-up routines (Good Morning + Nap Wake Up): the volume their music loop holds.
   # script.wake_up_escalation raises it in stages while nobody is confirmed up (2026-12-18).
   wake_up_volume:
@@ -138,6 +144,10 @@ switch:
     host: "192.168.70.203"
 
 input_boolean:
+  # On = bathroom "Bathhouse" looks; off = Adaptive Lighting (2026-12-30)
+  bathroom_looks:
+    name: "Bathroom Looks"
+    icon: mdi:bathtub
   wake_up_confirmed:
     name: "Wake Up Confirmed (someone is up)"
     icon: mdi:account-check

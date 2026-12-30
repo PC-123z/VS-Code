@@ -3334,3 +3334,420 @@ kitchen_pico_scene:
             brightness_pct: "{{ scene.up.pct }}"
             color_temp_kelvin: "{{ scene.up.k }}"
             transition: 1
+
+bathroom_look:
+  alias: 'Bathroom: Apply Look'
+  mode: restart
+  icon: mdi:bathtub
+  description: '2026-12-30 "Bathhouse": used instead of Adaptive Lighting while input_boolean.bathroom_looks
+    is on (not in sleep mode). Ceiling sets brightness, tub/shower/back set the mood. advance: true steps
+    to the next of 3 looks for the time of day (morning 5-11, day 11-17, evening 17-22, night 22-5).'
+  sequence:
+  - variables:
+      looks:
+        morning:
+        - name: Sunrise Soak
+          ceiling: 65
+          candle: false
+          fire: false
+          tub:
+            rgb:
+            - 255
+            - 160
+            - 110
+            pct: 60
+          shower:
+            rgb:
+            - 255
+            - 160
+            - 110
+            pct: 60
+          back:
+            rgb:
+            - 255
+            - 190
+            - 90
+            pct: 50
+        - name: Sea Glass
+          ceiling: 70
+          candle: false
+          fire: false
+          tub:
+            rgb:
+            - 150
+            - 235
+            - 220
+            pct: 65
+          shower:
+            rgb:
+            - 150
+            - 235
+            - 220
+            pct: 70
+          back:
+            rgb:
+            - 120
+            - 220
+            - 210
+            pct: 55
+        - name: Fresh Start
+          ceiling: 100
+          candle: false
+          fire: false
+          tub:
+            k: 5000
+            pct: 100
+          shower:
+            k: 5000
+            pct: 100
+          back:
+            k: 5000
+            pct: 90
+        day:
+        - name: Lagoon
+          ceiling: 55
+          candle: false
+          fire: false
+          tub:
+            rgb:
+            - 0
+            - 200
+            - 200
+            pct: 60
+          shower:
+            rgb:
+            - 0
+            - 200
+            - 200
+            pct: 65
+          back:
+            rgb:
+            - 30
+            - 90
+            - 255
+            pct: 55
+        - name: Greenhouse
+          ceiling: 60
+          candle: false
+          fire: false
+          tub:
+            rgb:
+            - 110
+            - 220
+            - 120
+            pct: 55
+          shower:
+            rgb:
+            - 150
+            - 230
+            - 140
+            pct: 65
+          back:
+            rgb:
+            - 255
+            - 170
+            - 90
+            pct: 50
+        - name: Clean White
+          ceiling: 85
+          candle: false
+          fire: false
+          tub:
+            k: 4000
+            pct: 90
+          shower:
+            k: 4000
+            pct: 90
+          back:
+            k: 4000
+            pct: 80
+        evening:
+        - name: Sunset Bath
+          ceiling: 30
+          candle: false
+          fire: false
+          tub:
+            rgb:
+            - 255
+            - 90
+            - 70
+            pct: 45
+          shower:
+            rgb:
+            - 255
+            - 110
+            - 70
+            pct: 45
+          back:
+            rgb:
+            - 170
+            - 70
+            - 230
+            pct: 40
+        - name: Candlelit
+          ceiling: 10
+          candle: true
+          fire: false
+          tub:
+            rgb:
+            - 255
+            - 120
+            - 20
+            pct: 30
+          shower:
+            rgb:
+            - 255
+            - 120
+            - 20
+            pct: 30
+          back:
+            rgb:
+            - 255
+            - 100
+            - 10
+            pct: 25
+        - name: Twilight
+          ceiling: 20
+          candle: false
+          fire: false
+          tub:
+            rgb:
+            - 180
+            - 110
+            - 230
+            pct: 35
+          shower:
+            rgb:
+            - 180
+            - 110
+            - 230
+            pct: 35
+          back:
+            rgb:
+            - 70
+            - 50
+            - 230
+            pct: 35
+        night:
+        - name: Ember
+          ceiling: 5
+          candle: false
+          fire: false
+          tub:
+            rgb:
+            - 255
+            - 90
+            - 10
+            pct: 12
+          shower:
+            rgb:
+            - 255
+            - 90
+            - 10
+            pct: 12
+          back:
+            rgb:
+            - 255
+            - 70
+            - 0
+            pct: 10
+        - name: Moonlit Water
+          ceiling: 3
+          candle: false
+          fire: false
+          tub:
+            rgb:
+            - 20
+            - 50
+            - 200
+            pct: 10
+          shower:
+            rgb:
+            - 20
+            - 50
+            - 200
+            pct: 10
+          back:
+            rgb:
+            - 10
+            - 30
+            - 180
+            pct: 8
+        - name: Firelight
+          ceiling: 5
+          candle: false
+          fire: true
+          tub:
+            rgb:
+            - 255
+            - 90
+            - 10
+            pct: 8
+          shower:
+            rgb:
+            - 255
+            - 90
+            - 10
+            pct: 8
+          back:
+            rgb:
+            - 255
+            - 100
+            - 20
+            pct: 20
+  - variables:
+      bucket: '{% set h = now().hour %}{{ ''morning'' if 5 <= h < 11 else ''day'' if 11 <= h < 17 else
+        ''evening'' if 17 <= h < 22 else ''night'' }}'
+      index: '{{ (states(''input_number.bathroom_look_index'') | int(0) + (1 if advance | default(false)
+        else 0)) % 3 }}'
+  - action: input_number.set_value
+    target:
+      entity_id: input_number.bathroom_look_index
+    data:
+      value: '{{ index }}'
+  - variables:
+      look: '{{ looks[bucket][index | int] }}'
+  - parallel:
+    - sequence:
+      - if:
+        - condition: template
+          value_template: '{{ is_state(''light.bathroom_main_lights'',''off'') }}'
+        then:
+        - action: light.turn_on
+          target:
+            entity_id: light.bathroom_main_lights
+          data:
+            brightness_pct: 1
+            transition: 0
+        - delay:
+            milliseconds: 700
+      - if:
+        - condition: template
+          value_template: '{{ look.candle }}'
+        then:
+        - action: light.turn_on
+          continue_on_error: true
+          target:
+            entity_id:
+            - light.bathroom_1
+            - light.bathroom_2
+            - light.bathroom_3
+            - light.bathroom_4
+            - light.bathroom_5
+            - light.bathroom_6
+            - light.bathroom_7
+            - light.bathroom_8
+          data:
+            effect: candle
+        else:
+        - variables:
+            flickering: '{{ [''light.bathroom_1'', ''light.bathroom_2'', ''light.bathroom_3'', ''light.bathroom_4'',
+              ''light.bathroom_5'', ''light.bathroom_6'', ''light.bathroom_7'', ''light.bathroom_8'']
+              | select(''is_state_attr'',''effect'',''candle'') | list }}'
+        - if:
+          - condition: template
+            value_template: '{{ flickering | count > 0 }}'
+          then:
+          - action: light.turn_on
+            continue_on_error: true
+            target:
+              entity_id: '{{ flickering }}'
+            data:
+              effect: 'off'
+      - action: light.turn_on
+        target:
+          entity_id: light.bathroom_main_lights
+        data:
+          brightness_pct: '{{ look.ceiling }}'
+          transition: 8
+    - sequence:
+      - choose:
+        - conditions: '{{ look.tub.rgb is defined }}'
+          sequence:
+          - action: script.light_soft_color_on
+            data:
+              entity_id: light.bathroom_tub_1
+              rgb_color: '{{ look.tub.rgb }}'
+              brightness_pct: '{{ look.tub.pct }}'
+              transition: 8
+        default:
+        - action: script.light_soft_color_on
+          data:
+            entity_id: light.bathroom_tub_1
+            color_temp_kelvin: '{{ look.tub.k }}'
+            brightness_pct: '{{ look.tub.pct }}'
+            transition: 8
+    - sequence:
+      - choose:
+        - conditions: '{{ look.tub.rgb is defined }}'
+          sequence:
+          - action: script.light_soft_color_on
+            data:
+              entity_id: light.bathroom_tub_2
+              rgb_color: '{{ look.tub.rgb }}'
+              brightness_pct: '{{ look.tub.pct }}'
+              transition: 8
+        default:
+        - action: script.light_soft_color_on
+          data:
+            entity_id: light.bathroom_tub_2
+            color_temp_kelvin: '{{ look.tub.k }}'
+            brightness_pct: '{{ look.tub.pct }}'
+            transition: 8
+    - sequence:
+      - choose:
+        - conditions: '{{ look.shower.rgb is defined }}'
+          sequence:
+          - action: script.light_soft_color_on
+            data:
+              entity_id: light.bathroom_shower
+              rgb_color: '{{ look.shower.rgb }}'
+              brightness_pct: '{{ look.shower.pct }}'
+              transition: 8
+        default:
+        - action: script.light_soft_color_on
+          data:
+            entity_id: light.bathroom_shower
+            color_temp_kelvin: '{{ look.shower.k }}'
+            brightness_pct: '{{ look.shower.pct }}'
+            transition: 8
+    - sequence:
+      - if:
+        - condition: template
+          value_template: '{{ not look.fire and state_attr(''light.bathroom_back'',''effect'') not in
+            [none,''off''] }}'
+        then:
+        - action: light.turn_on
+          continue_on_error: true
+          target:
+            entity_id: light.bathroom_back
+          data:
+            effect: 'off'
+      - choose:
+        - conditions: '{{ look.back.rgb is defined }}'
+          sequence:
+          - action: script.light_soft_color_on
+            data:
+              entity_id: light.bathroom_back
+              rgb_color: '{{ look.back.rgb }}'
+              brightness_pct: '{{ look.back.pct }}'
+              transition: 8
+        default:
+        - action: script.light_soft_color_on
+          data:
+            entity_id: light.bathroom_back
+            color_temp_kelvin: '{{ look.back.k }}'
+            brightness_pct: '{{ look.back.pct }}'
+            transition: 8
+      - if:
+        - condition: template
+          value_template: '{{ look.fire }}'
+        then:
+        - delay:
+            seconds: 9
+        - action: light.turn_on
+          continue_on_error: true
+          target:
+            entity_id: light.bathroom_back
+          data:
+            effect: fire

@@ -1458,20 +1458,18 @@
   max: 10
 - id: '1775368699660'
   alias: 'System: Global Sleep Mode Schedule'
-  description: 'Evening: enables sleep mode for Bedroom 2 / Office at 22:00 and the
-    kitchen at 23:45. Big Bedroom and Bathroom sleep mode are manual only (Hue buttons
-    - bathroom follows Big Bedroom''s bedtime buttons) - both excluded from this schedule;
-    AL still applies to them via other automations. Kitchen is deliberately later
-    than the rest of the house so the main light stays on through late-night kitchen
-    use; it still turns off earlier on its own via the Kitchen automation''s occupancy-clear
-    triggers (kitchen_cleared/kitchen_cleared_hue) whenever the room actually clears,
-    independent of sleep mode. Morning: catch-all that disables sleep mode and re-enables
-    AL everywhere, clearing manual_control. Fires the moment the Good Morning Routine
-    starts (input_boolean.good_morning_active turning on) rather than a fixed clock
-    time; if Good Morning never runs, an 11:00 fallback fires the same catch-all regardless
-    of weekday. Big Bedroom and Bathroom are excluded from the morning branch because
-    the Good Morning Routine owns them. Bedroom 2 / Office is included in the morning
-    catch-all for simplicity - it''s redundant with "Office: Daily AL Reset" but harmless.'
+  description: 'Evening: enables sleep mode for Bedroom 2 / Office at 22:00 and the kitchen at 23:45.
+    Big Bedroom and Bathroom sleep mode are manual only (Hue buttons - bathroom follows Big Bedroom''s
+    bedtime buttons) - both excluded from this schedule; AL still applies to them via other automations.
+    Kitchen is deliberately later than the rest of the house so the main light stays on through late-night
+    kitchen use; it still turns off earlier on its own via the Kitchen automation''s occupancy-clear triggers
+    (kitchen_cleared/kitchen_cleared_hue) whenever the room actually clears, independent of sleep mode.
+    Morning: catch-all that disables sleep mode and re-enables AL everywhere, clearing manual_control.
+    Fires the moment the Good Morning Routine starts (input_boolean.good_morning_active turning on) rather
+    than a fixed clock time; if Good Morning never runs, an 11:00 fallback fires the same catch-all regardless
+    of weekday. Big Bedroom and Bathroom are excluded from the morning branch because the Good Morning
+    Routine owns them. Bedroom 2 / Office is included in the morning catch-all for simplicity - it''s
+    redundant with "Office: Daily AL Reset" but harmless.'
   triggers:
   - trigger: time
     at: '22:00:00'
@@ -1566,8 +1564,8 @@
           transition: 150
           adapt_color: true
           adapt_brightness: true
-      - alias: Re-apply Living Room TV Mode (no-op unless media is playing) so AL
-          doesn't undo the TV dim mid-show
+      - alias: Re-apply Living Room TV Mode (no-op unless media is playing) so AL doesn't undo the TV
+          dim mid-show
         event: living_room_tv_mode_reapply
     - conditions:
       - condition: trigger
@@ -1606,8 +1604,7 @@
           - switch.al_sleep_mode_bathroom
           - switch.al_sleep_mode_bathroom_main
           - switch.adaptive_lighting_sleep_mode_office
-      - alias: Re-enable AL switches (Big Bedroom excluded - Good Morning Routine
-          owns it)
+      - alias: Re-enable AL switches (Big Bedroom excluded - Good Morning Routine owns it)
         action: switch.turn_on
         target:
           entity_id:
@@ -1728,27 +1725,37 @@
           transition: 30
           adapt_color: true
           adapt_brightness: true
-      - action: adaptive_lighting.apply
-        continue_on_error: true
-        data:
-          entity_id: switch.al_bathroom
-          lights:
-          - light.bathroom_shower
-          - light.bathroom_tub_1
-          - light.bathroom_tub_2
-          - light.bathroom_back
-          transition: 30
-          adapt_color: true
-          adapt_brightness: true
-      - action: adaptive_lighting.apply
-        continue_on_error: true
-        data:
-          entity_id: switch.al_bathroom_main
-          lights:
-          - light.bathroom_main_lights
-          transition: 30
-          adapt_color: true
-          adapt_brightness: true
+      - if:
+        - condition: state
+          entity_id: input_boolean.bathroom_looks
+          state: 'off'
+        then:
+        - action: adaptive_lighting.apply
+          continue_on_error: true
+          data:
+            entity_id: switch.al_bathroom
+            lights:
+            - light.bathroom_shower
+            - light.bathroom_tub_1
+            - light.bathroom_tub_2
+            - light.bathroom_back
+            transition: 30
+            adapt_color: true
+            adapt_brightness: true
+      - if:
+        - condition: state
+          entity_id: input_boolean.bathroom_looks
+          state: 'off'
+        then:
+        - action: adaptive_lighting.apply
+          continue_on_error: true
+          data:
+            entity_id: switch.al_bathroom_main
+            lights:
+            - light.bathroom_main_lights
+            transition: 30
+            adapt_color: true
+            adapt_brightness: true
       - action: adaptive_lighting.apply
         continue_on_error: true
         data:
@@ -1760,8 +1767,8 @@
           transition: 30
           adapt_color: true
           adapt_brightness: true
-      - alias: Re-apply Living Room TV Mode (no-op unless media is playing) so AL
-          doesn't undo the TV dim mid-show
+      - alias: Re-apply Living Room TV Mode (no-op unless media is playing) so AL doesn't undo the TV
+          dim mid-show
         event: living_room_tv_mode_reapply
   mode: single
 - id: '1778500000000'
@@ -1969,11 +1976,10 @@
   mode: single
 - id: '1775373515241'
   alias: 'Bathroom: Smart Motion & Presence (Split Color/White)'
-  description: 'Hue motion (fast entry) or Akamatis radar presence turns lights on;
-    off-timers run on binary_sensor.bathroom_sensor_group so someone sitting still
-    keeps the lights on. Staggered no-motion off, run by script.bathroom_fade_out
-    after 7 empty min: main lights off, shower/tub/back off 5 min later, then one
-    room-wide off for light.bathroom plus re-check sweeps. Adaptive Lighting is switched
+  description: 'Hue motion (fast entry) or Akamatis radar presence turns lights on; off-timers run on
+    binary_sensor.bathroom_sensor_group so someone sitting still keeps the lights on. Staggered no-motion
+    off, run by script.bathroom_fade_out after 7 empty min: main lights off, shower/tub/back off 5 min
+    later, then one room-wide off for light.bathroom plus re-check sweeps. Adaptive Lighting is switched
     off for the fade-out and back on at the next detection.'
   triggers:
   - trigger: state
@@ -1983,9 +1989,8 @@
     - binary_sensor.bathroom_bathroom_presence_sensor_moving_target
     to: 'on'
     id: detected
-  - alias: 2026-11-24 radar presence held 20 s counts even with no movement or Hue
-      motion (still-only presence at 16:03/16:08 lit nothing because the edge-triggered
-      guard failed once and was never re-checked)
+  - alias: 2026-11-24 radar presence held 20 s counts even with no movement or Hue motion (still-only
+      presence at 16:03/16:08 lit nothing because the edge-triggered guard failed once and was never re-checked)
     trigger: state
     entity_id: binary_sensor.bathroom_bathroom_presence_sensor_presence
     to: 'on'
@@ -2015,34 +2020,41 @@
       - condition: trigger
         id: detected
       sequence:
-      - alias: Radar alone may not light a dark room - 2026-11-16 a 46 s still-only
-          radar blip (no Hue motion, no moving target) lit all 12 lights for 13 min;
-          about one such false start a day. Radar still counts once the room is lit.
+      - alias: Radar alone may not light a dark room - 2026-11-16 a 46 s still-only radar blip (no Hue
+          motion, no moving target) lit all 12 lights for 13 min; about one such false start a day. Radar
+          still counts once the room is lit.
         condition: template
-        value_template: "{{ trigger.entity_id == 'binary_sensor.bathroom_motion'\n
-          \  or (trigger.for is defined and trigger.for is not none)\n   or is_state('binary_sensor.bathroom_motion',
-          'on')\n   or is_state('binary_sensor.bathroom_bathroom_presence_sensor_moving_target',
-          'on')\n   or is_state('light.bathroom', 'on') }}"
+        value_template: "{{ trigger.entity_id == 'binary_sensor.bathroom_motion'\n   or (trigger.for is\
+          \ defined and trigger.for is not none)\n   or is_state('binary_sensor.bathroom_motion', 'on')\n\
+          \   or is_state('binary_sensor.bathroom_bathroom_presence_sensor_moving_target', 'on')\n   or\
+          \ is_state('light.bathroom', 'on') }}"
+      - variables:
+          fading: '{{ is_state(''script.bathroom_fade_out'',''on'') }}'
       - alias: Someone is here - stop any fade-out in progress
         action: script.turn_off
         target:
           entity_id: script.bathroom_fade_out
       - condition: template
-        alias: Room not already lit - an accent left at a ghost level (brightness
-          5 or less, e.g. re-lit by Adaptive Lighting during the fade-out) does not
-          count
-        value_template: "{% set accents = ['light.bathroom_shower', 'light.bathroom_tub_1',
-          'light.bathroom_tub_2', 'light.bathroom_back'] %} {% set ns = namespace(lit=0)
-          %} {% for l in accents if is_state(l, 'on') and (state_attr(l, 'brightness')
-          | int(255)) > 5 %}{% set ns.lit = ns.lit + 1 %}{% endfor %} {{ (is_state('light.bathroom_main_lights',
-          'off') and ns.lit == 0)\n   or is_state('switch.al_bathroom', 'off') }}"
-      - alias: Adaptive Lighting back on - the fade-out switches it off (AL off also
-          means a fade-out is running or finished, so the room is re-lit)
-        action: switch.turn_on
-        target:
-          entity_id:
-          - switch.al_bathroom
-          - switch.al_bathroom_main
+        alias: Room not already lit - an accent left at a ghost level (brightness 5 or less, e.g. re-lit
+          by Adaptive Lighting during the fade-out) does not count
+        value_template: "{% set accents = ['light.bathroom_shower', 'light.bathroom_tub_1', 'light.bathroom_tub_2',\
+          \ 'light.bathroom_back'] %} {% set ns = namespace(lit=0) %} {% for l in accents if is_state(l,\
+          \ 'on') and (state_attr(l, 'brightness') | int(255)) > 5 %}{% set ns.lit = ns.lit + 1 %}{% endfor\
+          \ %} {{ (is_state('light.bathroom_main_lights', 'off') and ns.lit == 0)\n   or (is_state('input_boolean.bathroom_looks','off')\
+          \ and is_state('switch.al_bathroom', 'off'))\n   or fading }}"
+      - alias: Adaptive Lighting back on - the fade-out switches it off (AL off also means a fade-out
+          is running or finished, so the room is re-lit) (skipped while Bathroom Looks runs outside sleep
+          mode)
+        if:
+        - condition: template
+          value_template: '{{ is_state(''input_boolean.bathroom_looks'',''off'') or is_state(''switch.al_sleep_mode_bathroom'',''on'')
+            }}'
+        then:
+        - action: switch.turn_on
+          target:
+            entity_id:
+            - switch.al_bathroom
+            - switch.al_bathroom_main
       - choose:
         - conditions:
           - condition: state
@@ -2062,13 +2074,22 @@
               - 0
               - 0
               transition: 10
+        - alias: 'Bathroom Looks: next look on a fresh visit; same look if a fade-out was interrupted'
+          conditions:
+          - condition: state
+            entity_id: input_boolean.bathroom_looks
+            state: 'on'
+          sequence:
+          - action: script.bathroom_look
+            data:
+              advance: '{{ not fading }}'
         - conditions:
           - condition: time
             after: '20:30:00'
             before: 06:30:00
           sequence:
-          - alias: Not in sleep mode yet - just resume whatever scene/state was last
-              applied, no forced override
+          - alias: Not in sleep mode yet - just resume whatever scene/state was last applied, no forced
+              override
             action: script.light_soft_al_on
             data:
               entity_id:
@@ -2090,8 +2111,8 @@
               - switch.al_bathroom_main
               transition: 10
           - condition: template
-            value_template: "{{ 'light.bathroom_main_lights' not in\n   state_attr('switch.al_bathroom_main',
-              'manual_control') }}\n"
+            value_template: "{{ 'light.bathroom_main_lights' not in\n   state_attr('switch.al_bathroom_main',\
+              \ 'manual_control') }}\n"
           - action: adaptive_lighting.apply
             continue_on_error: true
             data:
@@ -2112,8 +2133,8 @@
               - switch.al_bathroom
               transition: 10
           - condition: template
-            value_template: "{{ 'light.bathroom_shower' not in\n   state_attr('switch.al_bathroom',
-              'manual_control') }}\n"
+            value_template: "{{ 'light.bathroom_shower' not in\n   state_attr('switch.al_bathroom', 'manual_control')\
+              \ }}\n"
           - action: adaptive_lighting.apply
             continue_on_error: true
             data:
@@ -2133,16 +2154,15 @@
         entity_id: binary_sensor.bathroom_sensor_group
         state: 'off'
       sequence:
-      - alias: Adaptive Lighting off for the fade-out - its 90 s poll saw a still-fading
-          light as on and re-lit it at 1% (2026-11-11). Turned back on at the next
-          detection.
+      - alias: Adaptive Lighting off for the fade-out - its 90 s poll saw a still-fading light as on and
+          re-lit it at 1% (2026-11-11). Turned back on at the next detection.
         action: switch.turn_off
         target:
           entity_id:
           - switch.al_bathroom
           - switch.al_bathroom_main
-      - alias: Fade out in its own script (dims to 1% then off) so this automation
-          is not held up and HA shows the lights on while they are still lit
+      - alias: Fade out in its own script (dims to 1% then off) so this automation is not held up and
+          HA shows the lights on while they are still lit
         action: script.turn_on
         target:
           entity_id: script.bathroom_fade_out
@@ -22224,3 +22244,118 @@
     data:
       message: The trash has been picked up. Please pull the trash bin inside.
   mode: single
+- id: bathroom_looks_guard
+  alias: 'Bathroom: Looks vs Adaptive Lighting Guard'
+  description: 'While input_boolean.bathroom_looks is on: keep bathroom AL off outside sleep mode (resets
+    turn it back on), and hand the room to AL during sleep mode. Turning the boolean off restores Adaptive
+    Lighting - that is the whole revert.'
+  triggers:
+  - trigger: state
+    entity_id: input_boolean.bathroom_looks
+    from:
+    - 'on'
+    - 'off'
+    to:
+    - 'on'
+    - 'off'
+    id: toggle
+  - trigger: state
+    entity_id: switch.al_sleep_mode_bathroom
+    from:
+    - 'on'
+    - 'off'
+    to:
+    - 'on'
+    - 'off'
+    id: sleep
+  - trigger: state
+    entity_id: &id001
+    - switch.al_bathroom
+    - switch.al_bathroom_main
+    to: 'on'
+    id: al_on
+  - trigger: homeassistant
+    event: start
+    id: start
+  actions:
+  - choose:
+    - conditions: '{{ is_state(''input_boolean.bathroom_looks'',''on'') and is_state(''switch.al_sleep_mode_bathroom'',''off'')
+        }}'
+      sequence:
+      - action: switch.turn_off
+        target:
+          entity_id: *id001
+      - if:
+        - condition: template
+          value_template: '{{ is_state(''light.bathroom'',''on'') and is_state(''script.bathroom_fade_out'',''off'')
+            }}'
+        then:
+        - action: script.bathroom_look
+          data:
+            advance: false
+    - conditions: '{{ trigger.id == ''sleep'' and is_state(''input_boolean.bathroom_looks'',''on'') and
+        is_state(''switch.al_sleep_mode_bathroom'',''on'') }}'
+      sequence:
+      - &id002
+        alias: Stop any candle / fire effects
+        if:
+        - condition: template
+          value_template: '{{ is_state(''light.bathroom'',''on'') }}'
+        then:
+        - variables:
+            fx: '{{ [''light.bathroom_1'', ''light.bathroom_2'', ''light.bathroom_3'', ''light.bathroom_4'',
+              ''light.bathroom_5'', ''light.bathroom_6'', ''light.bathroom_7'', ''light.bathroom_8'',
+              ''light.bathroom_back''] | reject(''is_state_attr'',''effect'',''off'') | reject(''is_state_attr'',''effect'',none)
+              | select(''is_state'',''on'') | list }}'
+        - if:
+          - condition: template
+            value_template: '{{ fx | count > 0 }}'
+          then:
+          - action: light.turn_on
+            continue_on_error: true
+            target:
+              entity_id: '{{ fx }}'
+            data:
+              effect: 'off'
+      - &id003
+        action: switch.turn_on
+        target:
+          entity_id: *id001
+      - &id004
+        repeat:
+          for_each: *id001
+          sequence:
+          - action: adaptive_lighting.set_manual_control
+            continue_on_error: true
+            data:
+              entity_id: '{{ repeat.item }}'
+              manual_control: false
+      - &id005
+        action: adaptive_lighting.apply
+        continue_on_error: true
+        data:
+          entity_id: switch.al_bathroom
+          lights:
+          - light.bathroom_tub_1
+          - light.bathroom_tub_2
+          - light.bathroom_shower
+          - light.bathroom_back
+          transition: 8
+      - &id006
+        action: adaptive_lighting.apply
+        continue_on_error: true
+        data:
+          entity_id: switch.al_bathroom_main
+          lights:
+          - light.bathroom_main_lights
+          transition: 8
+    - conditions: '{{ trigger.id == ''toggle'' and is_state(''input_boolean.bathroom_looks'',''off'')
+        }}'
+      sequence:
+      - *id002
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+  mode: queued
+  max: 10
