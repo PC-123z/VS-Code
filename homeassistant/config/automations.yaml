@@ -13366,7 +13366,7 @@
 - id: '1778800000001'
   alias: 'Garage: Lights on Presence, Door/Cover Open, or Volvo Start'
   description: 'Lutron dimmer light.garage_lights (moved from the kitchen 2026-09-12).
-    Turns on when presence is seen (mmWave group or Frigate person), when the overhead
+    Turns on when the mmWave sees movement for 2 s or Frigate sees a person, when the overhead
     cover or the garage to house door opens, or when anything else turns it on (e.g.
     script_volvo_start_core). Brightness comes from Garage - AL (intercepts the turn_on).
     Turns off once presence (mmWave + Frigate person) has been clear for 5 minutes
@@ -13374,9 +13374,12 @@
     5-minute clock. Re-arms the off-timer after HA restart / automation reload if
     the light was left on.'
   triggers:
-  - trigger: state
-    entity_id: binary_sensor.garage_occupancy_group
+  - alias: Radar sees movement for 2 seconds (ignores 1 s false blips)
+    trigger: state
+    entity_id: binary_sensor.garage_garage_people_detection_moving_target
     to: 'on'
+    for:
+      seconds: 2
     id: activity
   - trigger: state
     entity_id: binary_sensor.garage_person_occupancy
