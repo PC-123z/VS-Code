@@ -102,33 +102,6 @@
         "domain": "localthings",
         "is_persistent": false,
         "issue_id": "cloud_courses_01MAHJF1CVMAHZ0X6EDBVWNJFD"
-      },
-      {
-        "config_entry_id": null,
-        "config_subentry_id": null,
-        "created": "2026-12-31T03:39:44.644577+00:00",
-        "dismissed_version": null,
-        "domain": "marketplace",
-        "is_persistent": false,
-        "issue_id": "restart_required_1345754452_tags/2.3.0"
-      },
-      {
-        "config_entry_id": null,
-        "config_subentry_id": null,
-        "created": "2026-12-31T03:39:52.870072+00:00",
-        "dismissed_version": null,
-        "domain": "marketplace",
-        "is_persistent": false,
-        "issue_id": "restart_required_656992550_tags/v1.15.0"
-      },
-      {
-        "config_entry_id": null,
-        "config_subentry_id": null,
-        "created": "2026-12-31T03:40:21.079717+00:00",
-        "dismissed_version": null,
-        "domain": "marketplace",
-        "is_persistent": false,
-        "issue_id": "restart_required_290261325_tags/v1.36.1"
       }
     ]
   }
