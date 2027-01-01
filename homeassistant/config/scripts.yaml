@@ -1843,7 +1843,7 @@ big_bedroom_lights_on:
         target:
           entity_id: light.nano_sand_dune
         data:
-          brightness_pct: 80
+          brightness_pct: "{{ [80, states('input_number.light_level_cap') | int(100)] | min }}"
           transition: 10
     - conditions:
       - condition: time
@@ -1908,7 +1908,7 @@ big_bedroom_lights_on:
         target:
           entity_id: light.nano_sand_dune
         data:
-          brightness_pct: 80
+          brightness_pct: "{{ [80, states('input_number.light_level_cap') | int(100)] | min }}"
           transition: 10
     - conditions:
       - condition: time
@@ -1973,7 +1973,7 @@ big_bedroom_lights_on:
         target:
           entity_id: light.nano_sand_dune
         data:
-          brightness_pct: 70
+          brightness_pct: "{{ [70, states('input_number.light_level_cap') | int(100)] | min }}"
           transition: 10
     - conditions:
       - condition: time
@@ -2038,7 +2038,7 @@ big_bedroom_lights_on:
         target:
           entity_id: light.nano_sand_dune
         data:
-          brightness_pct: 70
+          brightness_pct: "{{ [70, states('input_number.light_level_cap') | int(100)] | min }}"
           transition: 10
     - conditions:
       - condition: time
@@ -2151,7 +2151,7 @@ big_bedroom_lights_on:
         target:
           entity_id: light.nano_sand_dune
         data:
-          brightness_pct: 50
+          brightness_pct: "{{ [50, states('input_number.light_level_cap') | int(100)] | min }}"
           transition: 5
     - conditions:
       - condition: time
@@ -3751,3 +3751,46 @@ bathroom_look:
             entity_id: light.bathroom_back
           data:
             effect: fire
+light_standard_apply:
+  alias: Lighting Standard - apply to every room
+  description: >-
+    2027-01-01. The one place for brightness by time of day. Day = each room's own range.
+    Evening (sunset to 22:00) and night (22:00 to 06:30) hold every Adaptive Lighting zone at
+    input_number.light_level_evening / light_level_night. Sleep mode keeps its own settings.
+    Anything that sets its own brightness should cap it at input_number.light_level_cap.
+  mode: restart
+  fields:
+    force_period:
+      description: Testing only - day, evening or night. Leave empty to follow the clock.
+  sequence:
+  - variables:
+      period: "{% set t = now().strftime('%H:%M') %}{{ force_period if force_period | default('', true) else 'night' if t >= '22:00' or t < '06:30' else 'evening' if t >= '12:00' and is_state('sun.sun', 'below_horizon') else 'day' }}"
+  - variables:
+      level: "{{ states('input_number.light_level_night') | int(10) if period == 'night' else states('input_number.light_level_evening') | int(40) if period == 'evening' else 100 }}"
+  - action: input_number.set_value
+    target:
+      entity_id: input_number.light_level_cap
+    data:
+      value: "{{ level }}"
+  - repeat:
+      for_each:
+      - {s: switch.al_big_bedroom, lo: 100, hi: 100}
+      - {s: switch.al_kitchen, lo: 100, hi: 100}
+      - {s: switch.adaptive_lighting_office, lo: 100, hi: 100}
+      - {s: switch.al_hallway, lo: 25, hi: 90}
+      - {s: switch.al_bathroom, lo: 25, hi: 100}
+      - {s: switch.al_bathroom_main, lo: 1, hi: 100}
+      - {s: switch.al_living_room, lo: 4, hi: 100}
+      - {s: switch.al_dining_room_top, lo: 1, hi: 94}
+      - {s: switch.al_dining_room_bottom, lo: 1, hi: 85}
+      - {s: switch.al_garage, lo: 35, hi: 75}
+      sequence:
+      - action: adaptive_lighting.change_switch_settings
+        continue_on_error: true
+        target:
+          entity_id: "{{ repeat.item.s }}"
+        data:
+          use_defaults: current
+          min_brightness: "{{ repeat.item.lo if period == 'day' else level }}"
+          max_brightness: "{{ repeat.item.hi if period == 'day' else level }}"
+          transition: 30

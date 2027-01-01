@@ -72,6 +72,24 @@ timer:
     duration: "00:45:00"
 
 input_number:
+  light_level_evening:
+    name: "Lighting standard - evening %"
+    min: 5
+    max: 100
+    step: 5
+    unit_of_measurement: "%"
+  light_level_night:
+    name: "Lighting standard - night %"
+    min: 1
+    max: 50
+    step: 1
+    unit_of_measurement: "%"
+  light_level_cap:
+    name: "Lighting standard - current cap (set automatically)"
+    min: 1
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
   bathroom_look_index:
     name: "Bathroom Look Index"
     min: 0
