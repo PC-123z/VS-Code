@@ -1280,6 +1280,9 @@
             data:
               turn_on_strip: true
               transition: 2
+          - alias: Let the soft fade finish before AL takes over
+            delay:
+              seconds: 2
           - action: switch.turn_on
             target:
               entity_id: switch.al_kitchen
@@ -1336,6 +1339,9 @@
             data:
               turn_on_strip: true
               transition: 2
+          - alias: Let the soft fade finish before AL takes over
+            delay:
+              seconds: 2
           - action: switch.turn_on
             target:
               entity_id: switch.al_kitchen
@@ -1374,6 +1380,9 @@
           data:
             turn_on_strip: true
             transition: 2
+        - alias: Let the soft fade finish before AL takes over
+          delay:
+            seconds: 2
         - action: switch.turn_on
           target:
             entity_id: switch.al_kitchen

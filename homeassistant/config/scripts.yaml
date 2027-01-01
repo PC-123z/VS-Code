@@ -2172,7 +2172,7 @@ big_bedroom_lights_on:
           entity_id: switch.al_big_bedroom
           lights:
           - light.bedroom_ceiling
-          transition: 0
+          transition: 2
           adapt_color: true
           adapt_brightness: true
           prefer_rgb_color: true
@@ -2263,7 +2263,7 @@ big_bedroom_lights_on:
             entity_id: switch.al_big_bedroom
             lights:
             - light.bedroom_ceiling
-            transition: 0
+            transition: 2
             adapt_color: true
             adapt_brightness: true
             prefer_rgb_color: true
@@ -3171,9 +3171,23 @@ light_soft_al_on:
       brightness_pct: '{{ bri }}'
       color_temp_kelvin: '{{ kelvin }}'
       transition: '{{ transition | default(2) }}'
-  - alias: Let Adaptive Lighting register the fade before releasing it
-    delay:
-      seconds: 1
+  - alias: >-
+      Release AL only AFTER the fade (2027-01-01). Releasing makes AL adapt at once with a 1 s
+      transition, which cut every fade short = the flash. Detached so callers do not wait.
+    action: script.turn_on
+    target:
+      entity_id: script.light_soft_release
+    data:
+      variables:
+        switches: '{{ switches }}'
+        wait_seconds: '{{ (transition | default(2, true) | float(2)) + 1.5 }}'
+light_soft_release:
+  alias: Light - Release to Adaptive Lighting after a soft start
+  mode: parallel
+  max: 20
+  sequence:
+  - delay:
+      seconds: '{{ wait_seconds | float(3) }}'
   - repeat:
       for_each: '{{ switches }}'
       sequence:
