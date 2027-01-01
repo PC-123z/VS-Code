@@ -2656,6 +2656,7 @@
             - light.living_room_small_lamp
             - light.living_room_1
             - light.living_room_floor_lamp
+            - light.hue_play_gradient_lightstrip_1
             - light.living_room_2
             wait_seconds: 75
             room_sensor: binary_sensor.living_room_sensor_group
@@ -2695,6 +2696,7 @@
             - light.living_room_small_lamp
             - light.living_room_1
             - light.living_room_floor_lamp
+            - light.hue_play_gradient_lightstrip_1
             - light.living_room_2
             wait_seconds: 75
             room_sensor: binary_sensor.living_room_sensor_group
@@ -9066,6 +9068,7 @@
               entity_id:
               - light.living_room_small_lamp
               - light.living_room_floor_lamp
+              - light.hue_play_gradient_lightstrip_1
               brightness_pct: 1
               color_temp_kelvin: '{{ tv_kelvin | int }}'
               transition: 3
@@ -18881,6 +18884,7 @@
       - light.living_room_2
       - light.living_room_small_lamp
       - light.living_room_floor_lamp
+      - light.hue_play_gradient_lightstrip_1
       - light.galaxy_projector
       sensors:
       - binary_sensor.apollo_r_pro_1_740624_ld2450_presence
