@@ -22456,3 +22456,43 @@
   - delay: "00:00:05"
   - action: script.light_standard_apply
   mode: restart
+- id: '1798950000001'
+  alias: 'Living Room: Hue Sync Follows TV'
+  description: 'Added 2027-01-01. Starts Hue Sync Box light sync when the living room Sony turns on, stops it when the TV turns off.'
+  triggers:
+  - trigger: state
+    entity_id: media_player.living_room_bravia_xbr_65a9g
+    from: 'off'
+    not_to:
+    - unavailable
+    - unknown
+    id: tv_on
+  - trigger: state
+    entity_id: media_player.living_room_bravia_xbr_65a9g
+    to: 'off'
+    not_from:
+    - unavailable
+    - unknown
+    id: tv_off
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id: tv_on
+      sequence:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.sync_box_power
+      - delay:
+          seconds: 3
+      - action: switch.turn_on
+        target:
+          entity_id: switch.sync_box_light_sync
+    - conditions:
+      - condition: trigger
+        id: tv_off
+      sequence:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.sync_box_light_sync
+  mode: restart
