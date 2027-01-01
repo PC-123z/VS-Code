@@ -22424,3 +22424,27 @@
           transition: 8
   mode: queued
   max: 10
+- id: "1798800000001"
+  alias: "Big Bedroom: Night Brightness Floor"
+  description: >-
+    2027-01-01. Big Bedroom AL has min_brightness 100, so a 1 AM walk-in faded up to full.
+    Lowers the floor to 25% from 22:00 to 06:30 and restores 100% for mornings and daytime.
+    Re-applied after a Home Assistant restart.
+  triggers:
+  - trigger: time
+    at: "22:00:00"
+  - trigger: time
+    at: "06:30:00"
+  - trigger: homeassistant
+    event: start
+  - trigger: event
+    event_type: automation_reloaded
+  conditions: []
+  actions:
+  - action: adaptive_lighting.change_switch_settings
+    target:
+      entity_id: switch.al_big_bedroom
+    data:
+      use_defaults: current
+      min_brightness: "{{ 25 if (now().hour >= 22 or now().strftime(\"%H:%M\") < \"06:30\") else 100 }}"
+  mode: restart
