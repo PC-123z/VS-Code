@@ -10554,6 +10554,18 @@
     - unavailable
     - unknown
   actions:
+  - variables:
+      sync_was_on: "{{ is_state('switch.sync_box_light_sync', 'on') }}"
+  - alias: Stop Hue light sync first - while it streams, the warning colours and lights-off are ignored (2027-01-01)
+    if:
+    - condition: template
+      value_template: '{{ sync_was_on }}'
+    then:
+    - action: switch.turn_off
+      target:
+        entity_id: switch.sync_box_light_sync
+    - delay:
+        seconds: 3
   - alias: Color warning only if the living room lights are on (at night Smart Motion
       already turned them off at 5 min - do not relight an empty room)
     if:
@@ -10594,6 +10606,14 @@
           lights:
           - light.living_room
           manual_control: false
+      - alias: Resume light sync if this shutoff stopped it and the TV is still on
+        if:
+        - condition: template
+          value_template: "{{ sync_was_on and not is_state('media_player.living_room_bravia_xbr_65a9g', 'off') }}"
+        then:
+        - action: switch.turn_on
+          target:
+            entity_id: switch.sync_box_light_sync
       - stop: Presence returned during warning - aborting shutoff
     - alias: Warning - purple
       action: light.turn_on
@@ -10628,6 +10648,14 @@
           lights:
           - light.living_room
           manual_control: false
+      - alias: Resume light sync if this shutoff stopped it and the TV is still on
+        if:
+        - condition: template
+          value_template: "{{ sync_was_on and not is_state('media_player.living_room_bravia_xbr_65a9g', 'off') }}"
+        then:
+        - action: switch.turn_on
+          target:
+            entity_id: switch.sync_box_light_sync
       - stop: Presence returned during warning - aborting shutoff
     - alias: Warning - red
       action: light.turn_on
@@ -10662,6 +10690,14 @@
           lights:
           - light.living_room
           manual_control: false
+      - alias: Resume light sync if this shutoff stopped it and the TV is still on
+        if:
+        - condition: template
+          value_template: "{{ sync_was_on and not is_state('media_player.living_room_bravia_xbr_65a9g', 'off') }}"
+        then:
+        - action: switch.turn_on
+          target:
+            entity_id: switch.sync_box_light_sync
       - stop: Presence returned during warning - aborting shutoff
   - alias: Turn off TV
     action: media_player.turn_off
