@@ -10510,7 +10510,7 @@
   max: 6
 - id: '1777520160440'
   alias: 'Living Room: Unoccupied Shutoff'
-  description: After 8.5 min of no living room presence (with dining room also empty
+  description: After 15 min of no living room presence (with dining room also empty
     - re-checked when the dining room empties later), warn with color-changing lights
     (only if they are on) then shut down TV, fan, and lights.
   triggers:
@@ -10518,23 +10518,23 @@
     entity_id: binary_sensor.living_room_sensor_group
     to: 'off'
     for:
-      minutes: 8
-      seconds: 30
+      minutes: 15
     id: living_room_empty
-  - alias: Dining room emptied after the living room was already empty (the 8.5-min
+  - alias: Dining room emptied after the living room was already empty (the 15-min
       living room trigger only checks the dining room once)
     trigger: state
     entity_id: binary_sensor.dining_room_sensor_group
     to: 'off'
     id: dining_room_empty
   conditions:
-  - alias: Living room must still be empty, and for at least 8 min (covers the dining-room-emptied
+  - alias: Living room must still be empty, and for at least 14.5 min (covers the dining-room-emptied
       trigger)
     condition: state
     entity_id: binary_sensor.living_room_sensor_group
     state: 'off'
     for:
-      minutes: 8
+      minutes: 14
+      seconds: 30
   - alias: Dining room must also be empty
     condition: state
     entity_id: binary_sensor.dining_room_sensor_group
