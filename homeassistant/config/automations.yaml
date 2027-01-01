@@ -22538,7 +22538,7 @@
   mode: restart
 - id: '1798950000002'
   alias: 'Living Room: Hue Sync Brightness Follows Sun'
-  description: 'Added 2027-01-01. While light sync is on, brightness glides from 80 (sun 10 deg or higher) to 40 (sun -6 deg or lower).'
+  description: 'Added 2027-01-01. While light sync is on, brightness glides 50 (sun 10 deg or higher), 25 (sunset), 15 (sun -6 deg or lower).'
   triggers:
   - trigger: state
     entity_id: switch.sync_box_light_sync
@@ -22551,7 +22551,7 @@
     state: 'on'
   actions:
   - variables:
-      target: "{{ (40 + 40 * ([0, [1, (state_attr('sun.sun', 'elevation') | float(0) + 6) / 16] | min] | max)) | round(0) | int }}"
+      target: "{% set e = state_attr('sun.sun', 'elevation') | float(0) %}{% if e >= 10 %}50{% elif e >= 0 %}{{ (25 + 25 * e / 10) | round(0) | int }}{% elif e > -6 %}{{ (15 + 10 * (e + 6) / 6) | round(0) | int }}{% else %}15{% endif %}"
   - condition: template
     value_template: "{{ states('number.sync_box_brightness') | int(-1) != target | int }}"
   - action: number.set_value
