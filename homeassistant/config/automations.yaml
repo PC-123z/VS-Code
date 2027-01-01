@@ -72,13 +72,13 @@
     grace. 60-minute hard cap from routine start.'
   triggers:
   - trigger: time
-    at: '15:45:00'
+    at: '17:39:00'
     enabled: true
     weekday:
     - thu
   - trigger: time
     at: '17:05:00'
-    enabled: true
+    enabled: false
     weekday:
     - sun
   conditions: []
@@ -8187,7 +8187,8 @@
               target:
                 entity_id: '{{ lamps_off }}'
               data:
-                brightness_pct: "{{ [70, states('input_number.light_level_cap') | int(100)] | min }}"
+                brightness_pct: '{{ [70, states(''input_number.light_level_cap'')
+                  | int(100)] | min }}'
                 transition: 2
         - conditions: []
           sequence:
@@ -8456,7 +8457,8 @@
               target:
                 entity_id: '{{ lamps_off }}'
               data:
-                brightness_pct: "{{ [70, states('input_number.light_level_cap') | int(100)] | min }}"
+                brightness_pct: '{{ [70, states(''input_number.light_level_cap'')
+                  | int(100)] | min }}'
                 transition: 2
         - conditions:
           - condition: time
@@ -10527,8 +10529,8 @@
     to: 'off'
     id: dining_room_empty
   conditions:
-  - alias: Living room must still be empty, and for at least 14.5 min (covers the dining-room-emptied
-      trigger)
+  - alias: Living room must still be empty, and for at least 14.5 min (covers the
+      dining-room-emptied trigger)
     condition: state
     entity_id: binary_sensor.living_room_sensor_group
     state: 'off'
@@ -10555,8 +10557,9 @@
     - unknown
   actions:
   - variables:
-      sync_was_on: "{{ is_state('switch.sync_box_light_sync', 'on') }}"
-  - alias: Stop Hue light sync first - while it streams, the warning colours and lights-off are ignored (2027-01-01)
+      sync_was_on: '{{ is_state(''switch.sync_box_light_sync'', ''on'') }}'
+  - alias: Stop Hue light sync first - while it streams, the warning colours and lights-off
+      are ignored (2027-01-01)
     if:
     - condition: template
       value_template: '{{ sync_was_on }}'
@@ -10609,7 +10612,8 @@
       - alias: Resume light sync if this shutoff stopped it and the TV is still on
         if:
         - condition: template
-          value_template: "{{ sync_was_on and not is_state('media_player.living_room_bravia_xbr_65a9g', 'off') }}"
+          value_template: '{{ sync_was_on and not is_state(''media_player.living_room_bravia_xbr_65a9g'',
+            ''off'') }}'
         then:
         - action: switch.turn_on
           target:
@@ -10651,7 +10655,8 @@
       - alias: Resume light sync if this shutoff stopped it and the TV is still on
         if:
         - condition: template
-          value_template: "{{ sync_was_on and not is_state('media_player.living_room_bravia_xbr_65a9g', 'off') }}"
+          value_template: '{{ sync_was_on and not is_state(''media_player.living_room_bravia_xbr_65a9g'',
+            ''off'') }}'
         then:
         - action: switch.turn_on
           target:
@@ -10693,7 +10698,8 @@
       - alias: Resume light sync if this shutoff stopped it and the TV is still on
         if:
         - condition: template
-          value_template: "{{ sync_was_on and not is_state('media_player.living_room_bravia_xbr_65a9g', 'off') }}"
+          value_template: '{{ sync_was_on and not is_state(''media_player.living_room_bravia_xbr_65a9g'',
+            ''off'') }}'
         then:
         - action: switch.turn_on
           target:
@@ -13414,13 +13420,13 @@
 - id: '1778800000001'
   alias: 'Garage: Lights on Presence, Door/Cover Open, or Volvo Start'
   description: 'Lutron dimmer light.garage_lights (moved from the kitchen 2026-09-12).
-    Turns on when the mmWave sees movement for 2 s or Frigate sees a person, when the overhead
-    cover or the garage to house door opens, or when anything else turns it on (e.g.
-    script_volvo_start_core). Brightness comes from Garage - AL (intercepts the turn_on).
-    Turns off once presence (mmWave + Frigate person) has been clear for 5 minutes
-    and no Volvo start cycle is active. Mode restart: every new trigger restarts the
-    5-minute clock. Re-arms the off-timer after HA restart / automation reload if
-    the light was left on.'
+    Turns on when the mmWave sees movement for 2 s or Frigate sees a person, when
+    the overhead cover or the garage to house door opens, or when anything else turns
+    it on (e.g. script_volvo_start_core). Brightness comes from Garage - AL (intercepts
+    the turn_on). Turns off once presence (mmWave + Frigate person) has been clear
+    for 5 minutes and no Volvo start cycle is active. Mode restart: every new trigger
+    restarts the 5-minute clock. Re-arms the off-timer after HA restart / automation
+    reload if the light was left on.'
   triggers:
   - alias: Radar sees movement for 2 seconds (ignores 1 s false blips)
     trigger: state
@@ -22473,12 +22479,16 @@
           transition: 8
   mode: queued
   max: 10
-- id: "1798800000002"
-  alias: "Lighting Standard: Brightness By Time Of Day"
-  description: "2027-01-01. Runs script.light_standard_apply at each boundary, after restarts/reloads, when a level slider changes, and once the bedroom empties (undoes Hue button brightness floors)."
+- id: '1798800000002'
+  alias: 'Lighting Standard: Brightness By Time Of Day'
+  description: 2027-01-01. Runs script.light_standard_apply at each boundary, after
+    restarts/reloads, when a level slider changes, and once the bedroom empties (undoes
+    Hue button brightness floors).
   triggers:
   - trigger: time
-    at: ["22:00:00", "06:30:00"]
+    at:
+    - '22:00:00'
+    - 06:30:00
   - trigger: sun
     event: sunset
   - trigger: homeassistant
@@ -22486,19 +22496,22 @@
   - trigger: event
     event_type: automation_reloaded
   - trigger: state
-    entity_id: [input_number.light_level_evening, input_number.light_level_night]
+    entity_id:
+    - input_number.light_level_evening
+    - input_number.light_level_night
   - trigger: state
     entity_id: binary_sensor.big_bedroom_sensor_group
-    to: "off"
-    for: "00:10:00"
+    to: 'off'
+    for: 00:10:00
   conditions: []
   actions:
-  - delay: "00:00:05"
+  - delay: 00:00:05
   - action: script.light_standard_apply
   mode: restart
 - id: '1798950000001'
   alias: 'Living Room: Hue Sync Follows TV'
-  description: 'Added 2027-01-01. Starts Hue Sync Box light sync when the living room Sony turns on, stops it when the TV turns off.'
+  description: Added 2027-01-01. Starts Hue Sync Box light sync when the living room
+    Sony turns on, stops it when the TV turns off.
   triggers:
   - trigger: state
     entity_id: media_player.living_room_bravia_xbr_65a9g
@@ -22538,7 +22551,8 @@
   mode: restart
 - id: '1798950000002'
   alias: 'Living Room: Hue Sync Brightness Follows Sun'
-  description: 'Added 2027-01-01. While light sync is on, brightness glides 50 (sun 10 deg or higher), 25 (sunset), 15 (sun -6 deg or lower).'
+  description: Added 2027-01-01. While light sync is on, brightness glides 50 (sun
+    10 deg or higher), 25 (sunset), 15 (sun -6 deg or lower).
   triggers:
   - trigger: state
     entity_id: switch.sync_box_light_sync
@@ -22551,9 +22565,13 @@
     state: 'on'
   actions:
   - variables:
-      target: "{% set e = state_attr('sun.sun', 'elevation') | float(0) %}{% if e >= 10 %}50{% elif e >= 0 %}{{ (25 + 25 * e / 10) | round(0) | int }}{% elif e > -6 %}{{ (15 + 10 * (e + 6) / 6) | round(0) | int }}{% else %}15{% endif %}"
+      target: '{% set e = state_attr(''sun.sun'', ''elevation'') | float(0) %}{% if
+        e >= 10 %}50{% elif e >= 0 %}{{ (25 + 25 * e / 10) | round(0) | int }}{% elif
+        e > -6 %}{{ (15 + 10 * (e + 6) / 6) | round(0) | int }}{% else %}15{% endif
+        %}'
   - condition: template
-    value_template: "{{ states('number.sync_box_brightness') | int(-1) != target | int }}"
+    value_template: '{{ states(''number.sync_box_brightness'') | int(-1) != target
+      | int }}'
   - action: number.set_value
     target:
       entity_id: number.sync_box_brightness
