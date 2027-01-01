@@ -8176,7 +8176,7 @@
               target:
                 entity_id: '{{ lamps_off }}'
               data:
-                brightness_pct: 70
+                brightness_pct: "{{ [70, states('input_number.light_level_cap') | int(100)] | min }}"
                 transition: 2
         - conditions: []
           sequence:
@@ -8445,7 +8445,7 @@
               target:
                 entity_id: '{{ lamps_off }}'
               data:
-                brightness_pct: 70
+                brightness_pct: "{{ [70, states('input_number.light_level_cap') | int(100)] | min }}"
                 transition: 2
         - conditions:
           - condition: time
@@ -22424,27 +22424,26 @@
           transition: 8
   mode: queued
   max: 10
-- id: "1798800000001"
-  alias: "Big Bedroom: Night Brightness Floor"
-  description: >-
-    2027-01-01. Big Bedroom AL has min_brightness 100, so a 1 AM walk-in faded up to full.
-    Lowers the floor to 25% from 22:00 to 06:30 and restores 100% for mornings and daytime.
-    Re-applied after a Home Assistant restart.
+- id: "1798800000002"
+  alias: "Lighting Standard: Brightness By Time Of Day"
+  description: "2027-01-01. Runs script.light_standard_apply at each boundary, after restarts/reloads, when a level slider changes, and once the bedroom empties (undoes Hue button brightness floors)."
   triggers:
   - trigger: time
-    at: "22:00:00"
-  - trigger: time
-    at: "06:30:00"
+    at: ["22:00:00", "06:30:00"]
+  - trigger: sun
+    event: sunset
   - trigger: homeassistant
     event: start
   - trigger: event
     event_type: automation_reloaded
+  - trigger: state
+    entity_id: [input_number.light_level_evening, input_number.light_level_night]
+  - trigger: state
+    entity_id: binary_sensor.big_bedroom_sensor_group
+    to: "off"
+    for: "00:10:00"
   conditions: []
   actions:
-  - action: adaptive_lighting.change_switch_settings
-    target:
-      entity_id: switch.al_big_bedroom
-    data:
-      use_defaults: current
-      min_brightness: "{{ 25 if (now().hour >= 22 or now().strftime(\"%H:%M\") < \"06:30\") else 100 }}"
+  - delay: "00:00:05"
+  - action: script.light_standard_apply
   mode: restart
