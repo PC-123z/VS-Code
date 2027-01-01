@@ -75,7 +75,7 @@
     at: '17:39:00'
     enabled: true
     weekday:
-    - thu
+    - fri
   - trigger: time
     at: '17:05:00'
     enabled: false
