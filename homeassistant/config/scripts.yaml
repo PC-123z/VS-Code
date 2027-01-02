@@ -731,46 +731,52 @@ goodbye_routine_all_clear_arm_and_power_off:
       - media_player.office
     action: media_player.media_stop
   - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
-    action: script.light_off_dim
-    data:
-      lights:
-      - light.dining_room_bottom
-      - light.dining_room_top
-      - light.living_room
-      transition: 1
-  - continue_on_error: true
+    action: script.turn_on
     target:
-      entity_id:
-      - light.indoor
-      - light.hallway
-      - light.galaxy_projector
-      - light.garage_lights
-      - light.kitchen_1_color
-      - light.kitchen_2_color
-      - light.hue_datura_top_1
-      - light.hue_datura_bottom_1
-      - light.dining_room_bottom
-      - light.dining_room_top
-      - light.ribbon
-      - light.nano_sand_dune
-      - light.fluttershy
-      - light.office
-      - light.office_1
-      - light.office_2
-      - light.hue_white_lamp_1
-      - light.living_room
-      - light.bathroom_main_lights
-      - light.bathroom_shower
-      - light.bathroom_back
-      - light.showtime_light
-      - light.bedroom
-      - light.christmas_tree
-      - light.bedroom_ceiling_1
-      - light.bedroom_ceiling_2
-      - light.bedroom_lamp_1
-      - light.bedroom_lamp_2
-    action: light.turn_off
-    data: {}
+      entity_id: script.light_off_dim
+    data:
+      variables:
+        lights:
+        - light.dining_room_bottom
+        - light.dining_room_top
+        - light.living_room
+        transition: 1
+  - continue_on_error: true
+    action: script.turn_on
+    target:
+      entity_id: script.light_off_dim
+    data:
+      variables:
+        lights:
+        - light.indoor
+        - light.hallway
+        - light.galaxy_projector
+        - light.garage_lights
+        - light.kitchen_1_color
+        - light.kitchen_2_color
+        - light.hue_datura_top_1
+        - light.hue_datura_bottom_1
+        - light.dining_room_bottom
+        - light.dining_room_top
+        - light.ribbon
+        - light.nano_sand_dune
+        - light.fluttershy
+        - light.office
+        - light.office_1
+        - light.office_2
+        - light.hue_white_lamp_1
+        - light.living_room
+        - light.bathroom_main_lights
+        - light.bathroom_shower
+        - light.bathroom_back
+        - light.showtime_light
+        - light.bedroom
+        - light.christmas_tree
+        - light.bedroom_ceiling_1
+        - light.bedroom_ceiling_2
+        - light.bedroom_lamp_1
+        - light.bedroom_lamp_2
+        transition: 1
   - continue_on_error: true
     target:
       entity_id:
@@ -794,10 +800,13 @@ goodbye_routine_all_clear_arm_and_power_off:
     delay:
       seconds: 5
   - continue_on_error: true
+    action: script.turn_on
     target:
-      entity_id: '{{ [''light.indoor'', ''light.hallway'', ''light.galaxy_projector'', ''light.garage_lights'', ''light.kitchen_1_color'', ''light.kitchen_2_color'', ''light.hue_datura_top_1'', ''light.hue_datura_bottom_1'', ''light.dining_room_bottom'', ''light.dining_room_top'', ''light.ribbon'', ''light.nano_sand_dune'', ''light.fluttershy'', ''light.office'', ''light.office_1'', ''light.office_2'', ''light.hue_white_lamp_1'', ''light.living_room'', ''light.bathroom_main_lights'', ''light.bathroom_shower'', ''light.bathroom_back'', ''light.showtime_light'', ''light.bedroom'', ''light.christmas_tree'', ''light.bedroom_ceiling_1'', ''light.bedroom_ceiling_2'', ''light.bedroom_lamp_1'', ''light.bedroom_lamp_2''] | select(''is_state'', ''on'') | list }}'
-    action: light.turn_off
-    data: {}
+      entity_id: script.light_off_dim
+    data:
+      variables:
+        lights: '{{ [''light.indoor'', ''light.hallway'', ''light.galaxy_projector'', ''light.garage_lights'', ''light.kitchen_1_color'', ''light.kitchen_2_color'', ''light.hue_datura_top_1'', ''light.hue_datura_bottom_1'', ''light.dining_room_bottom'', ''light.dining_room_top'', ''light.ribbon'', ''light.nano_sand_dune'', ''light.fluttershy'', ''light.office'', ''light.office_1'', ''light.office_2'', ''light.hue_white_lamp_1'', ''light.living_room'', ''light.bathroom_main_lights'', ''light.bathroom_shower'', ''light.bathroom_back'', ''light.showtime_light'', ''light.bedroom'', ''light.christmas_tree'', ''light.bedroom_ceiling_1'', ''light.bedroom_ceiling_2'', ''light.bedroom_lamp_1'', ''light.bedroom_lamp_2''] | select(''is_state'', ''on'') | list }}'
+        transition: 1
   - alias: Second sweep a minute later - a bulb that missed the off shows up when the bridge next polls it
     action: script.turn_on
     target:
@@ -1321,14 +1330,7 @@ ma_play_with_fallback:
             }}'
 lights_watchdog_report:
   alias: 'Lights Watchdog: Report (CSV log + iPhone)'
-  description: Added 2026-11-11. Shared reporter for every "light left on" correction.
-    Called by the 30-minute whole-house audit (automation 1793300000001, turn_off
-    true) and by the kitchen/dining empty-room watchdogs (turn_off false - they switch
-    the lights off themselves). For each listed light that is on right now it looks
-    up who turned it on (sensor.lights_turn_on_causes), optionally turns it off and
-    verifies, appends one CSV line to /config/lights_watchdog/lights_watchdog.csv
-    (notify.file) and sends one iPhone notice (silent/passive while Big Bedroom sleep
-    mode is on).
+  description: Added 2026-11-11. Shared reporter for every "light left on" correction. Called by the 30-minute whole-house audit (automation 1793300000001, turn_off true) and by the kitchen/dining empty-room watchdogs (turn_off false - they switch the lights off themselves). For each listed light that is on right now it looks up who turned it on (sensor.lights_turn_on_causes), optionally turns it off and verifies, appends one CSV line to /config/lights_watchdog/lights_watchdog.csv (notify.file) and sends one iPhone notice (silent/passive while Big Bedroom sleep mode is on).
   icon: mdi:lightbulb-alert
   mode: queued
   max: 10
@@ -1341,19 +1343,7 @@ lights_watchdog_report:
       description: Name of the watchdog that made the correction
   sequence:
   - variables:
-      rows: "{% set raw = state_attr('sensor.lights_turn_on_causes', 'causes') %}
-        {% set c = raw if raw is mapping else {} %} {% set ns = namespace(rows=[])
-        %} {% for e in entries %}\n  {% for l in e.lights if is_state(l, 'on') %}\n
-        \   {% set s = states[l] %}\n    {% set on_ts = as_timestamp(s.last_changed)
-        %}\n    {% set t = s.last_changed | as_local %}\n    {% set rec = c.get(l)
-        %}\n    {% set by = rec.by if rec is mapping and rec.ts is defined and rec.ts
-        >= on_ts - 120 else 'unknown (no turn-on record)' %}\n    {% set ns.rows =
-        ns.rows + [{\n      'room': e.room, 'entity': l, 'name': s.name | trim,\n
-        \     'on_since': t.strftime('%Y-%m-%d %H:%M:%S'),\n      'on_since_short':
-        t.strftime('%-I:%M %p') if t.date() == now().date() else t.strftime('%b %-d
-        %-I:%M %p'),\n      'on_min': ((as_timestamp(now()) - on_ts) / 60) | round
-        | int,\n      'reason': e.reason, 'by': by, 'note': e.note | default('') }]
-        %}\n  {% endfor %}\n{% endfor %} {{ ns.rows }}\n"
+      rows: "{% set raw = state_attr('sensor.lights_turn_on_causes', 'causes') %} {% set c = raw if raw is mapping else {} %} {% set ns = namespace(rows=[]) %} {% for e in entries %}\n  {% for l in e.lights if is_state(l, 'on') %}\n    {% set s = states[l] %}\n    {% set on_ts = as_timestamp(s.last_changed) %}\n    {% set t = s.last_changed | as_local %}\n    {% set rec = c.get(l) %}\n    {% set by = rec.by if rec is mapping and rec.ts is defined and rec.ts >= on_ts - 120 else 'unknown (no turn-on record)' %}\n    {% set ns.rows = ns.rows + [{\n      'room': e.room, 'entity': l, 'name': s.name | trim,\n      'on_since': t.strftime('%Y-%m-%d %H:%M:%S'),\n      'on_since_short': t.strftime('%-I:%M %p') if t.date() == now().date() else t.strftime('%b %-d %-I:%M %p'),\n      'on_min': ((as_timestamp(now()) - on_ts) / 60) | round | int,\n      'reason': e.reason, 'by': by, 'note': e.note | default('') }] %}\n  {% endfor %}\n{% endfor %} {{ ns.rows }}\n"
   - condition: template
     value_template: '{{ rows | count > 0 }}'
   - if:
@@ -1361,27 +1351,32 @@ lights_watchdog_report:
       value_template: '{{ turn_off | default(false) | bool }}'
     then:
     - continue_on_error: true
-      action: light.turn_off
+      action: script.turn_on
       target:
-        entity_id: '{{ rows | map(attribute=''entity'') | list }}'
+        entity_id: script.light_off_dim
+      data:
+        variables:
+          lights: '{{ rows | map(attribute=''entity'') | list }}'
+          transition: 1
     - delay:
         seconds: 8
     - alias: One retry for anything that ignored the first command
       if:
       - condition: template
-        value_template: '{{ rows | map(attribute=''entity'') | select(''is_state'',
-          ''on'') | list | count > 0 }}'
+        value_template: '{{ rows | map(attribute=''entity'') | select(''is_state'', ''on'') | list | count > 0 }}'
       then:
       - continue_on_error: true
-        action: light.turn_off
+        action: script.turn_on
         target:
-          entity_id: '{{ rows | map(attribute=''entity'') | select(''is_state'', ''on'')
-            | list }}'
+          entity_id: script.light_off_dim
+        data:
+          variables:
+            lights: '{{ rows | map(attribute=''entity'') | select(''is_state'', ''on'') | list }}'
+            transition: 1
       - delay:
           seconds: 6
   - variables:
-      still_on: '{{ rows | map(attribute=''entity'') | select(''is_state'', ''on'')
-        | list if turn_off | default(false) | bool else [] }}'
+      still_on: '{{ rows | map(attribute=''entity'') | select(''is_state'', ''on'') | list if turn_off | default(false) | bool else [] }}'
       src: '{{ source | default(''Lights Watchdog'') }}'
   - alias: One CSV line per light
     repeat:
@@ -1392,51 +1387,15 @@ lights_watchdog_report:
         target:
           entity_id: notify.file
         data:
-          message: '{% set r = repeat.item %}{% set res = ''FAILED - still on'' if
-            r.entity in still_on else ''turned off'' %}"{{ now().strftime(''%Y-%m-%d
-            %H:%M:%S'') }}","{{ r.room }}","{{ r.name | replace(''"'', "''") }}","{{
-            r.entity }}","{{ r.on_since }}",{{ r.on_min }},"{{ r.reason | replace(''"'',
-            "''") }}","{{ r.by | replace(''"'', "''") }}","{{ r.note | replace(''"'',
-            "''") }}","{{ src | replace(''"'', "''") }}","{{ res }}"'
+          message: '{% set r = repeat.item %}{% set res = ''FAILED - still on'' if r.entity in still_on else ''turned off'' %}"{{ now().strftime(''%Y-%m-%d %H:%M:%S'') }}","{{ r.room }}","{{ r.name | replace(''"'', "''") }}","{{ r.entity }}","{{ r.on_since }}",{{ r.on_min }},"{{ r.reason | replace(''"'', "''") }}","{{ r.by | replace(''"'', "''") }}","{{ r.note | replace(''"'', "''") }}","{{ src | replace(''"'', "''") }}","{{ res }}"'
   - continue_on_error: true
     action: notify.mobile_app_pc_iphone
     data:
-      title: '{% set rooms = rows | map(attribute=''room'') | unique | list %} {%
-        set n = rows | count %} {{ rooms | join('', '') }}: {{ n }} light{{ ''s''
-        if n != 1 else '''' }} left on - {{ (still_on | count) ~ " won''t turn off"
-        if still_on else ''now off'' }}'
-      message: "{% set multi = rows | map(attribute='room') | unique | list | count
-        > 1 %} {% set ns = namespace(lines=[], disabled=[]) %} {% for room, items
-        in rows | groupby('room') %}\n  {% set f = items | first %}\n  {% set n =
-        items | count %}\n  {% set since = (items | sort(attribute='on_since') | first).on_since_short
-        %}\n  {% set who = (items | map(attribute='name') | join(', ')) if n <= 3
-        else (n ~ ' lights') %}\n  {% set head = (room ~ ': ' if multi else '') ~
-        who ~ ' on since ' ~ since ~ ', ' ~ f.reason ~ (' (' ~ f.note ~ ')' if f.note
-        else '') ~ '.' %}\n  {% set ns.lines = ns.lines + [head] %}\n  {% if 'DISABLED'
-        in f.note %}{% set ns.disabled = ns.disabled + [f.note] %}{% endif %}\n  {%
-        set c = namespace(items=[]) %}\n  {% for i in items %}\n    {% set why = i.by\n
-        \      | replace('outside HA (Hue app, dimmer, wall switch) or unknown', 'not
-        switched on by Home Assistant (Hue app, dimmer or wall switch)')\n       |
-        replace('unknown (no turn-on record)', 'not recorded')\n       | regex_replace('^probably
-        .*fired within 5 s\\\\)$', 'not recorded')\n       | regex_replace('^came
-        back on by itself .*$', 'came back on with no Home Assistant command, shortly
-        after being switched off') %}\n    {% set c.items = c.items + [{'name': i.name,
-        'why': why}] %}\n  {% endfor %}\n  {% set groups = c.items | groupby('why')
-        %}\n  {% if groups | count == 1 %}\n    {% set ns.lines = ns.lines + ['Why:
-        ' ~ groups[0][0] ~ '.'] %}\n  {% else %}\n    {% for why, ls in groups %}\n
-        \     {% set ns.lines = ns.lines + ['- ' ~ ls | map(attribute='name') | join(',
-        ') ~ ': ' ~ why ~ '.'] %}\n    {% endfor %}\n  {% endif %}\n{% endfor %} {%
-        if still_on %}\n  {% set ns.lines = ns.lines + ['Needs you: ' ~ still_on |
-        map('state_attr', 'friendly_name') | join(', ') ~ ' did not turn off after
-        2 tries - switch off in the Hue app.'] %}\n{% elif ns.disabled %}\n  {% set
-        ns.lines = ns.lines + ['Lights are off now. Needs you: ' ~ ns.disabled | join(',
-        ') ~ ' - turn it back on or this will repeat.'] %}\n{% else %}\n  {% set ns.lines
-        = ns.lines + ['Already switched off - nothing to do.'] %}\n{% endif %} {{
-        ns.lines | join('\\n') }}"
+      title: '{% set rooms = rows | map(attribute=''room'') | unique | list %} {% set n = rows | count %} {{ rooms | join('', '') }}: {{ n }} light{{ ''s'' if n != 1 else '''' }} left on - {{ (still_on | count) ~ " won''t turn off" if still_on else ''now off'' }}'
+      message: "{% set multi = rows | map(attribute='room') | unique | list | count > 1 %} {% set ns = namespace(lines=[], disabled=[]) %} {% for room, items in rows | groupby('room') %}\n  {% set f = items | first %}\n  {% set n = items | count %}\n  {% set since = (items | sort(attribute='on_since') | first).on_since_short %}\n  {% set who = (items | map(attribute='name') | join(', ')) if n <= 3 else (n ~ ' lights') %}\n  {% set head = (room ~ ': ' if multi else '') ~ who ~ ' on since ' ~ since ~ ', ' ~ f.reason ~ (' (' ~ f.note ~ ')' if f.note else '') ~ '.' %}\n  {% set ns.lines = ns.lines + [head] %}\n  {% if 'DISABLED' in f.note %}{% set ns.disabled = ns.disabled + [f.note] %}{% endif %}\n  {% set c = namespace(items=[]) %}\n  {% for i in items %}\n    {% set why = i.by\n       | replace('outside HA (Hue app, dimmer, wall switch) or unknown', 'not switched on by Home Assistant (Hue app, dimmer or wall switch)')\n       | replace('unknown (no turn-on record)', 'not recorded')\n       | regex_replace('^probably .*fired within 5 s\\\\)$', 'not recorded')\n       | regex_replace('^came back on by itself .*$', 'came back on with no Home Assistant command, shortly after being switched off') %}\n    {% set c.items = c.items + [{'name': i.name, 'why': why}] %}\n  {% endfor %}\n  {% set groups = c.items | groupby('why') %}\n  {% if groups | count == 1 %}\n    {% set ns.lines = ns.lines + ['Why: ' ~ groups[0][0] ~ '.'] %}\n  {% else %}\n    {% for why, ls in groups %}\n      {% set ns.lines = ns.lines + ['- ' ~ ls | map(attribute='name') | join(', ') ~ ': ' ~ why ~ '.'] %}\n    {% endfor %}\n  {% endif %}\n{% endfor %} {% if still_on %}\n  {% set ns.lines = ns.lines + ['Needs you: ' ~ still_on | map('state_attr', 'friendly_name') | join(', ') ~ ' did not turn off after 2 tries - switch off in the Hue app.'] %}\n{% elif ns.disabled %}\n  {% set ns.lines = ns.lines + ['Lights are off now. Needs you: ' ~ ns.disabled | join(', ') ~ ' - turn it back on or this will repeat.'] %}\n{% else %}\n  {% set ns.lines = ns.lines + ['Already switched off - nothing to do.'] %}\n{% endif %} {{ ns.lines | join('\\n') }}"
       data:
         push:
-          interruption-level: '{{ ''passive'' if is_state(''input_boolean.big_bedroom_asleep'',
-            ''on'') else ''active'' }}'
+          interruption-level: '{{ ''passive'' if is_state(''input_boolean.big_bedroom_asleep'', ''on'') else ''active'' }}'
 presence_sensor_reset:
   alias: 'Sensor Watchdog: Reset a Presence Sensor'
   description: Added 2026-11-11. THE reset mechanism for presence sensors - run it
@@ -1565,30 +1524,13 @@ presence_sensor_reset:
             ''on'') else ''active'' }}'
 bathroom_fade_out:
   alias: 'Bathroom: Fade Out (empty room)'
-  description: 'Started by Bathroom: Smart Motion & Presence after 7 empty minutes;
-    any new detection stops it. Step 1: main lights off (dimmed to 1% over about a
-    minute first if they are above night level). Step 2: shower/tub/back stay on 5
-    more minutes (dimming to 1% if above night level) so the room never goes dark
-    all at once. Step 3: one room-wide off for light.bathroom catches everything.
-    Then re-check sweeps, because single bulbs came back on at 1% one to two minutes
-    after an off. Never use a long turn_off transition here: HA shows off at once
-    while the bulbs glow for the whole transition (2026-11-12).'
+  description: 'Started by Bathroom: Smart Motion & Presence after 7 empty minutes; any new detection stops it. Step 1: main lights off (dimmed to 1% over about a minute first if they are above night level). Step 2: shower/tub/back stay on 5 more minutes (dimming to 1% if above night level) so the room never goes dark all at once. Step 3: one room-wide off for light.bathroom catches everything. Then re-check sweeps, because single bulbs came back on at 1% one to two minutes after an off. Never use a long turn_off transition here: HA shows off at once while the bulbs glow for the whole transition (2026-11-12).'
   mode: restart
   variables:
-    mains_on: '{# light.bathroom_main_lights is a Hue zone since 2026-11-16: one group
-      command when all 8 are on (single-bulb bursts lost commands), single bulbs only
-      when some are already off #} {% set members = state_attr(''light.bathroom_main_lights'',
-      ''entity_id'') | default([], true) | list %} {% set lit = members | select(''is_state'',
-      ''on'') | list %} {{ [''light.bathroom_main_lights''] if (lit | count == members
-      | count and lit | count > 0) else lit }}'
-    accents_on: "{{ ['light.bathroom_shower', 'light.bathroom_tub_1', 'light.bathroom_tub_2',
-      'light.bathroom_back']\n   | select('is_state', 'on') | list }}"
-    mains_bright: '{% set ns = namespace(mx=0) %} {% for l in mains_on %}{% set ns.mx
-      = [ns.mx, state_attr(l, ''brightness'') | int(255)] | max %}{% endfor %} {{
-      ns.mx > 13 }}'
-    accents_bright: '{% set ns = namespace(mx=0) %} {% for l in accents_on %}{% set
-      ns.mx = [ns.mx, state_attr(l, ''brightness'') | int(255)] | max %}{% endfor
-      %} {{ ns.mx > 13 }}'
+    mains_on: '{# light.bathroom_main_lights is a Hue zone since 2026-11-16: one group command when all 8 are on (single-bulb bursts lost commands), single bulbs only when some are already off #} {% set members = state_attr(''light.bathroom_main_lights'', ''entity_id'') | default([], true) | list %} {% set lit = members | select(''is_state'', ''on'') | list %} {{ [''light.bathroom_main_lights''] if (lit | count == members | count and lit | count > 0) else lit }}'
+    accents_on: "{{ ['light.bathroom_shower', 'light.bathroom_tub_1', 'light.bathroom_tub_2', 'light.bathroom_back']\n   | select('is_state', 'on') | list }}"
+    mains_bright: '{% set ns = namespace(mx=0) %} {% for l in mains_on %}{% set ns.mx = [ns.mx, state_attr(l, ''brightness'') | int(255)] | max %}{% endfor %} {{ ns.mx > 13 }}'
+    accents_bright: '{% set ns = namespace(mx=0) %} {% for l in accents_on %}{% set ns.mx = [ns.mx, state_attr(l, ''brightness'') | int(255)] | max %}{% endfor %} {{ ns.mx > 13 }}'
   sequence:
   - alias: Accents start a slow dim to 1% (only if above night level)
     if: '{{ accents_bright }}'
@@ -1612,35 +1554,38 @@ bathroom_fade_out:
   - alias: Mains off
     if: '{{ mains_on | count > 0 }}'
     then:
-    - action: light.turn_off
+    - action: script.turn_on
       target:
-        entity_id: '{{ mains_on }}'
+        entity_id: script.light_off_dim
       data:
-        transition: 2
+        variables:
+          lights: '{{ mains_on }}'
+          transition: 2
   - alias: Shower/tub/back stay on 5 more minutes
     delay:
       minutes: 5
   - alias: One room-wide off (a single Hue group command) catches everything
-    action: light.turn_off
+    action: script.turn_on
     target:
-      entity_id: light.bathroom
+      entity_id: script.light_off_dim
     data:
-      transition: 2
-  - alias: Sweep - single bulbs came back on at 1% one to two minutes after the off
-      (Bathroom Back 2026-11-11; Tub 1, Shower, Bathroom 4 and 8 on 2026-11-12). Re-check
-      five times and send a room-wide off for anything still lit.
+      variables:
+        lights: light.bathroom
+        transition: 2
+  - alias: Sweep - single bulbs came back on at 1% one to two minutes after the off (Bathroom Back 2026-11-11; Tub 1, Shower, Bathroom 4 and 8 on 2026-11-12). Re-check five times and send a room-wide off for anything still lit.
     repeat:
       count: 5
       sequence:
       - delay: 45
-      - if: '{{ expand(''light.bathroom'') | selectattr(''state'', ''eq'', ''on'')
-          | list | count > 0 }}'
+      - if: '{{ expand(''light.bathroom'') | selectattr(''state'', ''eq'', ''on'') | list | count > 0 }}'
         then:
-        - action: light.turn_off
+        - action: script.turn_on
           target:
-            entity_id: light.bathroom
+            entity_id: script.light_off_dim
           data:
-            transition: 0
+            variables:
+              lights: light.bathroom
+              transition: 0
 apex_notify:
   alias: 'Script: Apex Notify'
   description: Added 2026-11-12. One place for every Apex 200 notification (discharge
@@ -1666,14 +1611,7 @@ apex_notify:
   max: 10
 lights_off_recheck:
   alias: 'Lights: Off Re-check'
-  description: Added 2026-11-18. Fire-and-forget backstop after an empty-room turn-off.
-    Waits wait_seconds (the fade length plus about 60 s, because the Hue bridge only
-    corrects its optimistic off when it next polls each bulb), then turns off any
-    of the given lights still on - but only if room_sensor (optional) has stayed off
-    the whole time, so it never fights someone walking back in. Covers bulbs that
-    missed the off command (Kitchen 2026-11-16, Bathroom 2026-11-14) and anything
-    that took a fading bulb back. Start it with script.turn_on so the caller does
-    not wait.
+  description: Added 2026-11-18. Fire-and-forget backstop after an empty-room turn-off. Waits wait_seconds (the fade length plus about 60 s, because the Hue bridge only corrects its optimistic off when it next polls each bulb), then turns off any of the given lights still on - but only if room_sensor (optional) has stayed off the whole time, so it never fights someone walking back in. Covers bulbs that missed the off command (Kitchen 2026-11-16, Bathroom 2026-11-14) and anything that took a fading bulb back. Start it with script.turn_on so the caller does not wait.
   mode: parallel
   max: 20
   fields:
@@ -1692,8 +1630,7 @@ lights_off_recheck:
           min: 5
           max: 3600
     room_sensor:
-      description: Occupancy sensor that must stay off the whole wait (blank = no
-        check)
+      description: Occupancy sensor that must stay off the whole wait (blank = no check)
       default: ''
       selector:
         entity:
@@ -1711,23 +1648,23 @@ lights_off_recheck:
   - delay:
       seconds: '{{ wait_seconds | int(60) }}'
   - variables:
-      still_empty: '{{ sensor == '''' or (is_state(sensor, ''off'') and as_timestamp(states[sensor].last_changed,
-        0) <= started | float(0)) }}'
+      still_empty: '{{ sensor == '''' or (is_state(sensor, ''off'') and as_timestamp(states[sensor].last_changed, 0) <= started | float(0)) }}'
       still_on: '{{ to_check | select(''is_state'', ''on'') | list }}'
   - condition: template
     value_template: '{{ still_empty and still_on | count > 0 }}'
-  - action: light.turn_off
-    continue_on_error: true
+  - continue_on_error: true
+    action: script.turn_on
     target:
-      entity_id: '{{ still_on }}'
+      entity_id: script.light_off_dim
     data:
-      transition: 1
+      variables:
+        lights: '{{ still_on }}'
+        transition: 1
   - action: logbook.log
     continue_on_error: true
     data:
       name: Lights Off Re-check
-      message: '{{ room }}: {{ still_on | join('', '') }} still on {{ wait_seconds
-        }} s after the off - turned off again'
+      message: '{{ room }}: {{ still_on | join('', '') }} still on {{ wait_seconds }} s after the off - turned off again'
 big_bedroom_lights_on:
   alias: 'Big Bedroom: Lights On (time-of-day look)'
   description: Single source of truth for what Big Bedroom lights look like when someone walks in (8 time-of-day looks, moved out of Smart Motion 2026-11-19). Cancels any running Big Bedroom Lights Off fade first, so a fade's follow-up offs can never hit a person who just walked in. Called by automation 1775471409248.
@@ -2346,22 +2283,26 @@ big_bedroom_lights_off:
     target:
       entity_id: switch.al_big_bedroom
   - alias: Lamps + Nanoleaf
-    action: light.turn_off
     continue_on_error: true
+    action: script.turn_on
     target:
-      entity_id:
-      - light.nano_sand_dune
-      - light.bedroom_lamps
+      entity_id: script.light_off_dim
     data:
-      transition: '{{ lf }}'
+      variables:
+        lights:
+        - light.nano_sand_dune
+        - light.bedroom_lamps
+        transition: '{{ lf }}'
   - alias: Ceiling
-    action: light.turn_off
     continue_on_error: true
+    action: script.turn_on
     target:
-      entity_id:
-      - light.bedroom_ceiling
+      entity_id: script.light_off_dim
     data:
-      transition: '{{ cf }}'
+      variables:
+        lights:
+        - light.bedroom_ceiling
+        transition: '{{ cf }}'
   - alias: Let the fade run (mid-fade 'on' reports are harmless with AL off)
     delay:
       seconds: '{{ [lf, cf] | max + 1 }}'
@@ -2377,12 +2318,16 @@ big_bedroom_lights_off:
     - condition: template
       value_template: '{{ is_state(watch, ''off'') and as_timestamp(states[watch].last_changed, 0) <= started }}'
     then:
-    - action: light.turn_off
-      continue_on_error: true
+    - continue_on_error: true
+      action: script.turn_on
       target:
-        entity_id: &id001
-        - light.bedroom_ceiling
-        - light.bedroom_lamps
+        entity_id: script.light_off_dim
+      data:
+        variables:
+          lights: &id001
+          - light.bedroom_ceiling
+          - light.bedroom_lamps
+          transition: 1
     - delay:
         seconds: 5
   - alias: Hue room groups lag their bulbs - sync them off so AL coming back doesn't relight them
@@ -2392,10 +2337,14 @@ big_bedroom_lights_off:
     - condition: template
       value_template: '{{ [''light.bedroom_ceiling'',''light.bedroom_lamps''] | select(''is_state'',''on'') | list | count > 0 }}'
     then:
-    - action: light.turn_off
-      continue_on_error: true
+    - continue_on_error: true
+      action: script.turn_on
       target:
-        entity_id: *id001
+        entity_id: script.light_off_dim
+      data:
+        variables:
+          lights: *id001
+          transition: 1
     - wait_template: '{{ [''light.bedroom_ceiling'',''light.bedroom_lamps''] | select(''is_state'',''on'') | list | count == 0 }}'
       timeout:
         seconds: 15
@@ -2426,12 +2375,14 @@ big_bedroom_lights_off:
     - condition: template
       value_template: '{{ [''light.bedroom_ceiling_1'',''light.bedroom_ceiling_2'',''light.bedroom_lamp_1'',''light.bedroom_lamp_2''] | select(''is_state'',''on'') | list | count > 0 }}'
     then:
-    - action: light.turn_off
-      continue_on_error: true
+    - continue_on_error: true
+      action: script.turn_on
       target:
-        entity_id: *id001
+        entity_id: script.light_off_dim
       data:
-        transition: 2
+        variables:
+          lights: *id001
+          transition: 2
     - action: logbook.log
       data:
         name: Big Bedroom
@@ -3789,22 +3740,38 @@ light_standard_apply:
           transition: 30
 light_off_dim:
   alias: Light - Dim to 1% red, then off
-  description: 2027-01-02. A Hue lamp switched off bright shows that old colour for a moment at the next turn-on. Day and night, lit lamps fade to 1% red over `transition` seconds, then switch off. Movement restarting a calling automation cancels it before the off. room_sensor (optional) skips the off if the room became occupied.
+  description: 2027-01-02. A Hue lamp switched off bright shows that old colour for a moment at the next turn-on. Lit indoor Hue lamps fade to 1% (red if they do colour) over `transition` seconds, then switch off - unless something has turned them up in the meantime. Other brands and outdoor lights get a plain off. Call it with script.turn_on so the caller does not wait. room_sensor (optional) skips the off if the room became occupied.
   mode: parallel
-  max: 20
+  max: 50
   sequence:
   - variables:
+      all: '{{ [lights] if lights is string else lights | list }}'
       fade: '{{ transition | default(1, true) | float(1) }}'
   - variables:
-      lit: '{{ lights | select(''is_state'', ''on'') | list }}'
+      dim: '{% set ns = namespace(out=[]) %}{% for e in all %}{% if is_state(e, ''on'') and device_attr(e, ''manufacturer'') == ''Signify Netherlands B.V.'' and area_name(e) != ''Outside'' %}{% set ns.out = ns.out + [e] %}{% endif %}{% endfor %}{{ ns.out }}'
+  - variables:
+      colour: '{% set ns = namespace(out=[]) %}{% for e in dim %}{% set m = state_attr(e, ''supported_color_modes'') or [] %}{% if ''xy'' in m or ''hs'' in m %}{% set ns.out = ns.out + [e] %}{% endif %}{% endfor %}{{ ns.out }}'
+      plain: '{{ all | reject(''in'', dim) | list }}'
   - if:
     - condition: template
-      value_template: '{{ lit | length > 0 }}'
+      value_template: '{{ plain | length > 0 }}'
+    then:
+    - action: light.turn_off
+      continue_on_error: true
+      target:
+        entity_id: '{{ plain }}'
+      data:
+        transition: '{{ fade }}'
+  - condition: template
+    value_template: '{{ dim | length > 0 }}'
+  - if:
+    - condition: template
+      value_template: '{{ colour | length > 0 }}'
     then:
     - action: light.turn_on
       continue_on_error: true
       target:
-        entity_id: '{{ lit }}'
+        entity_id: '{{ colour }}'
       data:
         brightness_pct: 1
         rgb_color:
@@ -3812,13 +3779,28 @@ light_off_dim:
         - 20
         - 0
         transition: '{{ fade }}'
-    - delay:
-        seconds: '{{ fade + 1 }}'
+  - if:
+    - condition: template
+      value_template: '{{ dim | reject(''in'', colour) | list | length > 0 }}'
+    then:
+    - action: light.turn_on
+      continue_on_error: true
+      target:
+        entity_id: '{{ dim | reject(''in'', colour) | list }}'
+      data:
+        brightness_pct: 1
+        transition: '{{ fade }}'
+  - delay:
+      seconds: '{{ fade + 0.5 }}'
   - condition: template
     value_template: '{{ room_sensor is not defined or not is_state(room_sensor, ''on'') }}'
+  - variables:
+      still_dim: '{% set ns = namespace(out=[]) %}{% for e in dim %}{% if (state_attr(e, ''brightness'') | int(0)) <= 5 %}{% set ns.out = ns.out + [e] %}{% endif %}{% endfor %}{{ ns.out }}'
+  - condition: template
+    value_template: '{{ still_dim | length > 0 }}'
   - action: light.turn_off
     continue_on_error: true
     target:
-      entity_id: '{{ lights }}'
+      entity_id: '{{ still_dim }}'
     data:
-      transition: '{{ 0 if lit | length > 0 else fade }}'
+      transition: 0

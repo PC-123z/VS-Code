@@ -574,12 +574,15 @@
       - switch.al_dining_room_bottom
       - switch.al_dining_room_top
   - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
-    action: script.light_off_dim
+    action: script.turn_on
+    target:
+      entity_id: script.light_off_dim
     data:
-      lights:
-      - light.dining_room_bottom
-      - light.dining_room_top
-      transition: 1
+      variables:
+        lights:
+        - light.dining_room_bottom
+        - light.dining_room_top
+        transition: 1
   mode: single
 - id: '1774943041042'
   alias: 'Big Bedroom Empty - Off '
@@ -621,11 +624,13 @@
     after: 09:00:00
     before: '18:00:00'
   actions:
-  - action: light.turn_off
-    metadata: {}
+  - action: script.turn_on
     target:
-      area_id: bedroom
-    data: {}
+      entity_id: script.light_off_dim
+    data:
+      variables:
+        lights: '{{ area_entities(''bedroom'') | select(''match'', ''light[.]'') | list }}'
+        transition: 1
   - action: fan.turn_off
     metadata: {}
     target:
@@ -794,11 +799,13 @@
       - condition: trigger
         id: motion_stopped
       sequence:
-      - action: light.turn_off
+      - action: script.turn_on
         target:
-          entity_id: light.hallway
+          entity_id: script.light_off_dim
         data:
-          transition: 3
+          variables:
+            lights: light.hallway
+            transition: 3
   mode: restart
 - id: '1798100000001'
   alias: 'Hallway: Motion Off Watchdog'
@@ -818,11 +825,13 @@
     for:
       minutes: 3
   actions:
-  - action: light.turn_off
+  - action: script.turn_on
     target:
-      entity_id: light.hallway
+      entity_id: script.light_off_dim
     data:
-      transition: 10
+      variables:
+        lights: light.hallway
+        transition: 10
   mode: single
 - id: '1793400000001'
   alias: 'Hallway: Manual Override Latch'
@@ -1287,11 +1296,13 @@
           entity_id: switch.al_kitchen
           manual_control: false
       - alias: Fade the 5 Hue lights off over 2 seconds
-        action: light.turn_off
+        action: script.turn_on
         target:
-          entity_id: light.kitchen
+          entity_id: script.light_off_dim
         data:
-          transition: 2
+          variables:
+            lights: light.kitchen
+            transition: 2
       - alias: Re-check in 60 s - send the off again to any bulb that missed it
         action: script.turn_on
         target:
@@ -1803,11 +1814,13 @@
     entity_id: binary_sensor.bathroom_sensor_group
     state: 'off'
   actions:
-  - action: light.turn_off
+  - action: script.turn_on
     target:
-      entity_id: light.bathroom
+      entity_id: script.light_off_dim
     data:
-      transition: 20
+      variables:
+        lights: light.bathroom
+        transition: 20
   mode: single
 - id: '1775373515241'
   alias: 'Bathroom: Smart Motion & Presence (Split Color/White)'
@@ -1985,16 +1998,18 @@
         entity_id: binary_sensor.bathroom_sensor_group
         state: 'off'
       sequence:
-      - action: light.turn_off
+      - action: script.turn_on
         target:
-          entity_id:
-          - light.bathroom_shower
-          - light.bathroom_tub_1
-          - light.bathroom_tub_2
-          - light.bathroom_back
-          - light.bathroom_main_lights
+          entity_id: script.light_off_dim
         data:
-          transition: 10
+          variables:
+            lights:
+            - light.bathroom_shower
+            - light.bathroom_tub_1
+            - light.bathroom_tub_2
+            - light.bathroom_back
+            - light.bathroom_main_lights
+            transition: 10
   mode: queued
   max: 10
 - id: '1775434776744'
@@ -2385,11 +2400,14 @@
         target:
           entity_id: switch.al_living_room
       - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
-        action: script.light_off_dim
+        action: script.turn_on
+        target:
+          entity_id: script.light_off_dim
         data:
-          lights:
-          - light.living_room
-          transition: 15
+          variables:
+            lights:
+            - light.living_room
+            transition: 15
       - action: light.turn_off
         target:
           entity_id: light.galaxy_projector
@@ -2425,11 +2443,14 @@
         target:
           entity_id: switch.al_living_room
       - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
-        action: script.light_off_dim
+        action: script.turn_on
+        target:
+          entity_id: script.light_off_dim
         data:
-          lights:
-          - light.living_room
-          transition: 15
+          variables:
+            lights:
+            - light.living_room
+            transition: 15
       - action: light.turn_off
         target:
           entity_id: light.galaxy_projector
@@ -2736,12 +2757,15 @@
           - switch.al_dining_room_bottom
           - switch.al_dining_room_top
       - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
-        action: script.light_off_dim
+        action: script.turn_on
+        target:
+          entity_id: script.light_off_dim
         data:
-          lights:
-          - light.dining_room_bottom
-          - light.dining_room_top
-          transition: 30
+          variables:
+            lights:
+            - light.dining_room_bottom
+            - light.dining_room_top
+            transition: 30
       - alias: Let the 30 s fade finish before AL comes back (AL on during a fade takes the bulbs back when the bridge reports them 'on' mid-fade, 2026-11-18)
         delay:
           seconds: 31
@@ -2755,12 +2779,15 @@
           value_template: '{{ not wait.completed }}'
         then:
         - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
-          action: script.light_off_dim
+          action: script.turn_on
+          target:
+            entity_id: script.light_off_dim
           data:
-            lights:
-            - light.dining_room_bottom
-            - light.dining_room_top
-            transition: 1
+            variables:
+              lights:
+              - light.dining_room_bottom
+              - light.dining_room_top
+              transition: 1
         - delay:
             seconds: 5
       - alias: Hue room groups lag their bulbs - sync them off so AL coming back doesn't relight them (2026-11-18 23:22)
@@ -2772,12 +2799,15 @@
           value_template: '{{ [''light.dining_room_bottom'',''light.dining_room_top''] | select(''is_state'',''on'') | list | count > 0 }}'
         then:
         - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
-          action: script.light_off_dim
+          action: script.turn_on
+          target:
+            entity_id: script.light_off_dim
           data:
-            lights:
-            - light.dining_room_bottom
-            - light.dining_room_top
-            transition: 1
+            variables:
+              lights:
+              - light.dining_room_bottom
+              - light.dining_room_top
+              transition: 1
         - wait_template: '{{ [''light.dining_room_bottom'',''light.dining_room_top''] | select(''is_state'',''on'') | list | count == 0 }}'
           timeout:
             seconds: 15
@@ -2851,13 +2881,16 @@
           - switch.al_dining_room_bottom
           - switch.al_dining_room_top
       - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
-        action: script.light_off_dim
+        action: script.turn_on
+        target:
+          entity_id: script.light_off_dim
         data:
-          lights:
-          - light.dining_room_bottom
-          - light.dining_room_top
-          - light.dining_top_1
-          transition: 30
+          variables:
+            lights:
+            - light.dining_room_bottom
+            - light.dining_room_top
+            - light.dining_top_1
+            transition: 30
       - alias: Early re-check at 90 s - the bridge corrects its optimistic off after about 70 s, so a bulb that missed the off is caught here (2026-12-06)
         action: script.turn_on
         target:
@@ -2915,12 +2948,15 @@
           - switch.al_dining_room_bottom
           - switch.al_dining_room_top
       - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
-        action: script.light_off_dim
+        action: script.turn_on
+        target:
+          entity_id: script.light_off_dim
         data:
-          lights:
-          - light.dining_room_bottom
-          - light.dining_room_top
-          transition: 30
+          variables:
+            lights:
+            - light.dining_room_bottom
+            - light.dining_room_top
+            transition: 30
       - alias: Re-check in 90 s - send the off again to any bulb that missed it
         action: script.turn_on
         target:
@@ -3289,12 +3325,15 @@
         - conditions: []
           sequence:
           - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
-            action: script.light_off_dim
+            action: script.turn_on
+            target:
+              entity_id: script.light_off_dim
             data:
-              lights:
-              - light.dining_room_bottom
-              - light.dining_room_top
-              transition: 1
+              variables:
+                lights:
+                - light.dining_room_bottom
+                - light.dining_room_top
+                transition: 1
   mode: restart
 - id: '1776009870388'
   alias: 'Big Bedroom: Disable Presence When TV On'
@@ -3579,16 +3618,18 @@
           action: switch.turn_off
           target:
             entity_id: switch.adaptive_lighting_sleep_mode_office
-      - action: light.turn_off
+      - action: script.turn_on
         target:
-          entity_id:
-          - light.office
-          - light.hue_white_lamp_1
-          - light.ribbon
-          - light.fluttershy
-          - light.showtime_light
+          entity_id: script.light_off_dim
         data:
-          transition: 2
+          variables:
+            lights:
+            - light.office
+            - light.hue_white_lamp_1
+            - light.ribbon
+            - light.fluttershy
+            - light.showtime_light
+            transition: 2
   mode: parallel
   max: 10
 - id: '1776224619528'
@@ -3904,11 +3945,13 @@
           state: 'on'
         then:
         - continue_on_error: true
-          action: light.turn_off
+          action: script.turn_on
           target:
-            entity_id: light.bedroom
+            entity_id: script.light_off_dim
           data:
-            transition: 1
+            variables:
+              lights: light.bedroom
+              transition: 1
     - sequence:
       - alias: Step Nanoleaf down 1% every minute, off after 5 minutes
         repeat:
@@ -3967,11 +4010,13 @@
     - sequence:
       - alias: Fade all bathroom lights off over 10 seconds
         continue_on_error: true
-        action: light.turn_off
+        action: script.turn_on
         target:
-          area_id: bathroom
+          entity_id: script.light_off_dim
         data:
-          transition: 10
+          variables:
+            lights: '{{ area_entities(''bathroom'') | select(''match'', ''light[.]'') | list }}'
+            transition: 10
   mode: restart
 - id: '1776302554735'
   alias: 'Hue Button 2 - Big Bedroom: Bedtime Button - Hue Button 2'
@@ -4223,11 +4268,13 @@
           state: 'on'
         then:
         - continue_on_error: true
-          action: light.turn_off
+          action: script.turn_on
           target:
-            entity_id: light.bedroom
+            entity_id: script.light_off_dim
           data:
-            transition: 1
+            variables:
+              lights: light.bedroom
+              transition: 1
     - sequence:
       - alias: Step Nanoleaf down 1% every minute, off after 5 minutes
         repeat:
@@ -4286,11 +4333,13 @@
     - sequence:
       - alias: Fade all bathroom lights off over 10 seconds
         continue_on_error: true
-        action: light.turn_off
+        action: script.turn_on
         target:
-          area_id: bathroom
+          entity_id: script.light_off_dim
         data:
-          transition: 10
+          variables:
+            lights: '{{ area_entities(''bathroom'') | select(''match'', ''light[.]'') | list }}'
+            transition: 10
   mode: restart
 - id: '1776307653783'
   alias: 'Hue Button 4 - Big Bedroom: Hue Switch Override - Button 4'
@@ -4352,24 +4401,28 @@
           - light.bedroom_lamps
           manual_control: true
       - alias: Turn off all bedroom lights including Nanoleaf
-        action: light.turn_off
+        action: script.turn_on
         target:
-          entity_id:
-          - light.bedroom
-          - light.nano_sand_dune
+          entity_id: script.light_off_dim
         data:
-          transition: 1
+          variables:
+            lights:
+            - light.bedroom
+            - light.nano_sand_dune
+            transition: 1
       - alias: Reset scene mode
         action: input_select.select_option
         target:
           entity_id: input_select.bedroom_scene_mode
         data:
           option: al
-      - action: light.turn_off
-        metadata: {}
+      - action: script.turn_on
         target:
-          area_id: bathroom
-        data: {}
+          entity_id: script.light_off_dim
+        data:
+          variables:
+            lights: '{{ area_entities(''bathroom'') | select(''match'', ''light[.]'') | list }}'
+            transition: 1
       - action: input_boolean.turn_off
         metadata: {}
         target:
@@ -4464,17 +4517,22 @@
           - light.bedroom_lamps
           manual_control: true
       - alias: Turn off all bedroom lights including Nanoleaf
-        action: light.turn_off
+        action: script.turn_on
         target:
-          entity_id:
-          - light.bedroom
-          - light.nano_sand_dune
+          entity_id: script.light_off_dim
         data:
-          transition: 1
-      - action: light.turn_off
+          variables:
+            lights:
+            - light.bedroom
+            - light.nano_sand_dune
+            transition: 1
+      - action: script.turn_on
         target:
-          area_id: bathroom
-        data: {}
+          entity_id: script.light_off_dim
+        data:
+          variables:
+            lights: '{{ area_entities(''bathroom'') | select(''match'', ''light[.]'') | list }}'
+            transition: 1
       - alias: Turn off all bedroom fans
         action: fan.turn_off
         target:
@@ -4663,15 +4721,17 @@
       data:
         percentage: 25
   - alias: Fade bedroom bulbs off over 5 seconds - ALWAYS sent, never skipped because HA shows them off (2026-11-19 - the bridge briefly reported off while the bulbs were really at 2%, so a second Goodnight press skipped the off and they stayed on all night)
-    action: light.turn_off
+    action: script.turn_on
     target:
-      entity_id:
-      - light.bedroom_ceiling_1
-      - light.bedroom_ceiling_2
-      - light.bedroom_lamp_1
-      - light.bedroom_lamp_2
+      entity_id: script.light_off_dim
     data:
-      transition: 5
+      variables:
+        lights:
+        - light.bedroom_ceiling_1
+        - light.bedroom_ceiling_2
+        - light.bedroom_lamp_1
+        - light.bedroom_lamp_2
+        transition: 5
   - alias: Re-check in 90 s (fire-and-forget) - the bridge only corrects a false off on its next poll of each bulb; turns off any bulb still on. Big Bedroom buttons never turn lights on, so this cannot undo a deliberate turn-on
     action: script.turn_on
     target:
@@ -4688,11 +4748,13 @@
         wait_seconds: 90
         room: Big Bedroom (Goodnight)
   - alias: Fade bathroom lights off over 10 seconds
-    action: light.turn_off
+    action: script.turn_on
     target:
-      area_id: bathroom
+      entity_id: script.light_off_dim
     data:
-      transition: 10
+      variables:
+        lights: '{{ area_entities(''bathroom'') | select(''match'', ''light[.]'') | list }}'
+        transition: 10
   - alias: Turn off Nanoleaf (retry - it frequently drops offline and misses commands) - only if on
     if:
     - condition: state
@@ -4851,15 +4913,17 @@
       data:
         percentage: '{{ (25 if (state_attr(''weather.forecast_home'',''temperature'') | float(70)) < 65 else 50) }}'
   - alias: Fade bedroom bulbs off over 5 seconds - ALWAYS sent, never skipped because HA shows them off (2026-11-19 - the bridge briefly reported off while the bulbs were really at 2%, so a second Goodnight press skipped the off and they stayed on all night)
-    action: light.turn_off
+    action: script.turn_on
     target:
-      entity_id:
-      - light.bedroom_ceiling_1
-      - light.bedroom_ceiling_2
-      - light.bedroom_lamp_1
-      - light.bedroom_lamp_2
+      entity_id: script.light_off_dim
     data:
-      transition: 5
+      variables:
+        lights:
+        - light.bedroom_ceiling_1
+        - light.bedroom_ceiling_2
+        - light.bedroom_lamp_1
+        - light.bedroom_lamp_2
+        transition: 5
   - alias: Re-check in 90 s (fire-and-forget) - the bridge only corrects a false off on its next poll of each bulb; turns off any bulb still on. Big Bedroom buttons never turn lights on, so this cannot undo a deliberate turn-on
     action: script.turn_on
     target:
@@ -4876,11 +4940,13 @@
         wait_seconds: 90
         room: Big Bedroom (Goodnight)
   - alias: Fade bathroom lights off over 10 seconds
-    action: light.turn_off
+    action: script.turn_on
     target:
-      area_id: bathroom
+      entity_id: script.light_off_dim
     data:
-      transition: 10
+      variables:
+        lights: '{{ area_entities(''bathroom'') | select(''match'', ''light[.]'') | list }}'
+        transition: 10
   - alias: Turn off Nanoleaf (retry - it frequently drops offline and misses commands) - only if on
     if:
     - condition: state
@@ -5487,29 +5553,33 @@
         state: 'off'
       sequence:
       - alias: Fade all lights to 0% and off over the back 30 minutes, landing at 10:45pm alongside the hard lights out backstop and the music hard stop
-        action: light.turn_off
+        action: script.turn_on
         target:
-          entity_id:
-          - light.ribbon
-          - light.fluttershy
-          - light.office
-          - light.hue_white_lamp_1
+          entity_id: script.light_off_dim
         data:
-          transition: 1800
+          variables:
+            lights:
+            - light.ribbon
+            - light.fluttershy
+            - light.office
+            - light.hue_white_lamp_1
+            transition: 1800
     - conditions:
       - condition: trigger
         id: hard_lights_out
       sequence:
       - alias: All lights fade off at 10:45pm regardless of occupied or override state
-        action: light.turn_off
+        action: script.turn_on
         target:
-          entity_id:
-          - light.ribbon
-          - light.fluttershy
-          - light.office
-          - light.hue_white_lamp_1
+          entity_id: script.light_off_dim
         data:
-          transition: 60
+          variables:
+            lights:
+            - light.ribbon
+            - light.fluttershy
+            - light.office
+            - light.hue_white_lamp_1
+            transition: 60
       - delay:
           minutes: 5
       - alias: Cut power to the Nanoleaf P115 outlets so a WiFi-reconnect glitch can't bring Ribbon/Fluttershy back on overnight - only when someone is actually sleeping here (bedroom2_occupied on); otherwise the outlets stay powered all the time. Restored by Good Morning Routine, with Daily Reset as backstop.
@@ -7026,13 +7096,15 @@
             color_temp_kelvin: '{{ tv_kelvin | int }}'
             transition: 3
         - alias: Ceiling and Nanoleaf fully off (2026-12-08)
-          action: light.turn_off
+          action: script.turn_on
           target:
-            entity_id:
-            - light.bedroom_ceiling
-            - light.nano_sand_dune
+            entity_id: script.light_off_dim
           data:
-            transition: 3
+            variables:
+              lights:
+              - light.bedroom_ceiling
+              - light.nano_sand_dune
+              transition: 3
         - action: fan.turn_on
           target:
             entity_id: fan.big_bedroom_fan
@@ -7408,17 +7480,19 @@
         condition: state
         entity_id: input_boolean.bedroom2_manual_override
         state: 'off'
-      - action: light.turn_off
+      - action: script.turn_on
         target:
-          entity_id:
-          - light.ribbon
-          - light.fluttershy
-          - light.office
-          - light.office_1
-          - light.office_2
-          - light.hue_white_lamp_1
+          entity_id: script.light_off_dim
         data:
-          transition: 15
+          variables:
+            lights:
+            - light.ribbon
+            - light.fluttershy
+            - light.office
+            - light.office_1
+            - light.office_2
+            - light.hue_white_lamp_1
+            transition: 15
     - conditions:
       - condition: trigger
         id: midnight_override_reset
@@ -7436,17 +7510,19 @@
           - light.hue_white_lamp_1
           manual_control: false
       - alias: Do NOT re-enable AL here — it would immediately turn ribbon/fluttershy back on. Good Morning routine handles re-enabling AL at wake time.
-        action: light.turn_off
+        action: script.turn_on
         target:
-          entity_id:
-          - light.ribbon
-          - light.fluttershy
-          - light.office
-          - light.office_1
-          - light.office_2
-          - light.hue_white_lamp_1
+          entity_id: script.light_off_dim
         data:
-          transition: 30
+          variables:
+            lights:
+            - light.ribbon
+            - light.fluttershy
+            - light.office
+            - light.office_1
+            - light.office_2
+            - light.hue_white_lamp_1
+            transition: 30
     - conditions:
       - condition: trigger
         id: detected
@@ -7692,16 +7768,18 @@
                 adapt_brightness: true
         - conditions: []
           sequence:
-          - action: light.turn_off
+          - action: script.turn_on
             target:
-              entity_id:
-              - light.ribbon
-              - light.fluttershy
-              - light.office_1
-              - light.office_2
-              - light.hue_white_lamp_1
+              entity_id: script.light_off_dim
             data:
-              transition: 2
+              variables:
+                lights:
+                - light.ribbon
+                - light.fluttershy
+                - light.office_1
+                - light.office_2
+                - light.hue_white_lamp_1
+                transition: 2
       - alias: Door sensor picks up bathroom activity through the wall - if it fired this and the main bedroom2 radar never confirms real presence within 5 minutes, treat it as a false trigger and revert everything Smart Motion & Presence controls back off, not just the Nanoleafs
         if:
         - condition: template
@@ -7716,17 +7794,19 @@
           - condition: template
             value_template: '{{ not (is_state(''binary_sensor.bedroom2_sensor_apollo_radar_zone_1_occupancy'', ''on'') or is_state(''binary_sensor.bedroom2_sensor_apollo_radar_zone_2_occupancy'', ''on'') or is_state(''binary_sensor.bedroom2_sensor_apollo_radar_zone_3_occupancy'', ''on'')) }}'
           then:
-          - action: light.turn_off
+          - action: script.turn_on
             target:
-              entity_id:
-              - light.ribbon
-              - light.fluttershy
-              - light.office
-              - light.office_1
-              - light.office_2
-              - light.hue_white_lamp_1
+              entity_id: script.light_off_dim
             data:
-              transition: 2
+              variables:
+                lights:
+                - light.ribbon
+                - light.fluttershy
+                - light.office
+                - light.office_1
+                - light.office_2
+                - light.hue_white_lamp_1
+                transition: 2
     - conditions:
       - condition: trigger
         id: stopped
@@ -7754,17 +7834,19 @@
         target:
           entity_id: input_boolean.bedroom2_fading_out
       - alias: Room empty 13 minutes - fade lights off over 5 minutes. Lights go off FIRST so AL never sees them mid-fade (2026-10-04 - AL interval update re-turned them on 27s after the off)
-        action: light.turn_off
+        action: script.turn_on
         target:
-          entity_id:
-          - light.ribbon
-          - light.fluttershy
-          - light.office
-          - light.office_1
-          - light.office_2
-          - light.hue_white_lamp_1
+          entity_id: script.light_off_dim
         data:
-          transition: 300
+          variables:
+            lights:
+            - light.ribbon
+            - light.fluttershy
+            - light.office
+            - light.office_1
+            - light.office_2
+            - light.hue_white_lamp_1
+            transition: 300
       - alias: Wait for the 5 minute fade to finish before touching override or Adaptive Lighting
         delay:
           seconds: 305
@@ -7826,17 +7908,19 @@
             entity_id: light.hue_white_lamp_1
             state: 'on'
         then:
-        - action: light.turn_off
+        - action: script.turn_on
           target:
-            entity_id:
-            - light.ribbon
-            - light.fluttershy
-            - light.office
-            - light.office_1
-            - light.office_2
-            - light.hue_white_lamp_1
+            entity_id: script.light_off_dim
           data:
-            transition: 2
+            variables:
+              lights:
+              - light.ribbon
+              - light.fluttershy
+              - light.office
+              - light.office_1
+              - light.office_2
+              - light.hue_white_lamp_1
+              transition: 2
   mode: restart
 - id: '1776981794880'
   alias: Departure - Start Window on Climatization
@@ -8422,11 +8506,14 @@
             target:
               entity_id: fan.living_room_fan
           - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
-            action: script.light_off_dim
+            action: script.turn_on
+            target:
+              entity_id: script.light_off_dim
             data:
-              lights:
-              - light.living_room
-              transition: 3
+              variables:
+                lights:
+                - light.living_room
+                transition: 3
           - action: light.turn_off
             target:
               entity_id: light.galaxy_projector
@@ -9478,11 +9565,14 @@
       entity_id: fan.living_room_fan
     data: {}
   - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
-    action: script.light_off_dim
+    action: script.turn_on
+    target:
+      entity_id: script.light_off_dim
     data:
-      lights:
-      - light.living_room
-      transition: 1
+      variables:
+        lights:
+        - light.living_room
+        transition: 1
   - action: light.turn_off
     target:
       entity_id: light.galaxy_projector
@@ -11974,11 +12064,14 @@
         target:
           entity_id: fan.living_room_fan
       - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
-        action: script.light_off_dim
+        action: script.turn_on
+        target:
+          entity_id: script.light_off_dim
         data:
-          lights:
-          - light.living_room
-          transition: 1
+          variables:
+            lights:
+            - light.living_room
+            transition: 1
       - action: light.turn_off
         target:
           entity_id: light.galaxy_projector
@@ -12351,11 +12444,13 @@
         target:
           entity_id: switch.al_kitchen
       - alias: All 5 kitchen Hue lights off
-        action: light.turn_off
+        action: script.turn_on
         target:
-          entity_id: light.kitchen
+          entity_id: script.light_off_dim
         data:
-          transition: 1
+          variables:
+            lights: light.kitchen
+            transition: 1
     - conditions:
       - condition: trigger
         id: raise
@@ -13021,12 +13116,14 @@
                     - 0
                     brightness_pct: 3
                     transition: 2
-            - action: light.turn_off
-              continue_on_error: true
+            - continue_on_error: true
+              action: script.turn_on
               target:
-                entity_id: light.hue_white_lamp_1
+                entity_id: script.light_off_dim
               data:
-                transition: 2
+                variables:
+                  lights: light.hue_white_lamp_1
+                  transition: 2
             - action: light.turn_on
               continue_on_error: true
               target:
@@ -13079,12 +13176,14 @@
                     - 0
                     brightness_pct: 3
                     transition: 2
-            - action: light.turn_off
-              continue_on_error: true
+            - continue_on_error: true
+              action: script.turn_on
               target:
-                entity_id: light.hue_white_lamp_1
+                entity_id: script.light_off_dim
               data:
-                transition: 2
+                variables:
+                  lights: light.hue_white_lamp_1
+                  transition: 2
             - action: light.turn_on
               continue_on_error: true
               target:
@@ -13137,12 +13236,14 @@
                     - 0
                     brightness_pct: 3
                     transition: 2
-            - action: light.turn_off
-              continue_on_error: true
+            - continue_on_error: true
+              action: script.turn_on
               target:
-                entity_id: light.hue_white_lamp_1
+                entity_id: script.light_off_dim
               data:
-                transition: 2
+                variables:
+                  lights: light.hue_white_lamp_1
+                  transition: 2
             - action: light.turn_on
               continue_on_error: true
               target:
@@ -13195,12 +13296,14 @@
                     - 0
                     brightness_pct: 3
                     transition: 2
-            - action: light.turn_off
-              continue_on_error: true
+            - continue_on_error: true
+              action: script.turn_on
               target:
-                entity_id: light.hue_white_lamp_1
+                entity_id: script.light_off_dim
               data:
-                transition: 2
+                variables:
+                  lights: light.hue_white_lamp_1
+                  transition: 2
             - action: light.turn_on
               continue_on_error: true
               target:
@@ -13613,17 +13716,19 @@
         - action: switch.turn_off
           target:
             entity_id: switch.adaptive_lighting_sleep_mode_office
-      - action: light.turn_off
-        continue_on_error: true
+      - continue_on_error: true
+        action: script.turn_on
         target:
-          entity_id:
-          - light.office
-          - light.hue_white_lamp_1
-          - light.ribbon
-          - light.fluttershy
-          - light.showtime_light
+          entity_id: script.light_off_dim
         data:
-          transition: 2
+          variables:
+            lights:
+            - light.office
+            - light.hue_white_lamp_1
+            - light.ribbon
+            - light.fluttershy
+            - light.showtime_light
+            transition: 2
     - conditions:
       - condition: trigger
         id: b4
@@ -13675,17 +13780,19 @@
         - action: switch.turn_off
           target:
             entity_id: switch.adaptive_lighting_sleep_mode_office
-      - action: light.turn_off
-        continue_on_error: true
+      - continue_on_error: true
+        action: script.turn_on
         target:
-          entity_id:
-          - light.office
-          - light.hue_white_lamp_1
-          - light.ribbon
-          - light.fluttershy
-          - light.showtime_light
+          entity_id: script.light_off_dim
         data:
-          transition: 2
+          variables:
+            lights:
+            - light.office
+            - light.hue_white_lamp_1
+            - light.ribbon
+            - light.fluttershy
+            - light.showtime_light
+            transition: 2
       - alias: Fan off
         action: fan.turn_off
         continue_on_error: true
@@ -13830,16 +13937,18 @@
         target:
           entity_id: input_boolean.bedroom2_fading_out
       - alias: Fade every light to off over 5 minutes
-        action: light.turn_off
         continue_on_error: true
+        action: script.turn_on
         target:
-          entity_id:
-          - light.office
-          - light.hue_white_lamp_1
-          - light.ribbon
-          - light.fluttershy
+          entity_id: script.light_off_dim
         data:
-          transition: 300
+          variables:
+            lights:
+            - light.office
+            - light.hue_white_lamp_1
+            - light.ribbon
+            - light.fluttershy
+            transition: 300
       - delay:
           seconds: 305
       - alias: Wait for the bridge to report the bulbs off before AL comes back - AL re-enabled while the bridge still shows a fading bulb 'on' takes it back and relights the room (2026-11-18)
@@ -13851,14 +13960,18 @@
         - condition: template
           value_template: '{{ not wait.completed }}'
         then:
-        - action: light.turn_off
-          continue_on_error: true
+        - continue_on_error: true
+          action: script.turn_on
           target:
-            entity_id:
-            - light.office
-            - light.hue_white_lamp_1
-            - light.ribbon
-            - light.fluttershy
+            entity_id: script.light_off_dim
+          data:
+            variables:
+              lights:
+              - light.office
+              - light.hue_white_lamp_1
+              - light.ribbon
+              - light.fluttershy
+              transition: 1
         - delay:
             seconds: 5
       - action: input_boolean.turn_off
@@ -14500,11 +14613,13 @@
     data:
       entity_id: switch.al_kitchen
       manual_control: false
-  - action: light.turn_off
+  - action: script.turn_on
     target:
-      entity_id: light.kitchen
+      entity_id: script.light_off_dim
     data:
-      transition: 5
+      variables:
+        lights: light.kitchen
+        transition: 5
   mode: single
 - id: '1791500000001'
   alias: 'Watchdog: Living Room Apple TV integration frozen'
@@ -14823,13 +14938,16 @@
       - switch.al_dining_room_bottom
       - switch.al_dining_room_top
   - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
-    action: script.light_off_dim
+    action: script.turn_on
+    target:
+      entity_id: script.light_off_dim
     data:
-      lights:
-      - light.dining_room_bottom
-      - light.dining_room_top
-      transition: 30
-      room_sensor: binary_sensor.dining_room_sensor_group
+      variables:
+        lights:
+        - light.dining_room_bottom
+        - light.dining_room_top
+        transition: 30
+        room_sensor: binary_sensor.dining_room_sensor_group
   - alias: Re-check in 90 s - send the off again to any bulb that missed it
     action: script.turn_on
     target:
@@ -15554,12 +15672,15 @@
       - switch.al_dining_room_bottom
       - switch.al_dining_room_top
   - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
-    action: script.light_off_dim
+    action: script.turn_on
+    target:
+      entity_id: script.light_off_dim
     data:
-      lights:
-      - light.dining_room_bottom
-      - light.dining_room_top
-      transition: 30
+      variables:
+        lights:
+        - light.dining_room_bottom
+        - light.dining_room_top
+        transition: 30
   - alias: Let the 30 s fade finish before AL comes back (2026-11-18)
     delay:
       seconds: 31
@@ -15573,12 +15694,15 @@
       value_template: '{{ not wait.completed }}'
     then:
     - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
-      action: script.light_off_dim
+      action: script.turn_on
+      target:
+        entity_id: script.light_off_dim
       data:
-        lights:
-        - light.dining_room_bottom
-        - light.dining_room_top
-        transition: 1
+        variables:
+          lights:
+          - light.dining_room_bottom
+          - light.dining_room_top
+          transition: 1
     - delay:
         seconds: 5
   - alias: Hue room groups lag their bulbs - sync them off so AL coming back doesn't relight them (2026-11-18 23:22)
@@ -15590,12 +15714,15 @@
       value_template: '{{ [''light.dining_room_bottom'',''light.dining_room_top''] | select(''is_state'',''on'') | list | count > 0 }}'
     then:
     - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
-      action: script.light_off_dim
+      action: script.turn_on
+      target:
+        entity_id: script.light_off_dim
       data:
-        lights:
-        - light.dining_room_bottom
-        - light.dining_room_top
-        transition: 1
+        variables:
+          lights:
+          - light.dining_room_bottom
+          - light.dining_room_top
+          transition: 1
     - wait_template: '{{ [''light.dining_room_bottom'',''light.dining_room_top''] | select(''is_state'',''on'') | list | count == 0 }}'
       timeout:
         seconds: 15
@@ -15652,11 +15779,13 @@
       - condition: state
         entity_id: light.hue_white_lamp_1
         state: 'on'
-      - action: light.turn_off
+      - action: script.turn_on
         target:
-          entity_id: light.hue_white_lamp_1
+          entity_id: script.light_off_dim
         data:
-          transition: 900
+          variables:
+            lights: light.hue_white_lamp_1
+            transition: 900
     - conditions:
       - condition: trigger
         id: changed
@@ -15674,11 +15803,13 @@
           lights:
           - light.hue_white_lamp_1
           manual_control: true
-      - action: light.turn_off
+      - action: script.turn_on
         target:
-          entity_id: light.hue_white_lamp_1
+          entity_id: script.light_off_dim
         data:
-          transition: 1
+          variables:
+            lights: light.hue_white_lamp_1
+            transition: 1
       - delay:
           seconds: 3
       - alias: Retry if a transition from the turn-on overrode the off
@@ -15687,11 +15818,13 @@
           entity_id: light.hue_white_lamp_1
           state: 'on'
         then:
-        - action: light.turn_off
+        - action: script.turn_on
           target:
-            entity_id: light.hue_white_lamp_1
+            entity_id: script.light_off_dim
           data:
-            transition: 0
+            variables:
+              lights: light.hue_white_lamp_1
+              transition: 0
     - conditions:
       - condition: trigger
         id: sunset
@@ -16472,11 +16605,13 @@
     data:
       entity_id: switch.al_kitchen
       manual_control: false
-  - action: light.turn_off
+  - action: script.turn_on
     target:
-      entity_id: light.kitchen
+      entity_id: script.light_off_dim
     data:
-      transition: 5
+      variables:
+        lights: light.kitchen
+        transition: 5
   mode: single
 - id: '1793300000001'
   alias: 'Lights Watchdog: 30-Minute Whole-House Audit'
@@ -19088,9 +19223,13 @@
           - condition: template
             value_template: '{{ is_state(repeat.item,''on'') and state_attr(repeat.item,''rgb_color'') | list == [0,255,0] }}'
           then:
-          - action: light.turn_off
+          - action: script.turn_on
             target:
-              entity_id: '{{ repeat.item }}'
+              entity_id: script.light_off_dim
+            data:
+              variables:
+                lights: '{{ repeat.item }}'
+                transition: 1
   mode: queued
   max: 3
 - id: '1798200000002'
