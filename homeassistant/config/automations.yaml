@@ -19709,9 +19709,10 @@
   mode: restart
 - id: '1798950000003'
   alias: 'Living Room: Hue Sync Mode Follows Receiver Input'
-  description: 'Added 2027-01-02. Sync mode and intensity by receiver input; one step
-    calmer after sunset or in sleep mode. Acts only when input, app, day/night or
-    sleep mode changes, or sync starts, so manual changes hold until then.'
+  description: 'Added 2027-01-02. Game mode for console inputs, video for everything
+    else (user dropped music mode: lamps went dark); one step calmer after sunset
+    or in sleep mode. Acts only when input, day/night or sleep mode changes, or
+    sync starts, so manual changes hold until then.'
   triggers:
   - trigger: state
     entity_id: switch.sync_box_light_sync
@@ -19720,9 +19721,6 @@
   - trigger: state
     entity_id: media_player.living_room_av
     attribute: source
-  - trigger: state
-    entity_id: media_player.living_room
-    attribute: app_name
   - trigger: state
     entity_id:
     - sun.sun
@@ -19741,15 +19739,11 @@
       seconds: 2
   - variables:
       source: '{{ state_attr(''media_player.living_room_av'', ''source'') }}'
-      app: '{{ state_attr(''media_player.living_room'', ''app_name'') }}'
       night: '{{ is_state(''sun.sun'', ''below_horizon'') or is_state(''switch.al_sleep_mode_living_room'',
         ''on'') }}'
   - variables:
-      mode: '{% if source in [''PlayStation 5'', ''PlayStation 3'', ''Nintendo Switch'']
-        %}game{% elif source in [''Spotify'', ''TIDAL'', ''Qobuz'', ''Pandora'', ''SiriusXM'',
-        ''Deezer'', ''Amazon Music'', ''Napster'', ''NET RADIO'', ''SERVER'', ''TUNER'',
-        ''PHONO'', ''AirPlay''] or (source == ''Apple TV'' and app in [''Music'', ''Spotify'',
-        ''Amazon Music'', ''Odysound'']) %}music{% else %}video{% endif %}'
+      mode: '{{ ''game'' if source in [''PlayStation 5'', ''PlayStation 3'', ''Nintendo
+        Switch''] else ''video'' }}'
   - variables:
       intensity: '{% if mode == ''game'' %}{{ ''moderate'' if night else ''high''
         }}{% else %}{{ ''subtle'' if night else ''moderate'' }}{% endif %}'
