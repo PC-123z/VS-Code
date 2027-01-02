@@ -563,11 +563,7 @@ goodbye_routine_stay_recheck:
   icon: mdi:shield-refresh
 goodbye_routine_all_clear_arm_and_power_off:
   alias: Goodbye Routine - All Clear, Arm and Power Off
-  description: 'House confirmed empty by motion tracking - arm Away, then power down.
-    2026-10-12: never Away while any goodbye motion sensor group is on or an indoor
-    camera (kitchen/living room Frigate) sees a person - arms Stay instead. Otherwise
-    sends a 1-minute ''Arming Away'' notification with Arm Stay instead / Cancel buttons
-    before arming.'
+  description: 'House confirmed empty by motion tracking - arm Away, then power down. 2026-10-12: never Away while any goodbye motion sensor group is on or an indoor camera (kitchen/living room Frigate) sees a person - arms Stay instead. Otherwise sends a 1-minute ''Arming Away'' notification with Arm Stay instead / Cancel buttons before arming.'
   sequence:
   - alias: Abort if car beacon shows Paul is actually home (stale/premature away trigger)
     if:
@@ -578,15 +574,9 @@ goodbye_routine_all_clear_arm_and_power_off:
     - action: script.goodbye_routine_abort_and_restore
       data: {}
     - stop: Beacon confirms Paul is home - not arming
-  - alias: Added 2026-10-12, sensor-only per user - any goodbye motion sensor group
-      on, or an indoor Frigate camera (living room) seeing a person right
-      now, means Stay, never Away
+  - alias: Added 2026-10-12, sensor-only per user - any goodbye motion sensor group on, or an indoor Frigate camera (living room) seeing a person right now, means Stay, never Away
     variables:
-      stay_reasons: '{% set r = expand(state_attr(''binary_sensor.goodbye_motion_sensors'',
-        ''entity_id'')) | selectattr(''state'', ''eq'', ''on'') | map(attribute=''name'')
-        | list %}{% set cams = [''binary_sensor.living_room_person_occupancy'']
-        | select(''is_state'', ''on'') | map(''state_attr'', ''friendly_name'') |
-        list %}{{ r + cams }}'
+      stay_reasons: '{% set r = expand(state_attr(''binary_sensor.goodbye_motion_sensors'', ''entity_id'')) | selectattr(''state'', ''eq'', ''on'') | map(attribute=''name'') | list %}{% set cams = [''binary_sensor.living_room_person_occupancy''] | select(''is_state'', ''on'') | map(''state_attr'', ''friendly_name'') | list %}{{ r + cams }}'
   - if:
     - condition: template
       value_template: '{{ stay_reasons | length > 0 }}'
@@ -604,14 +594,12 @@ goodbye_routine_all_clear_arm_and_power_off:
     - action: notify.mobile_app_pc_iphone
       data:
         title: Staying on Stay
-        message: 'Not arming Away: {{ stay_reasons | join(''; '') }}. Alarm is on
-          Stay; lights, TVs and music left alone.'
+        message: 'Not arming Away: {{ stay_reasons | join(''; '') }}. Alarm is on Stay; lights, TVs and music left alone.'
     - action: input_boolean.turn_off
       target:
         entity_id: input_boolean.goodbye_routine_active
     - stop: Someone should be home - Stay, not Away
-  - alias: Added 2026-10-12 - one-minute warning with Arm Stay instead / Cancel buttons
-      before any Away
+  - alias: Added 2026-10-12 - one-minute warning with Arm Stay instead / Cancel buttons before any Away
     action: notify.mobile_app_pc_iphone
     data:
       title: Arming Away in 1 minute
@@ -642,8 +630,7 @@ goodbye_routine_all_clear_arm_and_power_off:
     - alias: Arm Stay instead
       conditions:
       - condition: template
-        value_template: '{{ wait.trigger is not none and wait.trigger.platform ==
-          ''event'' and wait.trigger.event.data.action == ''GOODBYE_ARM_STAY'' }}'
+        value_template: '{{ wait.trigger is not none and wait.trigger.platform == ''event'' and wait.trigger.event.data.action == ''GOODBYE_ARM_STAY'' }}'
       sequence:
       - if:
         - condition: state
@@ -666,14 +653,12 @@ goodbye_routine_all_clear_arm_and_power_off:
     - alias: Cancel
       conditions:
       - condition: template
-        value_template: '{{ wait.trigger is not none and wait.trigger.platform ==
-          ''event'' and wait.trigger.event.data.action == ''GOODBYE_CANCEL'' }}'
+        value_template: '{{ wait.trigger is not none and wait.trigger.platform == ''event'' and wait.trigger.event.data.action == ''GOODBYE_CANCEL'' }}'
       sequence:
       - action: notify.mobile_app_pc_iphone
         data:
           title: Goodbye cancelled
-          message: Alarm left as it was ({{ states('alarm_control_panel.3302_alarm')
-            }}); nothing changed.
+          message: Alarm left as it was ({{ states('alarm_control_panel.3302_alarm') }}); nothing changed.
       - action: input_boolean.turn_off
         target:
           entity_id: input_boolean.goodbye_routine_active
@@ -687,12 +672,10 @@ goodbye_routine_all_clear_arm_and_power_off:
       - action: script.goodbye_routine_abort_and_restore
         data: {}
       - stop: Beacon home during warning
-  - alias: Re-check the cameras after the warning minute - a person seen meanwhile
-      means Stay
+  - alias: Re-check the cameras after the warning minute - a person seen meanwhile means Stay
     if:
     - condition: template
-      value_template: '{{ [''binary_sensor.living_room_person_occupancy'']
-        | select(''is_state'', ''on'') | list | length > 0 }}'
+      value_template: '{{ [''binary_sensor.living_room_person_occupancy''] | select(''is_state'', ''on'') | list | length > 0 }}'
     then:
     - if:
       - condition: state
@@ -747,6 +730,14 @@ goodbye_routine_all_clear_arm_and_power_off:
       - media_player.bedroom
       - media_player.office
     action: media_player.media_stop
+  - alias: 'Off; in sleep mode dim to 1% red first (2027-01-02: stops the white flash)'
+    action: script.light_off_dim
+    data:
+      lights:
+      - light.dining_room_bottom
+      - light.dining_room_top
+      - light.living_room
+      transition: 1
   - continue_on_error: true
     target:
       entity_id:
@@ -791,8 +782,7 @@ goodbye_routine_all_clear_arm_and_power_off:
       - fan.bedroom2_fan
     action: fan.turn_off
     data: {}
-  - alias: House is empty - end any Welcome Home session (unjoin/cleanup automations
-      key off this flag)
+  - alias: House is empty - end any Welcome Home session (unjoin/cleanup automations key off this flag)
     action: input_boolean.turn_off
     target:
       entity_id: input_boolean.welcome_home_active
@@ -800,26 +790,15 @@ goodbye_routine_all_clear_arm_and_power_off:
       entity_id: input_boolean.goodbye_routine_active
     action: input_boolean.turn_off
     data: {}
-  - alias: Safety net - Adaptive Lighting's 90s interval adapt can relight a light
-      in the second after it was turned off (Bedroom 2 lamp stayed on 12 min after
-      Goodbye on 2026-11-09); wait, then turn off anything that came back on
+  - alias: Safety net - Adaptive Lighting's 90s interval adapt can relight a light in the second after it was turned off (Bedroom 2 lamp stayed on 12 min after Goodbye on 2026-11-09); wait, then turn off anything that came back on
     delay:
       seconds: 5
   - continue_on_error: true
     target:
-      entity_id: '{{ [''light.indoor'', ''light.hallway'', ''light.galaxy_projector'',
-        ''light.garage_lights'', ''light.kitchen_1_color'', ''light.kitchen_2_color'',
-        ''light.hue_datura_top_1'', ''light.hue_datura_bottom_1'', ''light.dining_room_bottom'',
-        ''light.dining_room_top'', ''light.ribbon'', ''light.nano_sand_dune'', ''light.fluttershy'',
-        ''light.office'', ''light.office_1'', ''light.office_2'', ''light.hue_white_lamp_1'',
-        ''light.living_room'', ''light.bathroom_main_lights'', ''light.bathroom_shower'',
-        ''light.bathroom_back'', ''light.showtime_light'', ''light.bedroom'', ''light.christmas_tree'',
-        ''light.bedroom_ceiling_1'', ''light.bedroom_ceiling_2'', ''light.bedroom_lamp_1'',
-        ''light.bedroom_lamp_2''] | select(''is_state'', ''on'') | list }}'
+      entity_id: '{{ [''light.indoor'', ''light.hallway'', ''light.galaxy_projector'', ''light.garage_lights'', ''light.kitchen_1_color'', ''light.kitchen_2_color'', ''light.hue_datura_top_1'', ''light.hue_datura_bottom_1'', ''light.dining_room_bottom'', ''light.dining_room_top'', ''light.ribbon'', ''light.nano_sand_dune'', ''light.fluttershy'', ''light.office'', ''light.office_1'', ''light.office_2'', ''light.hue_white_lamp_1'', ''light.living_room'', ''light.bathroom_main_lights'', ''light.bathroom_shower'', ''light.bathroom_back'', ''light.showtime_light'', ''light.bedroom'', ''light.christmas_tree'', ''light.bedroom_ceiling_1'', ''light.bedroom_ceiling_2'', ''light.bedroom_lamp_1'', ''light.bedroom_lamp_2''] | select(''is_state'', ''on'') | list }}'
     action: light.turn_off
     data: {}
-  - alias: Second sweep a minute later - a bulb that missed the off shows up when
-      the bridge next polls it
+  - alias: Second sweep a minute later - a bulb that missed the off shows up when the bridge next polls it
     action: script.turn_on
     target:
       entity_id: script.lights_off_recheck
@@ -3808,3 +3787,39 @@ light_standard_apply:
           min_brightness: "{{ repeat.item.lo if period == 'day' else level }}"
           max_brightness: "{{ repeat.item.hi if period == 'day' else level }}"
           transition: 30
+light_off_dim:
+  alias: Light - Dim to 1% red, then off
+  description: '2027-01-02. Only while sleep mode is on: a Hue lamp switched off bright shows that old colour for a moment at the next turn-on, so lit lamps fade to 1% red over `transition` seconds and then switch off. With sleep mode off this is a plain off with the same transition. Movement restarting a calling automation cancels it before the off. room_sensor (optional) skips the off if the room became occupied.'
+  mode: parallel
+  max: 20
+  sequence:
+  - variables:
+      sleeping: "{{ is_state('switch.al_sleep_mode_living_room', 'on') or is_state('switch.al_sleep_mode_dining_room_top', 'on')\n   or is_state('switch.al_sleep_mode_dining_room_bottom', 'on') }}"
+      fade: '{{ transition | default(1, true) | float(1) }}'
+  - variables:
+      lit: '{{ lights | select(''is_state'', ''on'') | list if sleeping else [] }}'
+  - if:
+    - condition: template
+      value_template: '{{ lit | length > 0 }}'
+    then:
+    - action: light.turn_on
+      continue_on_error: true
+      target:
+        entity_id: '{{ lit }}'
+      data:
+        brightness_pct: 1
+        rgb_color:
+        - 255
+        - 20
+        - 0
+        transition: '{{ fade }}'
+    - delay:
+        seconds: '{{ fade + 1 }}'
+  - condition: template
+    value_template: '{{ room_sensor is not defined or not is_state(room_sensor, ''on'') }}'
+  - action: light.turn_off
+    continue_on_error: true
+    target:
+      entity_id: '{{ lights }}'
+    data:
+      transition: '{{ 0 if lit | length > 0 else fade }}'
