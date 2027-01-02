@@ -6286,7 +6286,7 @@
   mode: single
 - id: '1776382720394'
   alias: Bedroom 2 Occupancy Latch
-  description: Sets bedroom2_occupied once per night when the main Apollo radar (not the door sensor - it picks up bathroom activity through the wall) detects presence between 22:00 and midnight. Single-fire - won't retrigger if already occupied. Cleared by Good Morning Routine and Daily Reset.
+  description: 'Sets bedroom2_occupied once per night when the main Apollo radar (not the door sensor - it picks up bathroom activity through the wall) detects presence between 22:00 and midnight. Single-fire - won''t retrigger if already occupied. Cleared by Good Morning Routine and Daily Reset. 2027-01-02: must hold 30 s - a 1 s radar blip latched an empty room.'
   triggers:
   - trigger: state
     entity_id:
@@ -6294,6 +6294,8 @@
     - binary_sensor.bedroom2_sensor_apollo_radar_zone_2_occupancy
     - binary_sensor.bedroom2_sensor_apollo_radar_zone_3_occupancy
     to: 'on'
+    for:
+      seconds: 30
   conditions:
   - condition: time
     after: '22:00:00'
