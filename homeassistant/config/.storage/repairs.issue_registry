@@ -102,6 +102,15 @@
         "domain": "localthings",
         "is_persistent": false,
         "issue_id": "cloud_courses_01MAHJF1CVMAHZ0X6EDBVWNJFD"
+      },
+      {
+        "config_entry_id": null,
+        "config_subentry_id": null,
+        "created": "2027-01-02T06:10:10.776408+00:00",
+        "dismissed_version": null,
+        "domain": "marketplace",
+        "is_persistent": false,
+        "issue_id": "restart_required_656992550_tags/v1.15.1"
       }
     ]
   }
