@@ -19665,6 +19665,23 @@
       - action: switch.turn_off
         target:
           entity_id: switch.sync_box_light_sync
+      - delay:
+          seconds: 5
+      - alias: 'Empty room only: fade lit lamps to 1% red, then off. Never turns an off lamp on (2027-01-02)'
+        condition: state
+        entity_id:
+        - binary_sensor.living_room_sensor_group
+        - input_boolean.living_room_manual_override
+        state: 'off'
+      - action: script.turn_on
+        target:
+          entity_id: script.light_off_dim
+        data:
+          variables:
+            lights:
+            - light.living_room
+            transition: 5
+            room_sensor: binary_sensor.living_room_sensor_group
   mode: restart
 - id: '1798950000002'
   alias: 'Living Room: Hue Sync Brightness Follows Sun'
