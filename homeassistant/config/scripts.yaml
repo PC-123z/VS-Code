@@ -3789,15 +3789,14 @@ light_standard_apply:
           transition: 30
 light_off_dim:
   alias: Light - Dim to 1% red, then off
-  description: '2027-01-02. Only while sleep mode is on: a Hue lamp switched off bright shows that old colour for a moment at the next turn-on, so lit lamps fade to 1% red over `transition` seconds and then switch off. With sleep mode off this is a plain off with the same transition. Movement restarting a calling automation cancels it before the off. room_sensor (optional) skips the off if the room became occupied.'
+  description: 2027-01-02. A Hue lamp switched off bright shows that old colour for a moment at the next turn-on. Day and night, lit lamps fade to 1% red over `transition` seconds, then switch off. Movement restarting a calling automation cancels it before the off. room_sensor (optional) skips the off if the room became occupied.
   mode: parallel
   max: 20
   sequence:
   - variables:
-      sleeping: "{{ is_state('switch.al_sleep_mode_living_room', 'on') or is_state('switch.al_sleep_mode_dining_room_top', 'on')\n   or is_state('switch.al_sleep_mode_dining_room_bottom', 'on') }}"
       fade: '{{ transition | default(1, true) | float(1) }}'
   - variables:
-      lit: '{{ lights | select(''is_state'', ''on'') | list if sleeping else [] }}'
+      lit: '{{ lights | select(''is_state'', ''on'') | list }}'
   - if:
     - condition: template
       value_template: '{{ lit | length > 0 }}'
