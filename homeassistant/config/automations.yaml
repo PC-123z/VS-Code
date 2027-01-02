@@ -6296,6 +6296,9 @@
     to: 'on'
     for:
       seconds: 30
+  - trigger: time
+    at: '22:01:00'
+    id: already_there
   conditions:
   - condition: time
     after: '22:00:00'
@@ -6303,6 +6306,9 @@
   - condition: state
     entity_id: input_boolean.bedroom2_occupied
     state: 'off'
+  - alias: At 22:01, someone already in the room for 30 s
+    condition: template
+    value_template: '{{ trigger.id != ''already_there'' or expand([''binary_sensor.bedroom2_sensor_apollo_radar_zone_1_occupancy'', ''binary_sensor.bedroom2_sensor_apollo_radar_zone_2_occupancy'', ''binary_sensor.bedroom2_sensor_apollo_radar_zone_3_occupancy'']) | selectattr(''state'',''eq'',''on'') | selectattr(''last_changed'',''lt'', now() - timedelta(seconds=30)) | list | count > 0 }}'
   actions:
   - action: input_boolean.turn_on
     target:
@@ -11589,33 +11595,32 @@
   mode: single
 - id: '1779800000008'
   alias: 'Bedroom 2: Sync Asleep Flag with AL Sleep Mode'
-  description: Bedroom 2 / office has no physical bedtime button like Big Bedroom's Hue dimmer, so input_boolean.bedroom2_asleep tracks switch.adaptive_lighting_sleep_mode_office directly - that switch already turns on at 22:15 via the Global Sleep Mode Schedule and off at Good Morning / the 11:00 daily reset catch-all, so this flag follows the same schedule without duplicating it.
+  description: '2027-01-02: asleep = office sleep mode on AND the room latched as occupied (user asked to require presence).'
   triggers:
   - trigger: state
-    entity_id: switch.adaptive_lighting_sleep_mode_office
-    to: 'on'
-    id: asleep
-  - trigger: state
-    entity_id: switch.adaptive_lighting_sleep_mode_office
-    to: 'off'
-    id: awake
+    entity_id:
+    - switch.adaptive_lighting_sleep_mode_office
+    - input_boolean.bedroom2_occupied
+    to:
+    - 'on'
+    - 'off'
   conditions: []
   actions:
-  - choose:
-    - conditions:
-      - condition: trigger
-        id: asleep
-      sequence:
-      - action: input_boolean.turn_on
-        target:
-          entity_id: input_boolean.bedroom2_asleep
-    - conditions:
-      - condition: trigger
-        id: awake
-      sequence:
-      - action: input_boolean.turn_off
-        target:
-          entity_id: input_boolean.bedroom2_asleep
+  - if:
+    - condition: state
+      entity_id: switch.adaptive_lighting_sleep_mode_office
+      state: 'on'
+    - condition: state
+      entity_id: input_boolean.bedroom2_occupied
+      state: 'on'
+    then:
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.bedroom2_asleep
+    else:
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.bedroom2_asleep
   mode: single
 - id: '1779800000009'
   alias: 'Bedroom 2: Asleep Cancels Its Welcome Home Join'
